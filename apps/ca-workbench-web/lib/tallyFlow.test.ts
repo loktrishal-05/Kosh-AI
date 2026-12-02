@@ -6,7 +6,7 @@ import { bankNeedsCheck, batchTotals, clearToken, flagMessage, getToken, paise, 
 const draft: Draft = { vtype: "Payment", date: "2026-10-01", party: "Sharma", narration: "Rent", flags: ["NEEDS_REVIEW"], lines: [{ ledger: "Suspense A/c", side: "Dr", amount: "25000.00" }, { ledger: "Bank Account", side: "Cr", amount: "25000.00" }] };
 test("every known flag has an explanation; new ledgers and unknown codes preserve names", () => {
   assert.equal(flagMessage("NEW_LEDGER:Sharma & Sons"), "First time we see Sharma & Sons; we will create it in Tally");
-  for (const flag of ["GSTIN_INVALID", "GSTIN_MISSING", "ITC_BLOCKED_17_5", "GST_ASSUMED_INTRASTATE", "NEEDS_REVIEW", "SUSPICIOUS_TEXT", "AI_SUGGESTED", "TOTAL_MISMATCH", "TOTAL_UNREADABLE", "INVOICE_NO_MISSING"]) {
+  for (const flag of ["GSTIN_INVALID", "GSTIN_MISSING", "ITC_BLOCKED_17_5", "GST_ASSUMED_INTRASTATE", "NEEDS_REVIEW", "SUSPICIOUS_TEXT", "AI_SUGGESTED", "TOTAL_MISMATCH", "TOTAL_UNREADABLE", "INVOICE_NO_MISSING", "RATE_FROM_CGST_SGST"]) {
     assert.notEqual(flagMessage(flag), flag);
     assert.ok(flagMessage(flag).length > 30);
   }

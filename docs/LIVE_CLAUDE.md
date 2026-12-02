@@ -29,3 +29,41 @@ Run through the Grok/OpenAI-compatible adapter against Groq's endpoint (`XAI_BAS
 - The one miss (N06, "Bought receipt books and printer paper for Rs 640 cash") was filed as `Purchases` instead of `Printing and Stationery`. The classifier downstream re-validates heads, so a wrong head still needs a person to confirm.
 - 58 requests, about 23.7k input and 6.5k output tokens. Free-tier rate limits needed retry with backoff.
 - Synthetic cases written by us, one run, text only. No photos, no Claude, no real shopkeeper wording. It shows the pipeline works with a hosted model; it is not an accuracy claim for production. Claude has still not been run.
+
+## Bill-photo baseline (2 Dec 2026, Groq `qwen/qwen3.8-27b`, synthetic photos)
+
+`scripts/bill_accuracy.py` on 40 rendered bill images from `scripts/make_sample_bills.py` (seed 2026: 10 printed, 10 thermal, 10 handwritten, 10 hard). Each photo goes through the production path: `extract_bill`, then `bill_to_draft`. The bills are synthetic and cleaner than phone photos of paper, so treat this as a baseline, not a real-world accuracy claim. Real pilot bills: see [the bill test kit](BILL_TEST_KIT.md).
+
+**Run 1 (before the fix).** All fields right 22.5%, needs review 80.0%, **silent errors 0.0%**, request errors 0.
+
+| Field | Accuracy |
+|---|---|
+| supplier_name | 100.0% |
+| supplier_gstin | 72.5% |
+| invoice_no | 100.0% |
+| invoice_date | 100.0% |
+| taxable | 92.5% |
+| rate | 25.0% |
+| total_amount | 92.5% |
+
+What it showed:
+
+- Every misread bill was caught. The GSTIN checksum caught all 11 wrong GSTINs, and the printed-total check caught every wrong rate. No bill would have gone into the books with a wrong field.
+- On 27 of 40 bills (18 of the 20 printed and thermal bills, and 9 of the 10 hard ones) the model copied the CGST rate (9, 2.5, 14 or 6) instead of the total GST rate. Indian intra-state bills print CGST and SGST separately, so this would send most real bills to review.
+- Three bills came back with no rate at all, two of them with a broken total (`}`). All three were sent to review.
+- Dates printed as DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY and "03 Nov 2026" were all converted to ISO correctly (100%).
+
+**The fix.** `bill_to_draft` now doubles a rate that is half a GST slab **only when the printed total proves the doubled rate** (within Rs 1), and marks the draft `RATE_FROM_CGST_SGST` so the owner sees it. The model still computes nothing. A 9% reading with a total that matches 9% is not changed; it becomes a question, because 9% is not a GST slab.
+
+**Run 1 re-scored with the fix.** Everything after `extract_bill` is deterministic, so the same 40 model readings were re-judged with `--rescore` (no new model calls):
+
+| Measure | Before the fix | After the fix |
+|---|---|---|
+| **Accepted and correct** (no question, every voucher field right) | 20.0% | **62.5%** |
+| Needs review (the app asks a person) | 80.0% | 37.5% |
+| **Silent errors** (accepted with a wrong field) | 0.0% | **0.0%** |
+| Rate corrected by code, proved by the printed total | 0 bills | 26 bills |
+
+By kind after the fix (needs review): printed 4/10, thermal 5/10, handwritten 3/10, hard 3/10. The remaining reviews are wrong GSTINs (caught by the checksum), misread amounts (caught by the printed total) and three missing rates.
+
+A fresh live rerun on 2 Dec hit Groq's free-tier limit (HTTP 429) after 16 bills and was stopped. The script now leaves failed requests out of every percentage and reports them separately.

@@ -63,16 +63,21 @@ def judge(truth: dict, raw: dict, ctx) -> dict:
     """Score one bill: which fields match, and what the app would have done with this reading."""
     from taxsetu_api.tally_routes import bill_to_draft
 
-    matches = {f: norm(f, raw.get(f, "")) == norm(f, truth.get(f, "")) for f in FIELDS}
+    matches = {f: norm(f, raw.get(f, "")) == norm(f, truth.get(f, "")) for f in FIELDS}      # what the MODEL read
     out = bill_to_draft(raw, ctx) if raw else {"draft": None, "flags": [], "questions": ["nothing read"]}
+    used = dict(raw)                                                                          # what the APP used after its checks
+    if "RATE_FROM_CGST_SGST" in out.get("flags", []):
+        used["rate"] = str(norm("rate", raw.get("rate", "")) * 2)
     flags = sorted(set(out.get("flags", [])) & REVIEW_FLAGS)
     review = out.get("draft") is None or bool(out.get("questions")) or bool(flags)
-    wrong = [f for f in VOUCHER_FIELDS if not matches[f]]
+    wrong = [f for f in VOUCHER_FIELDS if norm(f, used.get(f, "")) != norm(f, truth.get(f, ""))]
     return {"matches": matches, "needs_review": review, "silent_error": not review and bool(wrong),
-            "wrong_fields": wrong, "flags": flags, "questions": out.get("questions", [])}
+            "wrong_fields": wrong, "flags": flags, "app_flags": out.get("flags", []), "questions": out.get("questions", [])}
 
 
-def summarize(results: list) -> dict:
+def summarize(all_results: list) -> dict:
+    """Failed requests (rate limits, timeouts) say nothing about reading, so they are counted apart and left out of every rate."""
+    results = [r for r in all_results if not r.get("error")]
     n = len(results)
     pct = lambda k: round(100 * k / n, 1) if n else 0.0
     fields = {f: sum(r["matches"][f] for r in results) for f in FIELDS}
@@ -86,10 +91,12 @@ def summarize(results: list) -> dict:
     return {"bills": n,
             "field_accuracy_pct": {f: pct(c) for f, c in fields.items()},
             "all_fields_right_pct": pct(sum(all(r["matches"].values()) for r in results)),
+            "accepted_correct_pct": pct(sum(not r["needs_review"] and not r["silent_error"] for r in results)),
             "needs_review_pct": pct(sum(r["needs_review"] for r in results)),
             "silent_error_pct": pct(sum(r["silent_error"] for r in results)),
             "silent_error_bills": [r["file"] for r in results if r["silent_error"]],
-            "request_errors": sum(bool(r.get("error")) for r in results),
+            "request_errors": len(all_results) - n,
+            "rate_fixed_by_code": sum("RATE_FROM_CGST_SGST" in r.get("app_flags", []) for r in results),
             "by_kind": by_kind}
 
 
@@ -98,9 +105,12 @@ def markdown(report: dict) -> str:
     rows = "\n".join(f"| {f} | {v}% |" for f, v in s["field_accuracy_pct"].items())
     kinds = "\n".join(f"| {k} | {v['bills']} | {v['all_fields_right']} | {v['needs_review']} | {v['silent_errors']} |" for k, v in s["by_kind"].items())
     return (f"# Bill-photo accuracy\n\n{report['date']} · model `{report['model']}` · {s['bills']} bills · source: {report['source']}\n\n"
-            f"| Measure | Result |\n|---|---|\n| All fields right | {s['all_fields_right_pct']}% |\n"
+            f"| Measure | Result |\n|---|---|\n| **Accepted and correct** (no question, every voucher field right) | **{s['accepted_correct_pct']}%** |\n"
+            f"| Model read every field right | {s['all_fields_right_pct']}% |\n"
             f"| Needs review (app asks a person) | {s['needs_review_pct']}% |\n| **Silent errors** (accepted with a wrong field) | **{s['silent_error_pct']}%** |\n"
-            f"| Request errors | {s['request_errors']} |\n\n| Field | Accuracy |\n|---|---|\n{rows}\n\n"
+            f"| Rate corrected by code (CGST + SGST, proved by the printed total) | {s['rate_fixed_by_code']} bills |\n"
+            f"| Request errors (left out of every rate above) | {s['request_errors']} |\n\n"
+            f"Field accuracy is what the model read, before the app's checks.\n\n| Field | Accuracy |\n|---|---|\n{rows}\n\n"
             f"| Kind | Bills | All right | Needs review | Silent errors |\n|---|---|---|---|---|\n{kinds}\n")
 
 
@@ -151,6 +161,19 @@ def run(folder: Path, llm, model: str, source: str, limit: int | None = None, pa
     return {"date": date.today().isoformat(), "model": model, "source": source, "summary": summarize(results), "bills": results}
 
 
+def rescore(folder: Path, saved: Path) -> dict:
+    """Re-judge the readings saved in an earlier report against the CURRENT app checks, without calling the model again.
+    Valid because everything after `extract_bill` is deterministic code; use it to measure a change to `bill_to_draft`."""
+    from taxsetu_engine.tally_models import BookContext
+
+    old = json.loads(saved.read_text(encoding="utf-8"))
+    truth = {r["file"]: r for r in load_truth(folder)}
+    ctx = BookContext(company="Bill test", state_code="29")
+    bills = [{**{k: b[k] for k in ("file", "kind", "raw", "error")}, **judge(truth[b["file"]], b["raw"], ctx)} for b in old["bills"]]
+    return {"date": date.today().isoformat(), "model": old["model"], "source": f"{old['source']}; readings from {old['date']} re-scored",
+            "summary": summarize(bills), "bills": bills}
+
+
 class _ReplayMessages:
     """Offline stand-in for the model: answers each bill with a prepared reading, in the SDK's response shape."""
 
@@ -158,18 +181,23 @@ class _ReplayMessages:
         self.readings = iter(readings)
 
     def create(self, **_):
-        return SimpleNamespace(stop_reason="end_turn", content=[SimpleNamespace(type="text", text=json.dumps(next(self.readings)))])
+        reading = next(self.readings)
+        if isinstance(reading, Exception):
+            raise reading
+        return SimpleNamespace(stop_reason="end_turn", content=[SimpleNamespace(type="text", text=json.dumps(reading))])
 
 
 def self_test(tmp: Path) -> None:
-    """Three bills with known readings: one right, one caught by the GSTIN checksum, one silent error. Checks the arithmetic of the report."""
+    """Five bills with known readings: right, caught by the GSTIN checksum, a silent error, a CGST half-rate the code corrects,
+    and a failed request. Checks the arithmetic of the report."""
     from taxsetu_agents.claude_llm import BILL_KEYS, ClaudeLlm
 
     right = {"file": "B001.png", "kind": "printed", "supplier_name": "Sample Traders", "supplier_gstin": "29ABCDE1234F1Z5",
              "invoice_no": "ST-101", "invoice_date": "2026-11-03", "taxable": "1000.00", "rate": "18", "total_amount": "1180.00"}
     from taxsetu_engine.gst import gstin_check_char
     right["supplier_gstin"] = right["supplier_gstin"][:14] + gstin_check_char(right["supplier_gstin"][:14])
-    truth = [right, {**right, "file": "B002.png", "kind": "thermal"}, {**right, "file": "B003.png", "kind": "handwritten"}]
+    truth = [right, {**right, "file": "B002.png", "kind": "thermal"}, {**right, "file": "B003.png", "kind": "handwritten"},
+             {**right, "file": "B004.png", "kind": "printed"}, {**right, "file": "B005.png", "kind": "hard"}]
     with open(tmp / "truth.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=["file", "kind", *FIELDS])
         w.writeheader()
@@ -179,15 +207,18 @@ def self_test(tmp: Path) -> None:
     reading = {k: right.get(k, "") for k in BILL_KEYS}
     readings = [{**reading, "taxable": "1,000", "supplier_name": "M/s. SAMPLE TRADERS"},     # same values, printed differently: correct
                 {**reading, "supplier_gstin": right["supplier_gstin"][:-1] + ("A" if right["supplier_gstin"][-1] != "A" else "B")},   # checksum catches it
-                {**reading, "invoice_no": "ST-107"}]                                           # wrong number, nothing can catch it
+                {**reading, "invoice_no": "ST-107"},                                           # wrong number, nothing can catch it
+                {**reading, "rate": "9"},                                                      # copied "CGST @ 9%": the total proves 18
+                RuntimeError("429 Too Many Requests")]                                         # says nothing about reading
     llm = ClaudeLlm(client=SimpleNamespace(messages=_ReplayMessages(readings)), model="replay")
     s = run(tmp, llm, "replay", "self-test")["summary"]
-    assert s["bills"] == 3 and s["request_errors"] == 0, s
+    assert s["bills"] == 4 and s["request_errors"] == 1, s
     assert s["field_accuracy_pct"]["supplier_name"] == 100.0 and s["field_accuracy_pct"]["taxable"] == 100.0, s
-    assert s["field_accuracy_pct"]["supplier_gstin"] == 66.7 and s["field_accuracy_pct"]["invoice_no"] == 66.7, s
-    assert s["needs_review_pct"] == 33.3, s          # B002: GSTIN_INVALID
+    assert s["field_accuracy_pct"]["supplier_gstin"] == 75.0 and s["field_accuracy_pct"]["invoice_no"] == 75.0, s
+    assert s["field_accuracy_pct"]["rate"] == 75.0 and s["rate_fixed_by_code"] == 1, s    # the model was wrong, the app was right
+    assert s["needs_review_pct"] == 25.0, s          # B002: GSTIN_INVALID
     assert s["silent_error_bills"] == ["B003.png"], s
-    assert s["by_kind"]["handwritten"]["silent_errors"] == 1, s
+    assert s["by_kind"]["handwritten"]["silent_errors"] == 1 and "hard" not in s["by_kind"], s
 
 
 def load_env():
@@ -208,6 +239,7 @@ def main(argv=None):
     p.add_argument("--pause", type=float, default=0.0, help="seconds between requests (free tiers rate-limit)")
     p.add_argument("--source", default="real bills", help='what the bills are, for the report, e.g. "synthetic rendered photos"')
     p.add_argument("--self-test", action="store_true", help="offline check of the scoring, no model needed")
+    p.add_argument("--rescore", type=Path, metavar="REPORT_JSON", help="re-judge the readings saved in an earlier report with the current app checks (no model calls)")
     a = p.parse_args(argv)
     if a.self_test:
         import tempfile
@@ -217,9 +249,12 @@ def main(argv=None):
         return 0
     if not a.dir or not (a.dir / "truth.csv").is_file():
         p.error("--dir must be a folder containing truth.csv (see docs/BILL_TEST_KIT.md)")
-    load_env()
-    model = a.model or DEFAULT_MODELS[a.provider]
-    report = run(a.dir, make_llm(a.provider, model), model, a.source, a.limit, a.pause)
+    if a.rescore:
+        report = rescore(a.dir, a.rescore)
+    else:
+        load_env()
+        model = a.model or DEFAULT_MODELS[a.provider]
+        report = run(a.dir, make_llm(a.provider, model), model, a.source, a.limit, a.pause)
     (a.dir / "report.json").write_text(json.dumps(report, indent=2, default=str) + "\n", encoding="utf-8")
     (a.dir / "report.md").write_text(markdown(report), encoding="utf-8")
     print("\n" + markdown(report))

@@ -355,6 +355,19 @@ def test_bill_checks_are_done_by_code_not_by_the_model(client, monkeypatch, chan
     assert expect_flag in r["flags"] and bool(r["questions"]) == expect_question and Decimal(r["draft"]["confidence"]) <= Decimal("0.5")
 
 
+def test_a_cgst_half_rate_is_doubled_only_when_the_printed_total_proves_it(client, monkeypatch):
+    use_llm(monkeypatch, FakeLlm(bill={**BILL, "rate": "9"}))             # the reader copied "CGST @ 9%" from an 18% bill
+    r = client.post("/api/v1/tally/invoice", headers=tok(str(uuid.uuid4())), json={"text": "bill", "state_code": "29"}).json()
+    assert "RATE_FROM_CGST_SGST" in r["flags"] and not r["questions"] and "TOTAL_MISMATCH" not in r["flags"]
+    assert {l["amount"] for l in r["draft"]["lines"] if l["ledger"] == "Input CGST"} == {"900.00"}
+    use_llm(monkeypatch, FakeLlm(bill={**BILL, "rate": "9", "total_amount": "10,900.00"}))     # total says 9% really was printed: not a slab, ask
+    r = client.post("/api/v1/tally/invoice", headers=tok(str(uuid.uuid4())), json={"text": "bill", "state_code": "29"}).json()
+    assert r["draft"] is None and r["questions"]
+    use_llm(monkeypatch, FakeLlm(bill={**BILL, "rate": "9", "total_amount": ""}))              # no total to prove it: ask
+    r = client.post("/api/v1/tally/invoice", headers=tok(str(uuid.uuid4())), json={"text": "bill", "state_code": "29"}).json()
+    assert r["draft"] is None and r["questions"]
+
+
 @pytest.mark.parametrize("change", [{"rate": "17"}, {"invoice_date": "garbage"}, {"supplier_name": ""}, {"taxable": "ten thousand"}])
 def test_unreadable_or_odd_bills_ask_a_question_instead_of_making_a_draft(client, monkeypatch, change):
     use_llm(monkeypatch, FakeLlm(bill={**BILL, **change}))

@@ -9,6 +9,7 @@ const messages: Record<string, string> = {
   TOTAL_MISMATCH: "The printed total does not match the amount plus GST. Check the paper bill.",
   TOTAL_UNREADABLE: "We could not read the printed total. Check it against the paper bill.",
   INVOICE_NO_MISSING: "The bill number is missing. Look for it on the paper bill.",
+  RATE_FROM_CGST_SGST: "The bill shows CGST and SGST separately, so we used their total rate. The printed total matches it.",
   GSTIN_INVALID: "The supplier's GST identification number looks invalid. Check it with the supplier.",
   GSTIN_MISSING: "The supplier's GST identification number is missing. Ask the supplier for it.",
   ITC_BLOCKED_17_5: "GST paid on this purchase may not be claimable under section 17(5). Ask your accountant before claiming it.",

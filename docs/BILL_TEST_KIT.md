@@ -122,7 +122,17 @@ The script writes its outputs to `bills/report.json` and `bills/report.md`. Add 
 .venv/Scripts/python scripts/bill_accuracy.py --dir bills_synthetic --provider groq --pause 1 --source "synthetic rendered photos"
 ```
 
-Rendered pages are cleaner than phone photos of paper, so this baseline flatters the model. Label it as synthetic wherever it appears.
+Rendered pages are cleaner than phone photos of paper, so this baseline flatters the model. Label it as synthetic wherever it appears. First results: [the live check notes](LIVE_CLAUDE.md#bill-photo-baseline-2-dec-2026-groq-qwenqwen38-27b-synthetic-photos).
+
+### Measuring a change to the app's checks
+
+Everything after the model's reading is deterministic code. To measure a change to `bill_to_draft` without paying for new model calls, keep the earlier `report.json` and re-judge its readings:
+
+```powershell
+.venv/Scripts/python scripts/bill_accuracy.py --dir bills --rescore bills/report_before.json
+```
+
+Failed requests (for example HTTP 429 rate limits) are left out of every percentage and listed as request errors.
 
 ### What the report shows
 

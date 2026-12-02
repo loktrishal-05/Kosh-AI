@@ -89,6 +89,16 @@ def bill_to_draft(raw: dict, ctx) -> dict:
             raise ValueError("unreadable")
     except (InvalidOperation, ValueError, TypeError):
         return {"extracted": raw, "draft": None, "flags": [], "questions": ["I could not read the taxable amount and GST rate on this bill. Please type them in."]}
+    printed = clean(raw.get("total_amount"), 20).replace(",", "")
+    rate_flags = []
+    # Intra-state bills print CGST and SGST separately, and a reader often copies the CGST rate (9 for an 18% bill).
+    # Use the doubled rate only when it is a slab and the printed total proves it; the model still computes nothing.
+    if rate not in GST_SLABS and rate * 2 in GST_SLABS:
+        try:
+            if abs(d(printed) - r2(taxable + taxable * rate * 2 / 100)) <= 1:
+                rate, rate_flags = rate * 2, ["RATE_FROM_CGST_SGST"]
+        except (InvalidOperation, ValueError):
+            pass
     if rate not in GST_SLABS:
         questions.append(f"The GST rate read from the bill ({rate}%) is not a standard slab. What is the correct rate?")
     try:
@@ -103,9 +113,8 @@ def bill_to_draft(raw: dict, ctx) -> dict:
     name = ctx.aliases.get(tally_classify.normalise_party(supplier), supplier)
     draft = tallybooks.purchase_draft(ctx, date=day, supplier=name, supplier_gstin=clean(raw.get("supplier_gstin"), 15).upper(),
                                       invoice_no=inv_no, taxable=str(taxable), rate_pct=str(rate))
-    flags = list(draft.flags)
+    flags = list(draft.flags) + rate_flags
     expected = r2(taxable + taxable * rate / 100)
-    printed = clean(raw.get("total_amount"), 20).replace(",", "")
     if printed:
         try:
             if abs(d(printed) - expected) > 1:
