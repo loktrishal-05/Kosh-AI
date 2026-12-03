@@ -50,25 +50,34 @@ ANSWER_SYSTEM = (
 
 
 def llm_from_env():
-    """A ClaudeLlm when ANTHROPIC_API_KEY is set and the SDK is installed, else None (everything then runs on deterministic rules).
-    Cheap model by default: these are short extraction tasks. Override with TAXSETU_LLM_MODEL."""
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        if os.environ.get("XAI_API_KEY", "").strip():      # Grok through the same prompts (grok_client.py)
-            from .grok_client import MODEL as GROK_MODEL, grok_client
-            return ClaudeLlm(client=grok_client(), model=GROK_MODEL)
-        return None
-    try:
-        return ClaudeLlm(model=os.environ.get("TAXSETU_LLM_MODEL", "claude-haiku-5-5"))
-    except Exception:
-        return None
+    """Return an `Llm`-compatible adapter from env vars, or None so everything runs on deterministic rules.
+    Precedence: Anthropic (`ANTHROPIC_API_KEY`) -> Lyzr Studio (`LYZR_API_KEY` + agent ID, falling back to Grok if `XAI_API_KEY` is set) -> Grok (`XAI_API_KEY`) -> None."""
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        try:
+            return ClaudeLlm(model=os.environ.get("TAXSETU_LLM_MODEL", "claude-haiku-5-5"))
+        except Exception:
+            return None
+    grok = None
+    if os.environ.get("XAI_API_KEY", "").strip():
+        from .grok_client import MODEL as GROK_MODEL, grok_client
+        grok = grok_client()
+    if os.environ.get("LYZR_API_KEY", "").strip():
+        from .lyzr_client import lyzr_client
+        lyzr = lyzr_client(fallback=grok)
+        if lyzr is not None:
+            return ClaudeLlm(client=lyzr, model="lyzr", provider="lyzr")
+    if grok is not None:
+        from .grok_client import MODEL as GROK_MODEL
+        return ClaudeLlm(client=grok, model=GROK_MODEL, provider="grok")
+    return None
 
 
 class ClaudeLlm:
-    def __init__(self, client=None, model: str = MODEL):
+    def __init__(self, client=None, model: str = MODEL, provider: str = "claude"):
         if client is None:
             import anthropic          # lazy: optional dependency (`pip install taxsetu-agents[claude]`)
             client = anthropic.Anthropic()
-        self.client, self.model = client, model
+        self.client, self.model, self.provider = client, model, provider
 
     def _text(self, msg) -> str | None:
         if getattr(msg, "stop_reason", None) in ("refusal", "max_tokens"):
