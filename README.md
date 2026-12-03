@@ -14,7 +14,7 @@ Multi-client workbench for the CA · trilingual explanations for the owner · hu
 
 </div>
 
-> *Naming: the product is **Kosh AI**. The GitHub repository, the Vercel projects and the Python packages (`taxsetu_*`) keep their original `taxsetu` names so nothing breaks; only visible text was renamed.*
+> *Naming: the product and GitHub repository are **Kosh AI** (`loktrishal-05/Kosh-AI`). The Vercel projects (`taxsetu-*`) and Python packages (`taxsetu_*`) keep their original `taxsetu` names so nothing breaks; only visible text was renamed.*
 >
 > **Problem statement 3.1.** A shop owner with a phone and a shoebox of bills should not need to understand GSTR-2B, Rule 37,
 > Section 194C or Circular 64/38 to stay compliant. The prototype prepares bills, reconciliations and reply drafts for review.
@@ -398,7 +398,7 @@ Application paths below are relative to `/api/v1` unless already prefixed. The r
 ## Repository layout
 
 ```text
-taxsetu-ai/
+Kosh-AI/
 ├── packages/
 │   ├── deterministic-tax-engine/   Decimal-only statutory logic        (no LLM)
 │   ├── mcp-servers/                8 MCP servers + JSON-RPC core
@@ -424,7 +424,7 @@ taxsetu-ai/
 ## Quickstart
 
 ```bash
-git clone https://github.com/loktrishal-05/taxsetu-ai && cd taxsetu-ai
+git clone https://github.com/loktrishal-05/Kosh-AI && cd Kosh-AI
 python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install pytest httpx uvicorn fastapi "pydantic>=2" \
   -e packages/deterministic-tax-engine -e packages/mcp-servers -e packages/agents -e apps/api-gateway
@@ -467,8 +467,8 @@ For real customers, leave `TAXSETU_DEMO_LOGIN` unset and provision username-and-
 
 | Suite | What it proves |
 |-------|----------------|
-| Python · about 1,009 tests | Statutory and accounting arithmetic, agents and MCP boundaries, simulated approval, API flows, Postgres isolation and audit integrity, and bridge validation |
-| Workbench · 142 tests | UI logic across the workbench, including money formatting, XML escaping, compliance and cash calculations, and Ask Kosh |
+| Python · 1,080 tests | Statutory and accounting arithmetic, agents and MCP boundaries, simulated approval, API flows, Postgres isolation and audit integrity, and bridge validation (`1,052` pass offline; `28` live DB/Tally/`onnxruntime` checks skip without those services) |
+| Workbench · 173 tests | UI logic across the workbench, including money formatting, XML escaping, compliance and cash calculations, and Ask Kosh |
 
 CI is green and runs the database tests against a Postgres service container. The [production smoke script](scripts/demo_smoke.py) checks 40 steps. Lighthouse mobile scores on a local build were 100 accessibility, 100 best practices, 100 SEO and 65 performance.
 
