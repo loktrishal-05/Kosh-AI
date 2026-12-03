@@ -10,7 +10,7 @@ import { WORKBENCH } from "../lib/workbenchText";
 import { CommandPalette } from "./app/CommandPalette";
 import {
   ArchiveIcon, BankIcon, BellIcon, BooksIcon, BrandMark, CalendarIcon, CheckIcon, ChevronIcon, ClockIcon, CloseIcon, DashboardIcon, FileIcon, HistoryIcon, ImpactIcon, ListIcon, MatchIcon, MenuIcon, MoonIcon,
-  OwnerIcon, PercentIcon, PieIcon, PlugIcon, ScaleIcon, SidebarIcon, SignOutIcon, SlidersIcon, StampIcon, SunIcon, TallyIcon, TrendIcon, UploadIcon, VendorIcon,
+  OwnerIcon, PercentIcon, PieIcon, PlugIcon, ScaleIcon, ShieldIcon, SidebarIcon, SignOutIcon, SlidersIcon, StampIcon, SunIcon, TallyIcon, TrendIcon, UploadIcon, VendorIcon,
 } from "./app/icons";
 
 const display = Fraunces({ subsets: ["latin"], variable: "--f-display", axes: ["opsz", "SOFT"], display: "swap" });
@@ -18,6 +18,9 @@ const text = Instrument_Sans({ subsets: ["latin"], variable: "--f-text", display
 const hi = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--f-hi", display: "swap" });
 const kn = Noto_Sans_Kannada({ subsets: ["kannada"], variable: "--f-kn", display: "swap" });
 
+const GROUP_ICONS: Record<GroupId, () => ReactNode> = {
+  groupOverview: DashboardIcon, groupCompliance: ShieldIcon, groupCash: TrendIcon, groupAccounting: BooksIcon, groupTally: TallyIcon, groupInsights: ImpactIcon,
+};
 const ICONS: Record<NavId, () => ReactNode> = {
   clients: DashboardIcon, importData: UploadIcon, gstr2bMatch: MatchIcon, deadlines: CalendarIcon, notices: BellIcon, msmePayments: ClockIcon, vendorRisk: VendorIcon, cashForecast: TrendIcon, discounting: PercentIcon,
   notebook: BooksIcon, summary: PieIcon, statements: FileIcon, ledgers: ScaleIcon, journal: ListIcon, checks: CheckIcon, myBooks: ArchiveIcon,
@@ -34,8 +37,21 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
   const [phone, setPhone] = useState(false), [open, setOpen] = useState(false);
   const [closed, setClosed] = useState<GroupId[]>([]);
   const [tip, setTip] = useState<{ label: string; top: number } | null>(null);
+  const [flyout, setFlyout] = useState<{ id: GroupId; top: number } | null>(null);
+  const flyoutTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null), panel = useRef<HTMLElement>(null);
   const here = groupOf(path);
+
+  function cancelFlyoutClose() { if (flyoutTimer.current) { clearTimeout(flyoutTimer.current); flyoutTimer.current = null; } }
+  function scheduleFlyoutClose() { cancelFlyoutClose(); flyoutTimer.current = setTimeout(() => setFlyout(null), 130); }
+  function openFlyout(id: GroupId, trigger: HTMLElement) {
+    cancelFlyoutClose(); setTip(null);
+    const items = NAV_GROUPS.find(g => g.id === id)?.items.length ?? 3;
+    const estHeight = 46 + items * 41;
+    const box = trigger.getBoundingClientRect();
+    const top = Math.max(12, Math.min(Math.round(box.top - 4), window.innerHeight - estHeight - 12));
+    setFlyout({ id, top });
+  }
 
   useEffect(() => {
     let saved = false;
@@ -48,7 +64,16 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
     return () => query.removeEventListener("change", sync);
   }, []);
   useEffect(() => { const s = currentSession(); setUser(s ? (s.user ?? { name: "Signed in", role: "", demo: false }) : null); }, [path]);
-  useEffect(() => { setOpen(false); setTip(null); }, [path]);
+  useEffect(() => { setOpen(false); setTip(null); setFlyout(null); }, [path]);
+  useEffect(() => () => cancelFlyoutClose(), []);
+  useEffect(() => {
+    if (!flyout) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setFlyout(null); };
+    const onDown = (event: MouseEvent) => { if (!(event.target instanceof Node && panel.current?.contains(event.target))) setFlyout(null); };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onDown);
+    return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("mousedown", onDown); };
+  }, [flyout]);
   useEffect(() => {
     if (!open) return;
     const away = (event: KeyboardEvent) => { if (event.key === "Escape") { setOpen(false); menuButton.current?.focus(); } };
@@ -64,7 +89,7 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
     const next = !dark; setDark(next); document.documentElement.dataset.theme = next ? "dark" : "light";
     try { localStorage.setItem("kosh-theme", next ? "dark" : "light"); } catch {}
   }
-  function toggleCollapsed() { onCollapsed(!collapsed); writeCollapsed(typeof localStorage === "undefined" ? undefined : localStorage, !collapsed); setTip(null); }
+  function toggleCollapsed() { cancelFlyoutClose(); setFlyout(null); onCollapsed(!collapsed); writeCollapsed(typeof localStorage === "undefined" ? undefined : localStorage, !collapsed); setTip(null); }
   function toggleGroup(id: GroupId) {
     const next = closed.includes(id) ? closed.filter(g => g !== id) : [...closed, id];
     setClosed(next); writeClosedGroups(typeof localStorage === "undefined" ? undefined : localStorage, next);
@@ -79,6 +104,7 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
   function showTip(target: EventTarget | null) {
     const el = target instanceof Element ? target.closest<HTMLElement>("[data-tip]") : null;
     if (!slim || !el?.dataset.tip) return setTip(null);
+    cancelFlyoutClose(); setFlyout(null);
     const box = el.getBoundingClientRect();
     setTip({ label: el.dataset.tip, top: Math.round(box.top + box.height / 2) });
   }
@@ -91,7 +117,7 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
     </div>
     {open && <button type="button" className="side-scrim" aria-label={t.menuClose} tabIndex={-1} onClick={() => setOpen(false)} />}
     <aside id="app-sidebar" ref={panel} className="sidebar" data-open={open} data-slim={slim} inert={hidden} aria-label={`Kosh AI · ${t.brandNote}`}
-      onPointerOver={(event: PointerEvent) => showTip(event.target)} onPointerLeave={() => setTip(null)} onFocus={(event: FocusEvent) => showTip(event.target)} onBlur={() => setTip(null)}>
+      onPointerOver={(event: PointerEvent) => showTip(event.target)} onPointerLeave={() => { setTip(null); scheduleFlyoutClose(); }} onFocus={(event: FocusEvent) => showTip(event.target)} onBlur={() => setTip(null)}>
       <div className="side-top">
         {slim ? (
           <button type="button" className="side-iconbtn side-rail-toggle" aria-label={t.expandNav} aria-expanded={false} aria-controls="app-sidebar" data-tip={tipFor(t.expandNav)} onClick={toggleCollapsed}>
@@ -111,15 +137,28 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
         )}
       </div>
       {user && <nav className="side-nav" aria-label={t.navigation}>{NAV_GROUPS.map(group => {
-        const folded = closed.includes(group.id) && here !== group.id && !slim;     // the current page's group is never hidden, and the rail shows every icon
+        const folded = closed.includes(group.id) && here !== group.id;
         const single = group.items.length === 1;
+        const GroupGlyph = GROUP_ICONS[group.id];
+        const flyoutOpen = slim && flyout?.id === group.id;
         return <div className="side-group" key={group.id} role="group" aria-labelledby={`side-${group.id}`}>
-          {single
+          {slim ? (
+            <button type="button" id={`side-${group.id}`} className="side-link side-rail-group" aria-label={t[group.id]} aria-haspopup="true" aria-expanded={flyoutOpen} aria-controls={`side-list-${group.id}`}
+              data-active={here === group.id ? "true" : undefined}
+              onPointerEnter={event => openFlyout(group.id, event.currentTarget)} onPointerLeave={scheduleFlyoutClose}
+              onFocus={event => openFlyout(group.id, event.currentTarget)}
+              onClick={event => (flyoutOpen ? setFlyout(null) : openFlyout(group.id, event.currentTarget))}>
+              <GroupGlyph />
+            </button>
+          ) : single
             ? <p className="side-heading" id={`side-${group.id}`}>{t[group.id]}</p>
             : <h2 className="side-heading side-heading-btn" id={`side-${group.id}`}><button type="button" aria-expanded={!folded} aria-controls={`side-list-${group.id}`} onClick={() => toggleGroup(group.id)}>
               <span>{t[group.id]}</span><span className="side-chevron" data-open={!folded}><ChevronIcon /></span></button></h2>}
-          <div id={`side-list-${group.id}`} className="side-list" hidden={folded}>
-            {group.items.map(({ href, id }) => { const Glyph = ICONS[id], label = t[id]; return <Link key={href} href={href} className="side-link" data-tip={tipFor(label)} aria-current={isNavActive(path, href) ? "page" : undefined}>
+          <div id={`side-list-${group.id}`} className={flyoutOpen ? "side-list side-flyout" : "side-list"} hidden={slim ? !flyoutOpen : folded}
+            style={flyoutOpen && flyout ? { top: flyout.top } : undefined}
+            onPointerEnter={slim ? cancelFlyoutClose : undefined} onPointerLeave={slim ? scheduleFlyoutClose : undefined}>
+            {flyoutOpen && <div className="side-flyout-title">{t[group.id]}</div>}
+            {group.items.map(({ href, id }) => { const Glyph = ICONS[id], label = t[id]; return <Link key={href} href={href} className="side-link" aria-current={isNavActive(path, href) ? "page" : undefined}>
               <Glyph /><span className="side-label">{label}</span></Link>; })}
           </div>
         </div>;
