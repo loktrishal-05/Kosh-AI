@@ -11,10 +11,11 @@ test("clients stays active on a client record and nothing else claims the home r
 
 test("exactly one destination is current on every route, including trailing slashes and sub-pages", () => {
   const hrefs = NAV_GROUPS.flatMap(group => group.items.map(item => item.href));
-  for (const path of [...hrefs, "/clients/ca-009", "/books/", "/tally/bank/"]) {
+  for (const path of [...hrefs, "/clients/ca-009", "/owner/approve", "/books/", "/tally/bank/"]) {
     const hits = hrefs.filter(href => isNavActive(path, href));
     assert.equal(hits.length, 1, `${path} -> ${hits.join(",")}`);
   }
+  assert.equal(isNavActive("/owner/approve", "/owner"), true);
   assert.equal(isNavActive("/books/ledgers", "/books"), false);
   assert.equal(isNavActive("/tally/approvals", "/tally"), false);
 });

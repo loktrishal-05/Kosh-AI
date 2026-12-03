@@ -1,0 +1,42 @@
+.owner-approve{max-width:460px;margin:0 auto;padding-bottom:88px}
+.owner-approve h1{font-size:clamp(28px,7.5vw,38px);margin:4px 0 8px}
+.owner-approve-sub{color:var(--muted);margin:0 0 16px;line-height:1.5}
+.owner-approve-back{display:inline-flex;align-items:center;min-height:48px;font-weight:600;text-decoration:none;margin-bottom:8px}
+.owner-approve-langs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.owner-approve-langs button{min-height:48px;padding:10px 16px;font-size:17px;font-weight:700;flex:1 1 auto}
+.owner-approve-langs button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.owner-approve-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
+.owner-approve-field{display:block;margin-bottom:14px}
+.owner-approve-field span{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.owner-approve-field input,.owner-approve-field textarea{width:100%;min-height:48px;font-size:16px}
+.owner-photo-picker{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:54px;padding:12px 16px;border:2px dashed var(--accent);border-radius:10px;background:var(--tint);color:var(--ink);font-weight:700;font-size:17px;cursor:pointer}
+.owner-photo-picker input[type=file]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.owner-photo-picker:focus-within{outline:3px solid var(--focus);outline-offset:3px}
+.owner-photo-meta{font-size:14px;color:var(--muted);margin:8px 0 0;word-break:break-word}
+.owner-photo-preview{display:block;width:100%;max-height:200px;object-fit:contain;border-radius:8px;margin-top:10px;border:1px solid var(--border);background:var(--bg)}
+.owner-approve-details{margin-top:12px}
+.owner-approve-details summary{min-height:48px;display:flex;align-items:center;font-weight:600}
+.owner-btn-full{width:100%;min-height:52px;font-size:18px;font-weight:700;margin-top:12px}
+.owner-bill-card{background:var(--surface);border:1px solid var(--border);border-left:6px solid var(--success);border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow);scroll-margin-top:76px}
+.owner-bill-card.warn{border-left-color:var(--warning)}
+.owner-bill-card.done{border-left-color:var(--success)}
+.owner-bill-status{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:16px;padding:8px 12px;border-radius:8px;background:var(--tint);margin:0 0 14px;max-width:100%}
+.owner-bill-dl{display:grid;gap:10px;margin:0 0 14px}
+.owner-bill-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:8px;border-bottom:1px solid color-mix(in srgb,var(--border) 45%,transparent)}
+.owner-bill-row dt{font-size:14px;color:var(--muted);flex:1 1 44%;min-width:0}
+.owner-bill-row dd{margin:0;font-size:17px;font-weight:700;text-align:right;flex:1 1 56%;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.owner-bill-row.total dd{font-size:21px}
+.owner-bill-warnings{background:var(--warning-bg);border:1px solid var(--warning);border-radius:10px;padding:12px 14px;margin:12px 0}
+.owner-bill-warnings h2{font-size:16px;margin:0 0 8px;color:var(--warning)}
+.owner-bill-warnings ul{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px}
+.owner-bill-actions{display:grid;gap:10px;margin-top:14px}
+.owner-bill-actions button{min-height:52px;font-size:18px;font-weight:700;width:100%}
+.owner-approve-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.owner-ca-btn{background:var(--surface);border:2px solid var(--ink);color:var(--ink)}
+.owner-decision-note{margin:12px 0 0;padding:12px;border-radius:8px;background:var(--success-bg);color:var(--success);font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.owner-decision-note.held{background:var(--tint);color:var(--ink)}
+.owner-approve:lang(hi),.owner-approve:lang(kn){font-size:20px}
+.owner-approve:lang(hi) .owner-bill-row dd,.owner-approve:lang(kn) .owner-bill-row dd{font-size:20px}
+.owner-approve:lang(hi) .owner-bill-row.total dd,.owner-approve:lang(kn) .owner-bill-row.total dd{font-size:23px}
+.owner-approve:lang(hi) button,.owner-approve:lang(kn) button,.owner-approve:lang(hi) .owner-photo-picker,.owner-approve:lang(kn) .owner-photo-picker{font-size:20px}
+@media(max-width:420px){.owner-bill-row{flex-direction:column;gap:2px}.owner-bill-row dd{text-align:left}}

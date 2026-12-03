@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
+import { readBillFileBase64 } from "../../lib/billFile";
 import { tallyApi } from "../../lib/tallyApi";
 import { flagMessage, paise, rupees } from "../../lib/tallyFlow";
 
@@ -14,11 +15,7 @@ export function BillReader() {
     setReading(true);
     setBillInput({ text, file });
     await run(async () => {
-      let image_base64 = "";
-      if (file) {
-        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) throw new Error("Choose a JPG, PNG or WebP photo up to 5 MB.");
-        image_base64 = await new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result).split(",")[1]); reader.onerror = () => reject(new Error("Could not read this photo. Choose it again.")); reader.readAsDataURL(file); });
-      }
+      const image_base64 = file ? await readBillFileBase64(file) : "";
       const bill = await tallyApi.readBill({ text, image_base64, media_type: file?.type || "image/jpeg", state_code: setup.state_code }, auth);
       setBillInput({ text, file, bill });
       return "";

@@ -20,7 +20,7 @@ export const NAV_GROUPS: { id: GroupId; items: NavItem[] }[] = [
 /** Exactly one destination is current. A client record keeps "Clients" lit; "/books" and "/tally" match only themselves so each sub-page lights its own entry. */
 export function isNavActive(path: string, href: string): boolean {
   const clean = path.length > 1 ? path.replace(/\/+$/, "") : path;
-  return clean === href || (href === "/" && clean.startsWith("/clients/"));
+  return clean === href || (href === "/" && clean.startsWith("/clients/")) || (href === "/owner" && clean.startsWith("/owner/"));
 }
 
 /** The group that holds the current page, so it can open itself. */
