@@ -28,6 +28,54 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | LISTEN.0 | ▶ Listen | ▶ सुनें | ▶ ಕೇಳಿ | | |
 | LISTEN.1 | ■ Stop | ■ रोकें | ■ ನಿಲ್ಲಿಸಿ | | |
 
+## `ownerApproval.ts`
+
+| key | English | Hindi | Kannada | Reviewer verdict (OK / change) | Suggested wording |
+| --- | --- | --- | --- | --- | --- |
+| eyebrow | OWNER BILL APPROVAL | मालिक बिल मंज़ूरी | ಮಾಲೀಕರ ಬಿಲ್ ಅನುಮೋದನೆ | | |
+| title | Check &amp; approve a bill | बिल जाँचें और मंज़ूर करें | ಬಿಲ್ ಪರಿಶೀಲಿಸಿ ಅನುಮೋದಿಸಿ | | |
+| subtitle | Take a photo of a supplier bill. Check the figures in your language, then approve or ask your CA. | सप्लायर के बिल की फ़ोटो लें। अपनी भाषा में आँकड़े जाँचें, फिर मंज़ूरी दें या अपने CA से पूछें। | ಪೂರೈಕೆದಾರರ ಬಿಲ್ ಫೋಟೋ ತೆಗೆಯಿರಿ. ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಅಂಕಿಗಳನ್ನು ನೋಡಿ, ಅನುಮೋದಿಸಿ ಅಥವಾ ನಿಮ್ಮ CA ಅವರನ್ನು ಕೇಳಿ. | | |
+| backToStatus | ← Back to GST status | ← GST हाल पर वापस | ← GST ಸ್ಥಿತಿಗೆ ಹಿಂತಿರುಗಿ | | |
+| openApprove | Approve a bill photo | बिल फ़ोटो मंज़ूर करें | ಬಿಲ್ ಫೋಟೋ ಅನುಮೋದಿಸಿ | | |
+| openApproveHint | Snap a supplier bill, hear the GST breakdown, and approve or hold it for your CA. | सप्लायर बिल की फ़ोटो लें, GST विवरण सुनें और मंज़ूरी दें या CA को भेजें। | ಪೂರೈಕೆದಾರರ ಬಿಲ್ ಫೋಟೋ ತೆಗೆದು, GST ವಿವರ ಕೇಳಿ, ಅನುಮೋದಿಸಿ ಅಥವಾ CA ಗೆ ಕಳುಹಿಸಿ. | | |
+| companyLabel | Business name | व्यवसाय का नाम | ವ್ಯಾಪಾರದ ಹೆಸರು | | |
+| companyDefault | My Business | मेरा व्यवसाय | ನನ್ನ ವ್ಯಾಪಾರ | | |
+| takePhoto | Take or choose bill photo | बिल की फ़ोटो लें या चुनें | ಬಿಲ್ ಫೋಟೋ ತೆಗೆಯಿರಿ ಅಥವಾ ಆಯ್ಕೆ ಮಾಡಿ | | |
+| photoHint | JPG, PNG or WebP photo, up to 5 MB. | JPG, PNG या WebP फ़ोटो, अधिकतम 5 MB। | JPG, PNG ಅಥವಾ WebP ಫೋಟೋ, ಗರಿಷ್ಠ 5 MB. | | |
+| selectedPhoto | Selected photo: | चुनी गई फ़ोटो: | ಆಯ್ಕೆ ಮಾಡಿದ ಫೋಟೋ: | | |
+| pasteToggle | Or paste words from the bill | या बिल के शब्द यहाँ लिखें | ಅಥವಾ ಬಿಲ್ ಪದಗಳನ್ನು ಇಲ್ಲಿ ನಮೂದಿಸಿ | | |
+| billTextLabel | Bill words | बिल का पाठ | ಬಿಲ್ ಪಠ್ಯ | | |
+| readBill | Read this bill | यह बिल पढ़ें | ಈ ಬಿಲ್ ಓದಿ | | |
+| reading | Reading your bill… | बिल पढ़ा जा रहा है… | ನಿಮ್ಮ ಬಿಲ್ ಓದುತ್ತಿದೆ… | | |
+| statusReady | Ready for your approval | मंज़ूरी के लिए तैयार | ನಿಮ್ಮ ಅನುಮೋದನೆಗೆ ಸಿದ್ಧ | | |
+| statusWarn | Needs your check — review warnings below | जाँच ज़रूरी — नीचे दी गई चेतावनी देखें | ಪರಿಶೀಲನೆ ಅಗತ್ಯ — ಕೆಳಗಿನ ಎಚ್ಚರಿಕೆಗಳನ್ನು ನೋಡಿ | | |
+| statusIncomplete | Missing details — ask your CA before approving | जानकारी अधूरी — मंज़ूरी से पहले CA से पूछें | ವಿವರ ಅಪೂರ್ಣ — ಅನುಮೋದಿಸುವ ಮೊದಲು CA ಅವರನ್ನು ಕೇಳಿ | | |
+| statusApproved | Approved for your books | बही के लिए मंज़ूर | ಖಾತೆಗೆ ಅನುಮೋದಿಸಲಾಗಿದೆ | | |
+| statusHeld | Sent to your CA for review | जाँच के लिए CA को भेजा गया | ಪರಿಶೀಲನೆಗಾಗಿ ನಿಮ್ಮ CA ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ | | |
+| supplier | Supplier | सप्लायर | ಪೂರೈಕೆದಾರರು | | |
+| gstin | Supplier GSTIN | सप्लायर GSTIN | ಪೂರೈಕೆದಾರರ GSTIN | | |
+| invoiceNo | Bill number | बिल नंबर | ಬಿಲ್ ಸಂಖ್ಯೆ | | |
+| date | Bill date | बिल की तारीख़ | ಬಿಲ್ ದಿನಾಂಕ | | |
+| taxable | Amount before GST | GST से पहले की रकम | GST ಮೊದಲು ಮೊತ್ತ | | |
+| gst | GST tax | GST टैक्स | GST ತೆರಿಗೆ | | |
+| total | Total bill | कुल बिल | ಒಟ್ಟು ಬಿಲ್ | | |
+| notRead | Not read | पढ़ा नहीं गया | ಓದಲಾಗಲಿಲ್ಲ | | |
+| warningsTitle | Checks &amp; questions | जाँच और सवाल | ಪರಿಶೀಲನೆಗಳು ಮತ್ತು ಪ್ರಶ್ನೆಗಳು | | |
+| approveBtn | Approve | मंज़ूर करें | ಅನುಮೋದಿಸಿ | | |
+| approvingBtn | Approving… | मंज़ूरी हो रही है… | ಅನುಮೋದಿಸಲಾಗುತ್ತಿದೆ… | | |
+| askCaBtn | Ask my CA | मेरे CA से पूछें | ನನ್ನ CA ಕೇಳಿ | | |
+| askingCaBtn | Sending to CA… | CA को भेज रहे हैं… | CA ಗೆ ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ… | | |
+| approvedNote | Approved with SHA-256 lock {hash} (Batch {batch}). Ready for Tally. | SHA-256 लॉक {hash} के साथ मंज़ूर (बैच {batch})। Tally के लिए तैयार। | SHA-256 ಲಾಕ್ {hash} ನೊಂದಿಗೆ ಅನುಮೋದಿಸಲಾಗಿದೆ (ಬ್ಯಾಚ್ {batch}). Tally ಗೆ ಸಿದ್ಧ. | | |
+| heldNote | Held for your CA without approving (Batch {batch}, lock {hash}). | बिना मंज़ूरी के CA के लिए रोका गया (बैच {batch}, लॉक {hash})। | ಅನುಮೋದಿಸದೆ ನಿಮ್ಮ CA ಗಾಗಿ ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ (ಬ್ಯಾಚ್ {batch}, ಲಾಕ್ {hash}). | | |
+| heldLocalNote | Flagged for your CA to review. Nothing was approved or posted. | CA की जाँच के लिए चिह्नित। कुछ भी मंज़ूर या दर्ज नहीं हुआ। | ನಿಮ್ಮ CA ಪರಿಶೀಲನೆಗಾಗಿ ಗುರುತಿಸಲಾಗಿದೆ. ಯಾವುದನ್ನೂ ಅನುಮೋದಿಸಿಲ್ಲ ಅಥವಾ ದಾಖಲಿಸಿಲ್ಲ. | | |
+| cannotApproveNote | Approve is locked until the required bill details are read. Tap Ask my CA instead. | ज़रूरी बिल विवरण पढ़े बिना मंज़ूरी बंद है। इसके बजाय मेरे CA से पूछें दबाएँ। | ಅಗತ್ಯ ಬಿಲ್ ವಿವರಗಳು ಸಿಗುವವರೆಗೆ ಅನುಮೋದನೆ ಲಾಕ್ ಆಗಿದೆ. ಬದಲಿಗೆ ನನ್ನ CA ಕೇಳಿ ಒತ್ತಿರಿ. | | |
+| speechError | Could not read this bill aloud on this device. | इस डिवाइस पर यह बिल पढ़कर सुनाया नहीं जा सका। | ಈ ಸಾಧನದಲ್ಲಿ ಈ ಬಿಲ್ ಅನ್ನು ಓದಿ ಹೇಳಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. | | |
+| retry | Try again | फिर कोशिश करें | ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ | | |
+| speechUnavailable | Read-aloud is not available on this device. | इस डिवाइस पर बोलकर सुनाने की सुविधा उपलब्ध नहीं है। | ಈ ಸಾಧನದಲ್ಲಿ ಓದಿ ಹೇಳುವ ಸೌಲಭ್ಯ ಲಭ್ಯವಿಲ್ಲ. | | |
+| safeFootnote | Kosh AI prepares drafts only. Nothing posts to Tally or files a return without your approval. | Kosh AI केवल मसौदा तैयार करता है। आपकी मंज़ूरी के बिना कुछ भी Tally में नहीं जाता। | Kosh AI ಕರಡುಗಳನ್ನು ಮಾತ್ರ ಸಿದ್ಧಪಡಿಸುತ್ತದೆ. ನಿಮ್ಮ ಅನುಮೋದನೆಯಿಲ್ಲದೆ Tally ಗೆ ಏನೂ ಹೋಗುವುದಿಲ್ಲ. | | |
+| invalidFile | Choose a JPG, PNG or WebP photo up to 5 MB. | अधिकतम 5 MB की JPG, PNG या WebP फ़ोटो चुनें। | ಗರಿಷ್ಠ 5 MB ವರೆಗಿನ JPG, PNG ಅಥವಾ WebP ಫೋಟೋ ಆಯ್ಕೆ ಮಾಡಿ. | | |
+| gstRateSuffix | {rate}% GST | {rate}% GST दर | {rate}% GST ದರ | | |
+
 ## `landingText.ts`
 
 | key | English | Hindi | Kannada | Reviewer verdict (OK / change) | Suggested wording |
@@ -90,7 +138,7 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | proof.1 | languages on the owner view | ओनर व्यू की भाषाएँ | ಓನರ್ ವ್ಯೂ ಭಾಷೆಗಳು | | |
 | proof.2 | kB first load on the owner view | kB पहला लोड, ओनर व्यू | kB ಮೊದಲ ಲೋಡ್, ಓನರ್ ವ್ಯೂ | | |
 | proof.3 | supplier nudges per invoice, at most | प्रति बिल अधिकतम सप्लायर रिमाइंडर | ಪ್ರತಿ ಬಿಲ್‌ಗೆ ಗರಿಷ್ಠ ಪೂರೈಕೆದಾರ ನೆನಪೋಲೆಗಳು | | |
-| proofNote | Tests: 1,080 Python and 173 workbench, run on 3 Dec 2026. Size: Next.js build output for /owner. Nudge cap: enforced in the tool and the engine. Not pilot results. | टेस्ट: 1,080 Python और 173 वर्कबेंच, 3 दिसंबर 2026 को चलाए गए। आकार: /owner का Next.js बिल्ड आउटपुट। रिमाइंडर सीमा: टूल और इंजन दोनों में लागू। यह पायलट के नतीजे नहीं हैं। | ಪರೀಕ್ಷೆಗಳು: 1,080 Python ಮತ್ತು 173 ವರ್ಕ್‌ಬೆಂಚ್, 3 ಡಿಸೆಂಬರ್ 2026 ರಂದು ಚಲಾಯಿಸಲಾಗಿದೆ. ಗಾತ್ರ: /owner ನ Next.js ಬಿಲ್ಡ್ ಔಟ್‌ಪುಟ್. ಮಿತಿ: ಟೂಲ್ ಮತ್ತು ಎಂಜಿನ್ ಎರಡರಲ್ಲೂ ಜಾರಿಯಲ್ಲಿದೆ. ಇವು ಪೈಲಟ್ ಫಲಿತಾಂಶಗಳಲ್ಲ. | | |
+| proofNote | Tests: 1,083 Python and 180 workbench, run on 3 Dec 2026. Size: Next.js build output for /owner. Nudge cap: enforced in the tool and the engine. Not pilot results. | टेस्ट: 1,083 Python और 180 वर्कबेंच, 3 दिसंबर 2026 को चलाए गए। आकार: /owner का Next.js बिल्ड आउटपुट। रिमाइंडर सीमा: टूल और इंजन दोनों में लागू। यह पायलट के नतीजे नहीं हैं। | ಪರೀಕ್ಷೆಗಳು: 1,083 Python ಮತ್ತು 180 ವರ್ಕ್‌ಬೆಂಚ್, 3 ಡಿಸೆಂಬರ್ 2026 ರಂದು ಚಲಾಯಿಸಲಾಗಿದೆ. ಗಾತ್ರ: /owner ನ Next.js ಬಿಲ್ಡ್ ಔಟ್‌ಪುಟ್. ಮಿತಿ: ಟೂಲ್ ಮತ್ತು ಎಂಜಿನ್ ಎರಡರಲ್ಲೂ ಜಾರಿಯಲ್ಲಿದೆ. ಇವು ಪೈಲಟ್ ಫಲಿತಾಂಶಗಳಲ್ಲ. | | |
 | closeTitle | Compliance that arrives done. | काम पूरा होकर आता है। | ಕೆಲಸ ಮುಗಿದು ಬರುತ್ತದೆ. | | |
 | closeBody | Open the live demo with one click. No account needed. | एक क्लिक में लाइव डेमो खोलें। खाता नहीं चाहिए। | ಒಂದೇ ಕ್ಲಿಕ್‌ನಲ್ಲಿ ಲೈವ್ ಡೆಮೊ ತೆರೆಯಿರಿ. ಖಾತೆ ಬೇಕಿಲ್ಲ. | | |
 | code | Read the code | कोड पढ़ें | ಕೋಡ್ ಓದಿ | | |

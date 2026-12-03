@@ -467,10 +467,10 @@ For real customers, leave `TAXSETU_DEMO_LOGIN` unset and provision username-and-
 
 | Suite | What it proves |
 |-------|----------------|
-| Python · 1,080 tests | Statutory and accounting arithmetic, agents and MCP boundaries, simulated approval, API flows, Postgres isolation and audit integrity, and bridge validation (`1,052` pass offline; `28` live DB/Tally/`onnxruntime` checks skip without those services) |
-| Workbench · 173 tests | UI logic across the workbench, including money formatting, XML escaping, compliance and cash calculations, and Ask Kosh |
+| Python · 1,083 tests | Statutory and accounting arithmetic, agents and MCP boundaries, simulated approval, API flows, Postgres isolation and audit integrity, and bridge validation (`1,055` pass offline; `28` live DB/Tally/`onnxruntime` checks skip without those services) |
+| Workbench · 180 tests | UI logic across the workbench, including money formatting, XML escaping, compliance and cash calculations, owner mobile bill approval, and Ask Kosh |
 
-CI is green and runs the database tests against a Postgres service container. The [production smoke script](scripts/demo_smoke.py) checks 40 steps. Lighthouse mobile scores on a local build were 100 accessibility, 100 best practices, 100 SEO and 65 performance.
+CI is green and runs the database tests against a Postgres service container. The [production smoke script](scripts/demo_smoke.py) checks 40 steps. Lighthouse mobile scores on a local build were 100 accessibility, 100 best practices, 100 SEO and **100 performance** on `/welcome` and `/signin` ([Lighthouse proof](docs/assets/lighthouse-mobile-welcome.png)).
 
 ---
 
@@ -617,7 +617,7 @@ Entry for GAVS Tech4Bharat, theme MSME Finance and Compliance, problem 3.1 (*Mic
 | GST, TDS and e-way bill work taken off the owner | Five agents plus the deterministic engine (see above) |
 | Supplier filings that break input credit | 2B reconciliation, Rule 37 and RCM adjustments, capped supplier nudges |
 | A strict line between preparing and filing | Human OTP gate bound to the payload hash; the GSP path only saves drafts |
-| Works for low literacy, limited connectivity, low-cost phones | `/owner`: large type, one idea per card, English, Hindi and Kannada, read-aloud, about 107 kB first load |
+| Works for low literacy, limited connectivity, low-cost phones | `/owner` and `/owner/approve`: 360 px mobile-first bill photo + SHA-256 approval, large type, English, Hindi and Kannada, read-aloud, `130–137 kB` first load |
 | Can the owner understand the figures and draft | Plain-language cards, the explainer agent and grounded Ask Kosh |
 | What is it worth | `/impact`: a model built only from the brief's figures (15 to 20 hours a month, 1,500 to 3,000 rupees per filing); **a model, not a measured result** |
 

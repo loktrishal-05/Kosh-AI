@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import { AUTH } from "../apps/ca-workbench-web/lib/authText.ts";
 import { LAND, LAND_LANGS } from "../apps/ca-workbench-web/lib/landingText.ts";
 import { OWNER, LANGS, LISTEN } from "../apps/ca-workbench-web/lib/ownerText.ts";
+import { OWNER_APPROVAL } from "../apps/ca-workbench-web/lib/ownerApproval.ts";
 import { WORKBENCH } from "../apps/ca-workbench-web/lib/workbenchText.ts";
 import { ASSISTANT } from "../apps/ca-workbench-web/lib/assistantText.ts";
 import { AUDIT_TEXT } from "../apps/ca-workbench-web/lib/auditText.ts";
@@ -19,6 +20,7 @@ const withExtras = (catalog, extras) =>
 
 const catalogs = {
   "ownerText.ts": withExtras(OWNER, lang => ({ LANGS: { label: labels(LANGS, lang) }, LISTEN: LISTEN[lang] })),
+  "ownerApproval.ts": OWNER_APPROVAL,
   "landingText.ts": withExtras(LAND, lang => ({ LAND_LANGS: { label: labels(LAND_LANGS, lang) } })),
   "authText.ts": AUTH,
   "workbenchText.ts": WORKBENCH,

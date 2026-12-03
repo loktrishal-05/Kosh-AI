@@ -8,7 +8,7 @@ import { LAND, LAND_LANGS, type LandLang } from "../../lib/landingText";
 import "./landing.css";
 
 const REPO = "https://github.com/loktrishal-05/Kosh-AI";
-const PROOF_TARGETS = [1080, 3, 131, 3];
+const PROOF_TARGETS = [1083, 3, 137, 3];
 const BEAT_CENTERS = [0.22, 0.47, 0.72];
 
 function KMark() { return <svg className="kw-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8" fill="var(--ink)" /><path d="M11 8v16M11 16l9-8M13.5 14l7 10" stroke="var(--ground)" strokeWidth="2.6" strokeLinecap="round" fill="none" /><circle cx="24.5" cy="8.5" r="3" fill="var(--accent)" /></svg>; }
