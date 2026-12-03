@@ -14,9 +14,23 @@ export const SearchIcon = () => <Icon><circle cx="9" cy="9" r="5.25" /><path d="
 export const SunIcon = () => <Icon><circle cx="10" cy="10" r="3.25" /><path d="M10 2.5v1.75M10 15.75v1.75M2.5 10h1.75M15.75 10h1.75M4.7 4.7l1.25 1.25M14.05 14.05l1.25 1.25M4.7 15.3l1.25-1.25M14.05 5.95l1.25-1.25" /></Icon>;
 export const MoonIcon = () => <Icon><path d="M16.25 11.6A6.5 6.5 0 0 1 8.4 3.75a6.5 6.5 0 1 0 7.85 7.85Z" /></Icon>;
 export const SignOutIcon = () => <Icon><path d="M8 3.5H5.25A1.75 1.75 0 0 0 3.5 5.25v9.5c0 .97.78 1.75 1.75 1.75H8" /><path d="M12.5 6.5 16 10l-3.5 3.5M16 10H8" /></Icon>;
+export const BrandMark = () => (
+  <svg className="brand-svg" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
+    <rect x="2" y="2" width="28" height="28" rx="8" fill="var(--ink, #1D2421)" />
+    <path d="M11 8v16M11 16l9-8M13.5 14l7 10" stroke="var(--ground, #F4EEE1)" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+    <circle cx="24.5" cy="8.5" r="3" fill="var(--accent, #BC3A22)" />
+  </svg>
+);
+
 export const MenuIcon = () => <Icon><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" /></Icon>;
 export const CloseIcon = () => <Icon><path d="m5 5 10 10M15 5 5 15" /></Icon>;
-export const SidebarIcon = ({ collapsed }: { collapsed: boolean }) => <Icon><rect x="2.75" y="3.75" width="14.5" height="12.5" rx="2" /><path d="M7.75 3.75v12.5" />{collapsed ? <path d="m11.25 8 2 2-2 2" /> : <path d="m13.25 8-2 2 2 2" />}</Icon>;
+export const SidebarIcon = ({ collapsed }: { collapsed: boolean }) => (
+  <Icon>
+    <rect x="2.5" y="3.5" width="15" height="13" rx="2.5" />
+    <path d="M7.5 3.5v13" />
+    {collapsed ? <path d="m11 8 2.25 2L11 12" /> : <path d="m13.25 8-2.25 2 2.25 2" />}
+  </Icon>
+);
 export const ShieldIcon = () => <Icon><path d="M10 2.75 16 5v4.6c0 3.5-2.3 6-6 7.65-3.7-1.65-6-4.15-6-7.65V5l6-2.25Z" /><path d="m7.5 9.9 1.8 1.8 3.2-3.5" /></Icon>;
 export const DashboardIcon = () => <Icon><rect x="3" y="3" width="6" height="7.5" rx="1.5" /><rect x="11" y="3" width="6" height="4" rx="1.5" /><rect x="11" y="9.5" width="6" height="7.5" rx="1.5" /><rect x="3" y="12.5" width="6" height="4.5" rx="1.5" /></Icon>;
 export const CalendarIcon = () => <Icon><rect x="3" y="4.25" width="14" height="12.5" rx="2" /><path d="M3 8.25h14M7 2.75v3M13 2.75v3" /><path d="M7 11.5h.01M10 11.5h.01M13 11.5h.01M7 14h.01M10 14h.01" /></Icon>;

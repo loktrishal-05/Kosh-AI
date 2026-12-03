@@ -9,7 +9,7 @@ import { useWorkbenchLanguage } from "../lib/assistantContext";
 import { WORKBENCH } from "../lib/workbenchText";
 import { CommandPalette } from "./app/CommandPalette";
 import {
-  ArchiveIcon, BankIcon, BellIcon, BooksIcon, CalendarIcon, CheckIcon, ChevronIcon, ClockIcon, CloseIcon, DashboardIcon, FileIcon, HistoryIcon, ImpactIcon, ListIcon, MatchIcon, MenuIcon, MoonIcon,
+  ArchiveIcon, BankIcon, BellIcon, BooksIcon, BrandMark, CalendarIcon, CheckIcon, ChevronIcon, ClockIcon, CloseIcon, DashboardIcon, FileIcon, HistoryIcon, ImpactIcon, ListIcon, MatchIcon, MenuIcon, MoonIcon,
   OwnerIcon, PercentIcon, PieIcon, PlugIcon, ScaleIcon, SidebarIcon, SignOutIcon, SlidersIcon, StampIcon, SunIcon, TallyIcon, TrendIcon, UploadIcon, VendorIcon,
 } from "./app/icons";
 
@@ -87,19 +87,28 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
     <style>{`:root{--f-display:${display.style.fontFamily};--f-text:${text.style.fontFamily};--f-hi:${hi.style.fontFamily};--f-kn:${kn.style.fontFamily}}`}</style>
     <div className="mobilebar">
       <button ref={menuButton} type="button" className="mobilebar-menu" aria-label={t.menuOpen} aria-expanded={open} aria-controls="app-sidebar" onClick={() => setOpen(true)}><MenuIcon /></button>
-      <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true">K</span><span className="brand-name">Kosh AI</span></Link>
+      <Link className="brand" href="/"><BrandMark /><span className="brand-name">Kosh AI</span></Link>
     </div>
     {open && <button type="button" className="side-scrim" aria-label={t.menuClose} tabIndex={-1} onClick={() => setOpen(false)} />}
     <aside id="app-sidebar" ref={panel} className="sidebar" data-open={open} data-slim={slim} inert={hidden} aria-label={`Kosh AI · ${t.brandNote}`}
       onPointerOver={(event: PointerEvent) => showTip(event.target)} onPointerLeave={() => setTip(null)} onFocus={(event: FocusEvent) => showTip(event.target)} onBlur={() => setTip(null)}>
       <div className="side-top">
-        <Link className="brand" href="/" aria-label="Kosh AI">
-          <span className="brand-mark" aria-hidden="true">K</span>
-          <span className="side-label brand-stack"><span className="brand-name">Kosh AI</span><span className="brand-note">{t.brandNote}</span></span>
-        </Link>
-        {phone
-          ? <button type="button" className="side-iconbtn" aria-label={t.menuClose} onClick={() => { setOpen(false); menuButton.current?.focus(); }}><CloseIcon /></button>
-          : <button type="button" className="side-iconbtn side-collapse" aria-label={collapsed ? t.expandNav : t.collapseNav} aria-expanded={!collapsed} aria-controls="app-sidebar" data-tip={tipFor(t.expandNav)} onClick={toggleCollapsed}><SidebarIcon collapsed={collapsed} /></button>}
+        {slim ? (
+          <button type="button" className="side-iconbtn side-rail-toggle" aria-label={t.expandNav} aria-expanded={false} aria-controls="app-sidebar" data-tip={tipFor(t.expandNav)} onClick={toggleCollapsed}>
+            <span className="side-rail-logo" aria-hidden="true"><BrandMark /></span>
+            <span className="side-rail-icon" aria-hidden="true"><SidebarIcon collapsed={true} /></span>
+          </button>
+        ) : (
+          <>
+            <Link className="brand" href="/" aria-label="Kosh AI">
+              <BrandMark />
+              <span className="side-label brand-stack"><span className="brand-name">Kosh AI</span><span className="brand-note">{t.brandNote}</span></span>
+            </Link>
+            {phone
+              ? <button type="button" className="side-iconbtn" aria-label={t.menuClose} onClick={() => { setOpen(false); menuButton.current?.focus(); }}><CloseIcon /></button>
+              : <button type="button" className="side-iconbtn side-collapse" aria-label={t.collapseNav} aria-expanded={true} aria-controls="app-sidebar" data-tip={tipFor(t.collapseNav)} onClick={toggleCollapsed}><SidebarIcon collapsed={false} /></button>}
+          </>
+        )}
       </div>
       {user && <nav className="side-nav" aria-label={t.navigation}>{NAV_GROUPS.map(group => {
         const folded = closed.includes(group.id) && here !== group.id && !slim;     // the current page's group is never hidden, and the rail shows every icon
