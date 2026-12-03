@@ -41,6 +41,7 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
   const flyoutTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null), panel = useRef<HTMLElement>(null);
   const here = groupOf(path);
+  const prevHere = useRef<GroupId | undefined>(here);
 
   function cancelFlyoutClose() { if (flyoutTimer.current) { clearTimeout(flyoutTimer.current); flyoutTimer.current = null; } }
   function scheduleFlyoutClose() { cancelFlyoutClose(); flyoutTimer.current = setTimeout(() => setFlyout(null), 130); }
@@ -64,7 +65,19 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
     return () => query.removeEventListener("change", sync);
   }, []);
   useEffect(() => { const s = currentSession(); setUser(s ? (s.user ?? { name: "Signed in", role: "", demo: false }) : null); }, [path]);
-  useEffect(() => { setOpen(false); setTip(null); setFlyout(null); }, [path]);
+  useEffect(() => {
+    setOpen(false); setTip(null); setFlyout(null);
+    if (prevHere.current === here) return;
+    prevHere.current = here;
+    if (!here) return;
+    // Unfold newly navigated group once so its active link is visible, while still letting the user close it afterward.
+    setClosed(prev => {
+      if (!prev.includes(here)) return prev;
+      const next = prev.filter(g => g !== here);
+      writeClosedGroups(typeof localStorage === "undefined" ? undefined : localStorage, next);
+      return next;
+    });
+  }, [path, here]);
   useEffect(() => () => cancelFlyoutClose(), []);
   useEffect(() => {
     if (!flyout) return;
@@ -91,8 +104,11 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
   }
   function toggleCollapsed() { cancelFlyoutClose(); setFlyout(null); onCollapsed(!collapsed); writeCollapsed(typeof localStorage === "undefined" ? undefined : localStorage, !collapsed); setTip(null); }
   function toggleGroup(id: GroupId) {
-    const next = closed.includes(id) ? closed.filter(g => g !== id) : [...closed, id];
-    setClosed(next); writeClosedGroups(typeof localStorage === "undefined" ? undefined : localStorage, next);
+    setClosed(prev => {
+      const next = prev.includes(id) ? prev.filter(g => g !== id) : [...prev, id];
+      writeClosedGroups(typeof localStorage === "undefined" ? undefined : localStorage, next);
+      return next;
+    });
   }
   function signOut() { endSession(); setUser(null); router.replace("/signin"); }
 
@@ -137,7 +153,7 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
         )}
       </div>
       {user && <nav className="side-nav" aria-label={t.navigation}>{NAV_GROUPS.map(group => {
-        const folded = closed.includes(group.id) && here !== group.id;
+        const folded = closed.includes(group.id);
         const single = group.items.length === 1;
         const GroupGlyph = GROUP_ICONS[group.id];
         const flyoutOpen = slim && flyout?.id === group.id;
