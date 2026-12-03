@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { clients } from "../../lib/mock";
 import { priorityScore } from "../../lib/priority";
-import { FRAME_COUNT, bump, frameAt, frameUrl, loadFrame, nearestLoaded } from "../../lib/heroFrames";
+import { FRAME_COUNT, bump, frameAt, frameUrl, loadFrame, nearestLoaded, shouldLoadHeroFilm, type ConnectionHint } from "../../lib/heroFrames";
 import { LAND, LAND_LANGS, type LandLang } from "../../lib/landingText";
 import "./landing.css";
 
@@ -15,13 +15,17 @@ function KMark() { return <svg className="kw-mark" viewBox="0 0 32 32" aria-hidd
 
 export function Landing() {
   const [lang, setLang] = useState<LandLang>("en");
-  const [reduced, setReduced] = useState<boolean | null>(null);
+  const [reduced, setReduced] = useState(false);
+  const [filmAllowed, setFilmAllowed] = useState(true);
+  const [filmStarted, setFilmStarted] = useState(false);
+  const [filmReady, setFilmReady] = useState(false);
   const [pct, setPct] = useState(0);
   const t = LAND[lang];
   const root = useRef<HTMLDivElement>(null), hero = useRef<HTMLElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const closing = useRef<HTMLElement>(null), video = useRef<HTMLVideoElement>(null);
   const frames = useRef<(HTMLImageElement | undefined)[]>(new Array(FRAME_COUNT).fill(undefined));
   const redraw = useRef<() => void>(() => {});
+  const staticHero = reduced || !filmAllowed;
 
   const dash = useMemo(() => {
     const sorted = [...clients].sort((a, b) => priorityScore(b) - priorityScore(a));
@@ -30,11 +34,39 @@ export function Landing() {
 
   useEffect(() => { try { const s = localStorage.getItem("kw-lang"); if (s === "hi" || s === "kn" || s === "en") setLang(s); } catch { /* storage blocked */ } }, []);
   useEffect(() => { try { localStorage.setItem("kw-lang", lang); } catch { /* storage blocked */ } document.documentElement.lang = lang; }, [lang]);
-  useEffect(() => { const m = window.matchMedia("(prefers-reduced-motion: reduce)"); setReduced(m.matches); const f = () => setReduced(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
+  useEffect(() => {
+    const m = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const conn = (navigator as Navigator & { connection?: ConnectionHint }).connection;
+    const update = () => { setReduced(m.matches); setFilmAllowed(shouldLoadHeroFilm(conn)); };
+    update(); m.addEventListener("change", update);
+    return () => m.removeEventListener("change", update);
+  }, []);
+
+  // Defer loading the 220-frame film and scroll libraries until first paint + user interaction so the LCP poster renders immediately.
+  useEffect(() => {
+    if (staticHero || filmStarted) return;
+    if (window.scrollY > 0) { setFilmStarted(true); return; }
+    let cancelled = false;
+    const activate = () => { if (!cancelled) setFilmStarted(true); };
+    const raf = window.requestAnimationFrame(() => {
+      if (cancelled) return;
+      if (window.scrollY > 0) { activate(); return; }
+      for (const ev of ["scroll", "wheel", "touchstart", "pointerdown", "keydown"] as const) {
+        window.addEventListener(ev, activate, { once: true, passive: true });
+      }
+    });
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(raf);
+      for (const ev of ["scroll", "wheel", "touchstart", "pointerdown", "keydown"] as const) {
+        window.removeEventListener(ev, activate);
+      }
+    };
+  }, [staticHero, filmStarted]);
 
   // The bar tracks only the opening 12 frames; failures and stalled requests also settle.
   useEffect(() => {
-    if (reduced !== false) return;
+    if (staticHero || !filmStarted) return;
     let dead = false, done = 0;
     setPct(0);
     const load = async (i: number) => { const im = await loadFrame(i); if (dead) return; if (im) frames.current[i] = im; if (i < 12) setPct(Math.round(++done / 12 * 100)); redraw.current(); };
@@ -42,26 +74,26 @@ export function Landing() {
       await load(0); if (dead) return; redraw.current();
       await Promise.all(Array.from({ length: 11 }, (_, k) => load(k + 1))); if (dead) return;
       const order = Array.from({ length: FRAME_COUNT - 12 }, (_, k) => k + 12);
-      for (let b = 0; b < order.length && !dead; b += 8) {
-        await Promise.all(order.slice(b, b + 8).map(load));
+      for (let b = 0; b < order.length && !dead; b += 6) {
+        await Promise.all(order.slice(b, b + 6).map(load));
       }
     })();
     return () => { dead = true; };
-  }, [reduced]);
+  }, [staticHero, filmStarted]);
 
   useEffect(() => {
     const clip = video.current;
-    if (reduced !== false || !clip || !closing.current || !("IntersectionObserver" in window)) return;
+    if (staticHero || !filmStarted || !clip || !closing.current || !("IntersectionObserver" in window)) return;
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) { if (!clip.getAttribute("src")) clip.src = "/media/landing-loop.mp4"; void clip.play().catch(() => {}); }
       else clip.pause();
     }, { rootMargin: "400px 0px" });
     observer.observe(closing.current);
     return () => { observer.disconnect(); clip.pause(); clip.removeAttribute("src"); clip.load(); };
-  }, [reduced]);
+  }, [staticHero, filmStarted]);
 
   useEffect(() => {
-    if (reduced === null) return;
+    if (staticHero || !filmStarted) return;
     let cancelled = false; const cleanups: (() => void)[] = [];
     (async () => {
       const [{ gsap }, { ScrollTrigger }, { default: Lenis }] = await Promise.all([import("gsap"), import("gsap/ScrollTrigger"), import("lenis")]);
@@ -69,7 +101,6 @@ export function Landing() {
       gsap.registerPlugin(ScrollTrigger);
       const ctx = gsap.context(() => {
         const q = gsap.utils.selector(root.current);
-        if (reduced) { q<HTMLElement>("[data-count]").forEach(el => { el.textContent = el.dataset.count!; }); return; }
 
         const lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
         lenis.on("scroll", ScrollTrigger.update);
@@ -87,13 +118,14 @@ export function Landing() {
 
         // ---- hero: scroll progress drives the film and the beats
         const cv = canvas.current!, c2 = cv.getContext("2d")!;
-        let target = 0, cur = 0, drawn = -1, size = "";
+        let target = 0, cur = 0, lastCur = -1, drawn = -1, size = "";
         const draw = () => {
           const dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight, key = `${w}x${h}x${dpr}`;
           if (key !== size) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); size = key; drawn = -1; }
           const want = frameAt(cur), use = nearestLoaded(want, frames.current); if (use < 0 || use === drawn) return;
           const im = frames.current[use]!, s = Math.max(cv.width / im.naturalWidth, cv.height / im.naturalHeight);      // cover, biased right: the action sits in the right two thirds of the footage
           c2.imageSmoothingQuality = "high"; c2.clearRect(0, 0, cv.width, cv.height); c2.drawImage(im, (cv.width - im.naturalWidth * s) * 0.7, (cv.height - im.naturalHeight * s) / 2, im.naturalWidth * s, im.naturalHeight * s); drawn = use;
+          setFilmReady(true);
         };
         redraw.current = () => { drawn = -1; draw(); };
         const intro = root.current!.querySelector<HTMLElement>(".kw-intro")!, beats = [...root.current!.querySelectorAll<HTMLElement>(".kw-beat")];
@@ -101,13 +133,15 @@ export function Landing() {
         const film = ScrollTrigger.create({ trigger: hero.current!, start: "top top", end: "bottom bottom", onUpdate: self => { target = self.progress; } });
         target = cur = film.progress;
         const frameTick = () => {
-          cur += (target - cur) * 0.14; if (Math.abs(target - cur) < 0.0004) cur = target; draw();
+          if (Math.abs(target - cur) < 0.0004) cur = target; else cur += (target - cur) * 0.14;
+          draw();
+          if (Math.abs(cur - lastCur) < 0.0001) return;
+          lastCur = cur;
           const lift = Math.min(1, cur / 0.1); intro.style.opacity = String(1 - lift); intro.style.transform = lift ? `translateY(${-lift * 60}px) scale(${1 - lift * 0.08})` : "none"; intro.inert = lift > 0.6;
           beats.forEach((el, i) => { const v = bump(cur, BEAT_CENTERS[i] - 0.1, BEAT_CENTERS[i] - 0.04, BEAT_CENTERS[i] + 0.04, BEAT_CENTERS[i] + 0.1), dir = cur < BEAT_CENTERS[i] ? 1 : -1; el.style.opacity = String(v); el.style.transform = v < 1 ? `translateY(${(1 - v) * 40 * dir}px)` : "none"; });
           veil.style.opacity = String(Math.max(0, (cur - 0.9) * 4));
         };
         gsap.ticker.add(frameTick); cleanups.push(() => gsap.ticker.remove(frameTick));
-        gsap.fromTo(".kw-intro > *", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 1.2, ease: "expo.out", stagger: 0.12, delay: 0.15, clearProps: "transform" });
         cleanups.push(() => { intro.removeAttribute("style"); intro.inert = false; beats.forEach(el => el.removeAttribute("style")); veil.removeAttribute("style"); });
 
         // ---- statement: words rise from faint to ink as they cross the viewport
@@ -149,7 +183,7 @@ export function Landing() {
       cleanups.push(() => ctx.revert());
     })();
     return () => { cancelled = true; cleanups.reverse().forEach(f => f()); redraw.current = () => {}; };
-  }, [reduced, lang]);
+  }, [staticHero, filmStarted, lang]);
 
   const words = t.statement.split(" ");
   return <div ref={root} className="kw" lang={lang}>
@@ -164,9 +198,12 @@ export function Landing() {
     </nav>
 
     <main id="kw-main" tabIndex={-1}>
-      <section ref={hero} className={reduced !== false ? "kw-hero kw-hero-static" : "kw-hero"} aria-label="Kosh AI">
+      <section ref={hero} className={staticHero ? "kw-hero kw-hero-static" : "kw-hero"} aria-label="Kosh AI">
         <div className="kw-stage">
-          {reduced !== false ? <img className="kw-poster" src={frameUrl(FRAME_COUNT - 1)} alt={t.posterLabel} /> : <div className="kw-film"><canvas ref={canvas} role="img" aria-label={t.filmLabel} /></div>}
+          {staticHero ? <img className="kw-poster" src={frameUrl(FRAME_COUNT - 1)} alt={t.posterLabel} fetchPriority="high" decoding="async" /> : <div className="kw-film">
+            <img className="kw-poster" src={frameUrl(FRAME_COUNT - 1)} alt={t.posterLabel} fetchPriority="high" decoding="async" aria-hidden={filmReady || undefined} data-hidden={filmReady || undefined} />
+            {filmStarted && <canvas ref={canvas} role="img" aria-label={t.filmLabel} aria-hidden={!filmReady || undefined} />}
+          </div>}
           <div className="kw-veil" />
           <div className="kw-intro">
             <p className="kw-kicker">{t.kicker}</p>
@@ -175,8 +212,8 @@ export function Landing() {
             <div className="kw-cta"><Link className="kw-btn kw-btn-primary" href="/signin">{t.demo}</Link><a data-jump className="kw-btn kw-btn-quiet" href="#flow">{t.navFlow}</a></div>
           </div>
           {t.beats.map((b, i) => <p key={i} className="kw-beat"><span>0{i + 1} / 03</span>{b}</p>)}
-          {reduced === false && pct < 100 && <div className="kw-load" role="progressbar" aria-label={t.loading} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ transform: `scaleX(${pct / 100})` }} /><span>{t.loading} {pct}%</span></div>}
-          {reduced === false && <div className="kw-scrollhint" aria-hidden="true">{t.scroll}</div>}
+          {!staticHero && filmStarted && pct < 100 && <div className="kw-load" role="progressbar" aria-label={t.loading} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ transform: `scaleX(${pct / 100})` }} /><span>{t.loading} {pct}%</span></div>}
+          {!staticHero && <div className="kw-scrollhint" aria-hidden="true">{t.scroll}</div>}
         </div>
       </section>
 

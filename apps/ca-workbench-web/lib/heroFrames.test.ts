@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { FRAME_COUNT, bump, frameAt, frameUrl, loadFrame, nearestLoaded } from "./heroFrames.ts";
+import { FRAME_COUNT, bump, frameAt, frameUrl, loadFrame, nearestLoaded, shouldLoadHeroFilm } from "./heroFrames.ts";
 
 test("frame loading settles on success, error and timeout and clears its handlers", async t => {
   class Frame {
@@ -53,4 +53,12 @@ test("beat visibility rises, holds and falls", () => {
   assert.equal(bump(0.35, 0.2, 0.3, 0.4, 0.5), 1);
   assert.equal(bump(0.45, 0.2, 0.3, 0.4, 0.5), 0.5);
   assert.equal(bump(0.6, 0.2, 0.3, 0.4, 0.5), 0);
+});
+test("shouldLoadHeroFilm skips Data Saver and slow 2G/3G networks", () => {
+  assert.equal(shouldLoadHeroFilm(undefined), true);
+  assert.equal(shouldLoadHeroFilm({ saveData: false, effectiveType: "4g" }), true);
+  assert.equal(shouldLoadHeroFilm({ saveData: true, effectiveType: "4g" }), false);
+  for (const effectiveType of ["slow-2g", "2g", "3g"]) {
+    assert.equal(shouldLoadHeroFilm({ saveData: false, effectiveType }), false);
+  }
 });

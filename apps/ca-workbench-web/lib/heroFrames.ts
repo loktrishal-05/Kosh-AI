@@ -2,6 +2,15 @@
 export const FRAME_COUNT = 220;
 export const frameUrl = (i: number) => `/hero/f_${String(i + 1).padStart(3, "0")}.webp`;
 
+export type ConnectionHint = { saveData?: boolean; effectiveType?: string };
+
+/** Skip heavy background media on Data Saver or slow cellular connections (slow-2g/2g/3g). */
+export function shouldLoadHeroFilm(conn?: ConnectionHint | null): boolean {
+  if (!conn) return true;
+  if (conn.saveData) return false;
+  return !["slow-2g", "2g", "3g"].includes(conn.effectiveType ?? "");
+}
+
 /** Failed or stalled frames settle too, so the opening progress bar always finishes. */
 export function loadFrame(i: number): Promise<HTMLImageElement | undefined> {
   return new Promise(resolve => {
