@@ -1,6 +1,6 @@
 # Kosh AI Pilot Plan and Outreach
 
-Prototype due 15 December 2026. Final on 27 December 2026. Pilot target completion: 13 December 2026.
+Team submission target is 14 December 2026. Pilot target completion is 13 December, and the final is on 27 December. The public timeline leaves the prototype submission deadline and requirements to be announced. [Tech4Bharat timeline](https://www.thegavshackathon.com/timeline)
 
 Reference documents: [README](../README.md), [demo script](DEMO_SCRIPT.md), [bill test kit](BILL_TEST_KIT.md), [live check notes](LIVE_CLAUDE.md), [single-entry books](BOOKS.md), [Hindi and Kannada review](I18N_REVIEW.md), and [business case](BUSINESS.md).
 
@@ -30,7 +30,7 @@ Publish honest counts and findings, including failed or slow sessions, in this f
 | Dates | Stage | Sites / people | What happens |
 |---|---|---|---|
 | 3–4 Dec | Recruit | `S1`–`S3`, `CA1`, HI/KN reviewers | Send outreach messages (Section 8). Book visit times and assign site codes (`S1`, `S2`, `S3`, `CA1`). Send [Hindi and Kannada review](I18N_REVIEW.md) to native reviewers. |
-| 5–8 Dec | Visit 1: baseline and bill collection | `S1`–`S3` (20 min each) | Obtain signed bill-photo consent ([consent template](BILL_TEST_KIT.md#consent-form-template-english)). Time the shop's current method on a fixed set of purchase bills (and note notebook use for [single-entry books](BOOKS.md)). Mask customer details and photograph sample supplier bills into local `bills/` per [bill test kit](BILL_TEST_KIT.md). |
+| 5–8 Dec | Visit 1: baseline and bill collection | `S1`–`S3` (20 min each) | Obtain signed bill-photo consent ([consent template](BILL_TEST_KIT.md#consent-form-template-english)). Choose five bills from one month for timing on both visits, or use the full month if both visits can cover it. Mask personal details before photographing the separate benchmark sample into `bills/` per the [bill test kit](BILL_TEST_KIT.md). |
 | 9–11 Dec | Visit 2: Kosh session | `S1`–`S3` (15–20 min each) | Run the 15-minute Visit 2 script (Section 6) on the shop's bills. Time Kosh AI on the same bill set, check raised questions, ask the 5 fixed questions and 3-price-point choice, and obtain quote/photo release if agreed (Section 7). |
 | 10–11 Dec | CA session | `CA1` (30 min) | Run GSTR-2B reconciliation (`/import` and `/reconcile`, or `/clients/[id]`) using anonymised client files if agreed or demo data otherwise, review exceptions and Tally approvals (`/tally/approvals`), ask the 5 fixed questions and 3-price-point choice, and obtain quote/photo release if agreed. |
 | 12–13 Dec | Write-up | Team | Run `scripts/bill_accuracy.py` on collected `bills/` and delete raw bill photos afterward per [bill test kit](BILL_TEST_KIT.md#consent-and-privacy). Record aggregate accuracy in [live check notes](LIVE_CLAUDE.md), add the `Pilot results` section to this file, add one pilot slide to [the deck](../apps/ca-workbench-web/public/deck/slides.html), and apply native-speaker edits from [Hindi and Kannada review](I18N_REVIEW.md). |
@@ -39,8 +39,8 @@ Publish honest counts and findings, including failed or slow sessions, in this f
 
 Record every metric as an observed count, timing, or blank if not applicable. Do not estimate missing numbers.
 
-1. **Minutes to record one month of purchase bills (`minutes_current` vs `minutes_kosh`)**
-   - Pick one fixed set of supplier bills for that shop (one full month if feasible live, or a fixed sample count recorded in `bills`; use the exact same bills for both timings).
+1. **Minutes to process the same purchase bills (`minutes_current` vs `minutes_kosh`)**
+   - Keep the tested bill IDs and return month in private notes. Start and stop both clocks at the steps below. Include time spent fixing drafts or reviewing holds and record how many bills completed each path. If time runs out, report the partial run and explain it in `notes`. Publish observed bill counts and timings for the set used.
    - **Visit 1 (`minutes_current`):** Start a stopwatch while the owner or staff demonstrates or enters those bills using their current method (notebook, spreadsheet, or sorting packet for their CA). Stop when the bills are logged or ready to hand off. If the owner hands raw bills straight to a CA without recording them in-shop, time the sorting/hand-off step and note that in `notes`.
    - **Visit 2 (`minutes_kosh`):** Start a stopwatch after sign-in and **Tally → Setup**, when photographing or uploading the first bill into **Have a supplier bill?** on **Tally → Voucher entry**. Stop when every bill in that set has either been added via **Add to my batch** (and staged via **Stage for approval**) or reviewed and held because of a question.
 2. **Bills sent back with a question, and whether each question was right (`questions_raised`, `questions_correct`)**
@@ -51,7 +51,7 @@ Record every metric as an observed count, timing, or blank if not applicable. Do
    - If the CA prefers not to use client files, click **Use sample files** on `/import` or open **Overview → Clients** (`/`) → `/clients/[id]` and click **Verify with server**.
    - Count `mismatches_found` as the total invoices flagged as `FUZZY` (near match), `MISMATCH` (tax or taxable difference), and `MISSING_2B` (missing in GSTR-2B). Record in `notes` whether the data was anonymised client data or demo data, and how many items the CA confirmed as real follow-ups.
 4. **Errors caught that the owner or CA had missed (`errors_caught`)**
-   - Count `errors_caught` only when the owner or CA confirms during the session that Kosh AI surfaced an error they had missed (for example an arithmetic mismatch > Rs 1 caught by `TOTAL_MISMATCH`, an invalid GSTIN checksum, an ineligible ITC flag under section 17(5), a Rule 37 180-day alert, or an unspotted GSTR-2B difference). Set to `0` if none.
+   - Count `errors_caught` only on participants' records when the owner or CA confirms Kosh AI surfaced an error they had missed (for example a bill total mismatch, an invalid GSTIN or an unspotted GSTR-2B difference). Use `0` for a measured session that caught none. Leave it blank for generated examples.
 5. **Answers to the 5 fixed questions**
    Ask these exact five questions at the end of Visit 2 (`S1`–`S3`) and the CA session (`CA1`):
    1. **Would you use it?** "On a scale from 1 (definitely not) to 5 (definitely yes), how likely are you to use Kosh AI for your monthly bills and GST checks?" (Record `1`–`5` in `would_use(1-5)`.)
@@ -65,11 +65,11 @@ Record every metric as an observed count, timing, or blank if not applicable. Do
      - **Option B:** ₹99 per active client per month.
      - **Option C:** ₹2,999 a month flat, up to 50 clients.
    - For a shop owner, ask instead: "Your CA would pay for this. Would you want your CA to use it for you?" and record `yes`, `no` or `only if` in `notes`.
-   - Ask the participant to pick Option A, Option B, Option C, or `none` (would not pay). Record `A`, `B`, `C`, or `none` in `price_choice`, and add any condition they state in `notes`.
+   - Ask the CA to pick Option A, Option B, Option C, or `none` (would not pay). Record `A`, `B`, `C`, or `none` in `price_choice`, along with any condition in `notes`.
 
 ## 5. Measurement sheet
 
-Copy this CSV header into the pilot tracking spreadsheet (one row per completed session). Use site codes `S1`, `S2`, `S3`, and `CA1`. Never enter real names, shop names, phone numbers, or GSTINs. Leave cells blank until observed.
+Copy this CSV into a private pilot tracking spreadsheet. Update one row per site, even if a visit is interrupted or skipped. Use site codes `S1`, `S2`, `S3`, and `CA1`. Keep participant names and contact information outside the measurement sheet. Leave cells blank until observed.
 
 ```csv
 date,site_code,role,bills,minutes_current,minutes_kosh,questions_raised,questions_correct,errors_caught,mismatches_found,would_use(1-5),price_choice,notes
@@ -97,11 +97,11 @@ Run this script on the live workbench (`https://taxsetu-workbench.vercel.app`) u
 ### Before starting the clock
 
 - Open a fresh browser tab at `https://taxsetu-workbench.vercel.app`.
-- Confirm the 5 masked paper supplier bills from the shop are ready (under 5 MB per photo as JPG, PNG, or WebP). Have a stopwatch ready.
+- Confirm the same five masked supplier bills from Visit 1 are ready and that the signed consent covers the hosted workbench and its model provider. Use generated examples if that consent is unavailable and record the session as a usability walkthrough. Have a stopwatch ready.
 
 ### Step 1 — Sign in and verify setup (0:00–1:30)
 
-1. On the sign-in screen, click **Demo admin: sign in with one click** (or sign in with a test account and click **Sign in**).
+1. For consented shop bills, use a dedicated pilot test account. For generated bills, use **Demo admin: sign in with one click**.
 2. In the left sidebar, open **Tally → Setup** (`/tally/setup`), confirm **Connected** is selected, and enter a test name (for example `Lakshmi Textiles` or `Pilot Shop S1`) in **Company name in Tally** so **Stage for approval** is enabled later.
 
 ### Step 2 — Photograph 5 bills with the bill reader (1:30–7:30)
@@ -171,13 +171,13 @@ Team interviewer signature: ______________________   Date: _______________
 ### 8a. WhatsApp message to a shop owner (two 20-minute visits)
 
 ```text
-Namaskara [Owner name], this is [Your name] from the Kosh AI team in Bangalore. We are building a free prototype tool that reads supplier purchase bills from phone photos into Tally/accounts and explains monthly GST status in English, Hindi, or Kannada with voice read-aloud.
+Namaskara [Owner name], this is [Your name] from the Kosh AI team in Bangalore. We are testing a free prototype that reads supplier purchase bills from phone photos, prepares entries for review and explains monthly GST status in English, Hindi or Kannada.
 
 Could we visit your shop twice for 20 minutes each?
 - Visit 1 (5–8 Dec): Watch how you currently record supplier bills and, with your signed consent, take phone photos of sample supplier bills from a recent month (we mask customer names and phone numbers first).
 - Visit 2 (9–11 Dec): Let you try Kosh AI on 5 of those bills and get your honest feedback.
 
-Your shop name is never published, nothing is filed on the GST portal, and all bill photos stay on one team laptop and are deleted right after our accuracy check. Would [day/time] work for a quick Visit 1? Thank you, [Your name] ([Phone number]).
+With your written permission, we send masked bill photos to the hosted services named in the consent form to read the bill fields. We delete our copies after checking the results and publish only combined figures. The pilot stops at draft review. Would [day/time] work for Visit 1? Thank you, [Your name] ([Phone number]).
 ```
 
 ### 8b. Email to a CA firm (one 30-minute session)
@@ -215,10 +215,11 @@ Could you review the [Hindi / Kannada] column in docs/I18N_REVIEW.md (generated 
 Please check:
 - Does it sound polite and natural to a small shop owner talking about bills, ledgers, GST, and ITC?
 - Are placeholders like {n} and {d} kept intact, with correct spelling, punctuation, and script?
-- Please fill in the last two columns ("Reviewer verdict (OK / change)" and "Suggested wording") for the lines you check, or send back your notes by [10 Dec / date].
+- Start with the owner view and phone approval screen (`ownerText.ts` and `ownerApproval.ts`). Fill in the last two columns ("Reviewer verdict (OK / change)" and "Suggested wording") for the lines you check, or send back your notes by [10 Dec / date].
 
 Link to the review file: https://github.com/loktrishal-05/Kosh-AI/blob/main/docs/I18N_REVIEW.md
 Link to the live owner screen: https://taxsetu-workbench.vercel.app/owner
+Link to the phone approval screen: https://taxsetu-workbench.vercel.app/owner/approve
 
 Thank you so much for helping us get the wording right before shops see it.
 [Your name]
@@ -277,8 +278,8 @@ Repository: https://github.com/loktrishal-05/Kosh-AI
 
 ### Where numbers go
 
-1. **Bill-photo accuracy (`bills/report.md`):** Copy the aggregate summary table (per-field accuracy, needs-review rate, silent-error rate, exact bill count, model name, and test date) into [live check notes](LIVE_CLAUDE.md) and update the status in [bill test kit](BILL_TEST_KIT.md). Label it clearly as real phone photos of consented shop bills. Never commit or share bill photos.
-2. **Pilot sessions (`## Pilot results` in this file):** On 12–13 December, add a new `## Pilot results` section at the end of `docs/PILOT_PLAN.md` containing the filled measurement sheet (site codes `S1`–`S3` and `CA1` only), summary counts across the 5 fixed questions and 3 price choices, and any approved role-only quotes.
+1. Copy the bill-photo aggregate figures into the [live check notes](LIVE_CLAUDE.md) and [README](../README.md), then update the status in the [bill test kit](BILL_TEST_KIT.md). Include the run date, provider, model and the numbers attempted, scored and failed.
+2. On 12–13 December, add a `Pilot results` section here with observed timings and counts by site code, the data source for each session, response counts and approved role-only quotes. Keep raw notes and consent forms private.
 3. **Hackathon deck (`apps/ca-workbench-web/public/deck/slides.html`):** Add one dedicated pilot slide in [the deck](../apps/ca-workbench-web/public/deck/slides.html) summarizing the observed counts, bill-photo benchmark summary, key blockers found, and approved role-only quotes. Keep the `/impact` slide explicitly labeled as a model, separate from measured pilot numbers.
 
 ### Reporting rules
@@ -286,3 +287,9 @@ Repository: https://github.com/loktrishal-05/Kosh-AI
 - **Report every session, including bad ones.** If a visit failed, timed out, had slow manual fixes, or a participant refused or said they would not pay, include that row and explain why.
 - **State small numbers as counts, never as percentages.** Write `"2 of 3 owners"` or `"1 of 1 CA"`, never `"66.7%"` or `"100%"` for 1–3 pilot sites. (Aggregate bill-photo rates over ~50 bills in `docs/LIVE_CLAUDE.md` must still include exact bill counts alongside them.)
 - **Keep identity private.** Publish only site codes (`S1`, `S2`, `S3`, `CA1`) or role labels (such as `"kirana owner, Bangalore"`). Publish face photos only with separate signed written consent (Section 7).
+
+## 10. Team lead handoff
+
+- At each 15-minute stand-up, record booked and completed sessions, bill counts, Hindi and Kannada reviewer status, and any blocker that needs a teammate. Share willing reviewers' contacts privately with Harsha and send him the reviewed wording when it comes back.
+- Before the 14 December team target, rehearse both [demo paths](DEMO_SCRIPT.md) with generated data. Check the deck after any Canva re-import, confirm the branch checks are green, and run the production smoke check after integration. Keep a local copy of the deck and fallback captures for the final.
+- From the registered team leader account, check the actual submission deadline and required files, submit the verified demo and evidence, and save the confirmation with the submitted commit SHA. [HackCulture event page](https://hackculture.io/hackathons/tech4bharat-gavs-hackathon)

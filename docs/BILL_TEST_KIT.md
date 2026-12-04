@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This kit defines how to collect about 50 real supplier bills from pilot shops and measure how accurately Kosh AI reads bill photos. Once the benchmark runs, we will publish field-level accuracy, the share of bills sent back for human review, and the silent-error rate instead of claiming photo accuracy from synthetic text tests.
+This kit defines how to collect about 50 real supplier bills from pilot shops and measure field-level accuracy, the share sent back for human review, and the silent-error rate.
 
 ## Consent and privacy
 
@@ -10,9 +10,11 @@ This kit defines how to collect about 50 real supplier bills from pilot shops an
 - Follow the Digital Personal Data Protection Act 2023 mindset:
   - **Purpose limitation:** use the photos only to test and measure Kosh AI bill-reading accuracy for this prototype.
   - **Minimum data:** collect only the ~50 bills required for the benchmark and no extra customer or financial records.
-  - **Delete after the test:** delete the raw bill photos and working copies from the phone and laptop once `bills/report.json` and `bills/report.md` are generated and verified.
-- **Never commit bills to git.** Store bill photos and `bills/truth.csv` only inside the local `bills/` folder on the team lead's laptop (gitignored in the main repo; confirm `bills/` is ignored in `.gitignore` before saving files there).
-- Mask customer phone numbers and personal customer names before photographing or saving if they appear on the bill. Keep the supplier name, supplier GSTIN, invoice number, invoice date, taxable value, GST rate and total amount legible because those are the fields under test.
+  - **Delete after the test:** once the aggregate report is verified, delete the photos from the phone and laptop along with working copies, `truth.csv` and `report.json`. The JSON holds raw model readings. Keep only the aggregate Markdown report.
+- Store local working files in the gitignored `bills/` folder on the team lead's password-protected laptop. Pause camera cloud backup for the session and keep these photos and readings out of git, messaging apps and public demo accounts.
+- Mask customer details, payment identifiers, QR codes and other details outside the test fields before taking the photo. Keep the supplier name, supplier GSTIN, invoice number, invoice date, taxable value, GST rate and total amount legible.
+- The benchmark sends the masked photos to Groq for inference. Check the project's retention setting and fill in the consent form before collecting photos. Groq offers Zero Data Retention for inference and may otherwise retain inputs and outputs for reliability or abuse monitoring. [Groq Data Controls](https://console.groq.com/docs/your-data)
+- A pilot session that uploads the same photos through the hosted workbench also sends them through Kosh AI's hosted API and its configured model provider. Record those services and their retention in the consent form if using that path. Use generated bills for any hosted path outside the participant's consent.
 
 ### Consent form template (English)
 
@@ -30,14 +32,17 @@ Owner name: ___________________________
 
 What we are collecting:
 - Phone photos of ____ sample supplier purchase bills.
-- Customer names and customer phone numbers will be masked before saving.
+- Customer details, payment identifiers and QR codes will be masked before taking the photo.
 - Supplier name, supplier GSTIN, invoice number, date and bill amounts remain visible to test software accuracy.
 
 How the photos will be used:
-- Used only to test how accurately Kosh AI reads bill fields.
-- Stored only on the team lead's password-protected laptop during the test and never uploaded publicly or committed to source control.
-- Only combined accuracy percentages (never bill photos or shop details) will be published in our evaluation report.
-- All bill photos will be permanently deleted once the test report is generated.
+- Used to test how accurately Kosh AI reads bill fields and, if agreed below, to time the same task during the pilot.
+- The masked photos will be sent to Groq's hosted model to read the fields. Groq's retention setting for this test: ___________________
+- For the optional timing session, the masked photos will also be sent through Kosh AI's hosted service and its configured model provider.
+  Services and retention for that session: ___________________
+  I agree to this additional use: [ ] Yes  [ ] No
+- We will publish only combined results, with individual bills and shop details kept private.
+- Once we verify the report, we will delete the photos and individual readings from our devices. The services listed above handle their copies according to the stated retention settings.
 
 Participation is voluntary. You may decline or ask us to delete any photo at any time before deletion.
 
@@ -95,23 +100,24 @@ B001.jpg,printed,Sample Traders,29ZZZZZ0101Z1ZO,ST-2026-001,2026-11-12,125000.00
 B002.jpg,thermal,Example Hardware,29ZZZZZ0202Z1ZO,EH-418,2026-11-15,4000.00,12,4480.00
 ```
 
-Before running the benchmark, ask a second person to double-check 10 random rows in `bills/truth.csv` against the paper bills.
+Before running the benchmark, ask a second person to double-check 10 random rows in `bills/truth.csv` against the paper bills. Freeze the list before seeing any model results. For invoices with several GST rates, leave the single-rate field blank unless the bill has one overall rate. Use the combined GST rate when the bill shows CGST and SGST for the same rate.
 
 ## Running the test
 
-First run the offline self-check to verify the test script without network calls:
+Run the offline scoring self-test and check the actual dataset before uploading any photos:
 
 ```powershell
 .venv/Scripts/python scripts/bill_accuracy.py --self-test
+.venv/Scripts/python scripts/bill_accuracy.py --dir bills --check
 ```
 
-Then run the live benchmark against the `bills/` folder:
+Run the live benchmark once consent covers the selected provider. The Groq run uses `XAI_API_KEY` and `XAI_BASE_URL=https://api.groq.com/openai/v1` in the local environment or gitignored `.env`.
 
 ```powershell
-.venv/Scripts/python scripts/bill_accuracy.py --dir bills --provider groq
+.venv/Scripts/python scripts/bill_accuracy.py --dir bills --provider groq --pause 1 --source "real shop bill photos"
 ```
 
-The script writes its outputs to `bills/report.json` and `bills/report.md`. Add `--pause 1` if the free tier rate-limits, and `--provider claude` (with `ANTHROPIC_API_KEY`) to compare Claude on the same bills.
+The script writes the private readings to `bills/report.json` and the aggregate report to `bills/report.md`. Back up both locally before rerunning, since the next run replaces them. Changing providers also changes which service sees the photos, so use a different provider for real photos only if the signed consent covers it.
 
 ### Synthetic baseline (before real bills arrive)
 
@@ -132,7 +138,7 @@ Everything after the model's reading is deterministic code. To measure a change 
 .venv/Scripts/python scripts/bill_accuracy.py --dir bills --rescore bills/report_before.json
 ```
 
-Failed requests (for example HTTP 429 rate limits) are left out of every percentage and listed as request errors.
+Failed requests (for example HTTP 429 rate limits) are excluded from the accuracy denominator and reported alongside the number scored. The script writes the report and exits with code 1 if any requests fail. A run with zero scorable responses shows `N/A` for every rate.
 
 ### What the report shows
 
@@ -146,6 +152,5 @@ Current status: `[PENDING: live bill-photo accuracy]`.
 
 When the run finishes:
 
-1. Copy the summary table from `bills/report.md` into [the live check notes](LIVE_CLAUDE.md) (`docs/LIVE_CLAUDE.md`) and the [presentation deck](../apps/ca-workbench-web/public/deck/slides.html).
-2. State the exact number of bills tested, the model name and the date of the run.
-3. Never publish, share or commit any bill image; publish only the aggregate summary figures.
+1. Publish the aggregate figures in the [live check notes](LIVE_CLAUDE.md), [README](../README.md) and [presentation deck](../apps/ca-workbench-web/public/deck/slides.html).
+2. Include the run date, provider, model, number attempted and number scored. If requests failed, include that count alongside the rates.

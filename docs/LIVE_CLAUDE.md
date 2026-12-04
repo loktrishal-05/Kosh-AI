@@ -67,3 +67,5 @@ What it showed:
 By kind after the fix (needs review): printed 4/10, thermal 5/10, handwritten 3/10, hard 3/10. The remaining reviews are wrong GSTINs (caught by the checksum), misread amounts (caught by the printed total) and three missing rates.
 
 A fresh live rerun on 2 Dec hit Groq's free-tier limit (HTTP 429) after 16 bills and was stopped. The script now leaves failed requests out of every percentage and reports them separately.
+
+On 4 Dec, the public Tally invoice endpoint returned HTTP 502 for a generated photo. A direct Groq call with an image and the text model `openai/gpt-oss-120b` returned HTTP 400. With the Groq adapter routing image requests to `qwen/qwen3.8-27b`, the local invoice endpoint returned a balanced draft with no questions for generated bill `S004.png`. Verify that photo on the hosted endpoint after deployment.

@@ -526,6 +526,8 @@ draft. The AI only **proposes**: every figure is re-validated by code (amounts, 
 come from the business's real ledgers and the row stays "needs your check", and nothing is approved without a person. It never runs on the public sandbox routes. The page
 says plainly when AI is off. Production AI assist answers through Groq’s open-source `gpt-oss-120b` (the key lives in Vercel) and falls back to the built-in rules if the model is unavailable or returns a number that is not on the screen. The [live-check harness](scripts/live_claude_check.py) ran 33 synthetic text cases on Groq’s open-source `gpt-oss-120b`: 32/33 overall, 25/25 ledger suggestions and 8/8 bill field cases. Claude has yet to run live. See the [run details](docs/LIVE_CLAUDE.md).
 
+**Bill-photo baseline.** On 2 December 2026, Groq `qwen/qwen3.8-27b` read 40 generated invoice images. After re-scoring with the updated app checks, 25 drafts were accepted and correct, 15 needed review and zero had silent errors. The real shop bill benchmark is pending. [Bill-photo run details](docs/LIVE_CLAUDE.md#bill-photo-baseline-2-dec-2026-groq-qwenqwen38-27b-synthetic-photos)
+
 **On-server model (no key needed, opt-in).** For the ledger-suggestion and typed-sentence parts only, a small fine-tuned classifier can run on the server's CPU instead (`TAXSETU_LOCAL_MODEL=ml/artifacts/narration_v1`; see [`ml/README.md`](ml/README.md)). It was trained on synthetic data and is right about **76% of the time on wording it never saw** (86% when it is at least 90% sure, 4% on personal spending), so it only pre-fills a ledger on rows that a person must still check. It cannot read bill photos.
 
 API (all under `/api/v1/tally`): `sandbox/*` (anonymous, stateless), `entry`, `bank-statement`, `batches` (stage, list, get, approve, reject),
@@ -649,7 +651,7 @@ The November 2026 research context includes deferred buyer deductions on late mi
 **Known limitations — stated plainly**
 
 * Demo data is generated. The impact numbers are a model and still need a pilot. Discount rate defaults are illustrative.
-* Claude has yet to run live. The Groq result covers synthetic text only. Production AI assist answers through Groq’s open-source `gpt-oss-120b` (the key lives in Vercel) and falls back to the built-in rules if the model is unavailable or returns a number that is not on the screen.
+* Claude has yet to run live. The Groq evaluations cover synthetic text and generated bill images. The real shop bill benchmark is pending. [Run details](docs/LIVE_CLAUDE.md)
 * Filing is always simulated. The GSP path is simulator-tested only and ERI is not built.
 * Statutory figures can differ between sources. Estimates carry “verify with your CA” guidance. Hindi and Kannada are first drafts awaiting [native review](docs/I18N_REVIEW.md). Free browser speech quality varies by device.
 * Live audit requires an owner or CA account outside the shared demo workspace. TallyPrime was uninstalled after the earlier real-program checks. The live Tally tests (`tests/live`) require a local installation.

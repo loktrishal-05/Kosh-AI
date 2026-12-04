@@ -8,7 +8,8 @@ A hand-typed `truth.csv` (see docs/BILL_TEST_KIT.md) says what each bill really 
   * silent errors   - bills the app would accept WITHOUT any warning while a field that goes into the voucher is wrong.
 Silent errors are the safety number: a needs-review bill costs a minute, a silent error reaches the books.
 
-    .venv/Scripts/python scripts/bill_accuracy.py --dir bills --provider groq      # live (XAI_API_KEY + XAI_BASE_URL in .env)
+    .venv/Scripts/python scripts/bill_accuracy.py --dir bills --provider groq --source "real shop bill photos"
+    .venv/Scripts/python scripts/bill_accuracy.py --dir bills --check              # validate locally, no uploads
     .venv/Scripts/python scripts/bill_accuracy.py --self-test                     # offline check of the scoring
 Bills and reports stay in --dir, which must be gitignored: never commit real bills."""
 import argparse
@@ -26,8 +27,9 @@ from types import SimpleNamespace
 HERE = Path(__file__).resolve().parent
 FIELDS = ("supplier_name", "supplier_gstin", "invoice_no", "invoice_date", "taxable", "rate", "total_amount")
 VOUCHER_FIELDS = FIELDS[:-1]       # the printed total is only checked, it never goes into the voucher
-REVIEW_FLAGS = {"TOTAL_MISMATCH", "TOTAL_UNREADABLE", "GSTIN_INVALID", "GSTIN_MISSING", "INVOICE_NO_MISSING"}
+REVIEW_FLAGS = {"TOTAL_MISMATCH", "TOTAL_UNREADABLE", "GSTIN_INVALID", "GSTIN_MISSING", "INVOICE_NO_MISSING", "INVALID_AMOUNT_OR_RATE"}
 MEDIA = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+KINDS = {"printed", "thermal", "handwritten", "hard"}
 DEFAULT_MODELS = {"groq": "qwen/qwen3.8-27b", "claude": "claude-haiku-5-5", "grok": "grok-4"}
 
 
@@ -65,7 +67,13 @@ def judge(truth: dict, raw: dict, ctx) -> dict:
 
     matches = {f: norm(f, raw.get(f, "")) == norm(f, truth.get(f, "")) for f in FIELDS}      # what the MODEL read
     out = bill_to_draft(raw, ctx) if raw else {"draft": None, "flags": [], "questions": ["nothing read"]}
-    used = dict(raw)                                                                          # what the APP used after its checks
+    draft = out.get("draft")
+    used = dict(raw)
+    if draft:
+        used.update(supplier_name=draft["party"], supplier_gstin=draft["party_gstin"],
+                    invoice_no=draft["reference"], invoice_date=draft["date"])
+        if draft["lines"]:
+            used["taxable"] = draft["lines"][0]["amount"]  # purchase line precedes tax and supplier lines
     if "RATE_FROM_CGST_SGST" in out.get("flags", []):
         used["rate"] = str(norm("rate", raw.get("rate", "")) * 2)
     flags = sorted(set(out.get("flags", [])) & REVIEW_FLAGS)
@@ -79,7 +87,7 @@ def summarize(all_results: list) -> dict:
     """Failed requests (rate limits, timeouts) say nothing about reading, so they are counted apart and left out of every rate."""
     results = [r for r in all_results if not r.get("error")]
     n = len(results)
-    pct = lambda k: round(100 * k / n, 1) if n else 0.0
+    pct = lambda k: round(100 * k / n, 1) if n else None
     fields = {f: sum(r["matches"][f] for r in results) for f in FIELDS}
     by_kind = {}
     for r in results:
@@ -102,12 +110,15 @@ def summarize(all_results: list) -> dict:
 
 def markdown(report: dict) -> str:
     s = report["summary"]
-    rows = "\n".join(f"| {f} | {v}% |" for f, v in s["field_accuracy_pct"].items())
+    percent = lambda value: "N/A" if value is None else f"{value}%"
+    rows = "\n".join(f"| {f} | {percent(v)} |" for f, v in s["field_accuracy_pct"].items())
     kinds = "\n".join(f"| {k} | {v['bills']} | {v['all_fields_right']} | {v['needs_review']} | {v['silent_errors']} |" for k, v in s["by_kind"].items())
-    return (f"# Bill-photo accuracy\n\n{report['date']} · model `{report['model']}` · {s['bills']} bills · source: {report['source']}\n\n"
-            f"| Measure | Result |\n|---|---|\n| **Accepted and correct** (no question, every voucher field right) | **{s['accepted_correct_pct']}%** |\n"
-            f"| Model read every field right | {s['all_fields_right_pct']}% |\n"
-            f"| Needs review (app asks a person) | {s['needs_review_pct']}% |\n| **Silent errors** (accepted with a wrong field) | **{s['silent_error_pct']}%** |\n"
+    provider = f"{report['provider']} " if report.get("provider") else ""
+    attempted = s["bills"] + s["request_errors"]
+    return (f"# Bill-photo accuracy\n\n{report['date']} · {provider}model `{report['model']}` · {s['bills']} of {attempted} bills scored · source: {report['source']}\n\n"
+            f"| Measure | Result |\n|---|---|\n| **Accepted and correct** (no question, every voucher field right) | **{percent(s['accepted_correct_pct'])}** |\n"
+            f"| Model read every field right | {percent(s['all_fields_right_pct'])} |\n"
+            f"| Needs review (app asks a person) | {percent(s['needs_review_pct'])} |\n| **Silent errors** (accepted with a wrong field) | **{percent(s['silent_error_pct'])}** |\n"
             f"| Rate corrected by code (CGST + SGST, proved by the printed total) | {s['rate_fixed_by_code']} bills |\n"
             f"| Request errors (left out of every rate above) | {s['request_errors']} |\n\n"
             f"Field accuracy is what the model read, before the app's checks.\n\n| Field | Accuracy |\n|---|---|\n{rows}\n\n"
@@ -115,11 +126,38 @@ def markdown(report: dict) -> str:
 
 
 def load_truth(folder: Path) -> list:
-    with open(folder / "truth.csv", newline="", encoding="utf-8-sig") as fh:
-        rows = [{k.strip(): (v or "").strip() for k, v in row.items() if k} for row in csv.DictReader(fh)]
-    missing = [r["file"] for r in rows if not (folder / r["file"]).is_file()]
-    if missing:
-        raise SystemExit(f"truth.csv lists files that are not in {folder}: {', '.join(missing[:5])}")
+    folder = folder.resolve()
+    columns = ("file", "kind", *FIELDS)
+    rows, seen = [], set()
+    with (folder / "truth.csv").open(newline="", encoding="utf-8-sig") as fh:
+        reader = csv.DictReader(fh, strict=True)
+        if tuple(reader.fieldnames or ()) != columns:
+            raise SystemExit(f"truth.csv needs this header: {','.join(columns)}")
+        for row in reader:
+            label = f"truth.csv line {reader.line_num}"
+            if None in row or any(value is None for value in row.values()):
+                raise SystemExit(f"{label}: expected {len(columns)} columns. Keep blanks for absent fields.")
+            row = {key: value.strip() for key, value in row.items()}
+            filename = row["file"]
+            photo = folder / filename
+            if Path(filename).name != filename or photo.suffix.lower() not in MEDIA or photo.resolve().parent != folder:
+                raise SystemExit(f"{label}: use a JPG, PNG or WebP filename within the dataset folder.")
+            if filename.casefold() in seen:
+                raise SystemExit(f"{label}: duplicate photo {filename}.")
+            if not photo.is_file() or not 0 < photo.stat().st_size <= 5_000_000:
+                raise SystemExit(f"{label}: {filename} must exist and be between 1 byte and 5 MB.")
+            if row["kind"] not in KINDS:
+                raise SystemExit(f"{label}: kind must be printed, thermal, handwritten or hard.")
+            day = norm("invoice_date", row["invoice_date"])
+            if day is not None and (not isinstance(day, date) or day.isoformat() != row["invoice_date"]):
+                raise SystemExit(f"{label}: enter invoice_date as YYYY-MM-DD or leave it blank.")
+            for field in ("taxable", "rate", "total_amount"):
+                if row[field] and not re.fullmatch(r"-?[0-9]+(?:\.[0-9]+)?", row[field]):
+                    raise SystemExit(f"{label}: enter {field} as a plain decimal or leave it blank.")
+            seen.add(filename.casefold())
+            rows.append(row)
+    if not rows:
+        raise SystemExit("truth.csv must list at least one bill photo.")
     return rows
 
 
@@ -129,19 +167,22 @@ def make_llm(provider: str, model: str):
     if provider == "claude":
         import anthropic
         return ClaudeLlm(client=anthropic.Anthropic(max_retries=2, timeout=60.0), model=model)
-    from taxsetu_agents.grok_client import grok_client
+    from taxsetu_agents.grok_client import BASE, GROQ_BASE, XAI_BASE, grok_client
+    endpoint = GROQ_BASE if provider == "groq" else XAI_BASE
+    if BASE != endpoint:
+        raise SystemExit(f"Set XAI_BASE_URL={endpoint} for --provider {provider}.")
     client = grok_client()
     if client is None:
         raise SystemExit("Put XAI_API_KEY (and XAI_BASE_URL=https://api.groq.com/openai/v1 for Groq) in the .env at the repo root.")
     return ClaudeLlm(client=client, model=model)
 
 
-def run(folder: Path, llm, model: str, source: str, limit: int | None = None, pause: float = 0.0) -> dict:
+def run(folder: Path, rows: list, llm, model: str, source: str, pause: float = 0.0) -> dict:
     from taxsetu_engine.tally_models import BookContext
 
     ctx = BookContext(company="Bill test", state_code="29")
     results = []
-    for row in load_truth(folder)[:limit]:
+    for row in rows:
         path = folder / row["file"]
         image = path.read_bytes()
         result = {"file": row["file"], "kind": row.get("kind", ""), "raw": {}, "error": None}
@@ -149,13 +190,18 @@ def run(folder: Path, llm, model: str, source: str, limit: int | None = None, pa
             result["error"] = "photo larger than 5 MB (the app refuses it)"
         else:
             try:
-                result["raw"] = llm.extract_bill("", image, MEDIA.get(path.suffix.lower(), "image/jpeg"))
+                result["raw"] = llm.extract_bill("", image, MEDIA[path.suffix.lower()])
             except Exception as exc:          # one failed call is a data point, not the end of the run
-                result["error"] = f"{type(exc).__name__}: {str(exc)[:200]}"
+                code = getattr(exc, "status_code", None) or getattr(getattr(exc, "response", None), "status_code", None)
+                result["error"] = type(exc).__name__ + (f" (HTTP {code})" if code else "")
         result.update(judge(row, result["raw"], ctx))
         results.append(result)
-        print(f"{row['file']:<14} {'REVIEW' if result['needs_review'] else 'SILENT-ERROR' if result['silent_error'] else 'OK':<12} "
-              f"wrong: {', '.join(f for f, ok in result['matches'].items() if not ok) or '-'}{'  [' + result['error'] + ']' if result['error'] else ''}", flush=True)
+        if result["error"]:
+            print(f"{row['file']:<14} REQUEST-ERROR  [{result['error']}]", flush=True)
+        else:
+            status = "REVIEW" if result["needs_review"] else "SILENT-ERROR" if result["silent_error"] else "OK"
+            wrong = ", ".join(field for field, ok in result["matches"].items() if not ok) or "-"
+            print(f"{row['file']:<14} {status:<12} wrong: {wrong}", flush=True)
         if pause:
             time.sleep(pause)
     return {"date": date.today().isoformat(), "model": model, "source": source, "summary": summarize(results), "bills": results}
@@ -170,7 +216,7 @@ def rescore(folder: Path, saved: Path) -> dict:
     truth = {r["file"]: r for r in load_truth(folder)}
     ctx = BookContext(company="Bill test", state_code="29")
     bills = [{**{k: b[k] for k in ("file", "kind", "raw", "error")}, **judge(truth[b["file"]], b["raw"], ctx)} for b in old["bills"]]
-    return {"date": date.today().isoformat(), "model": old["model"], "source": f"{old['source']}; readings from {old['date']} re-scored",
+    return {"date": old["date"], "model": old["model"], "provider": old.get("provider"), "source": f"{old['source']}; re-scored on {date.today().isoformat()}",
             "summary": summarize(bills), "bills": bills}
 
 
@@ -211,7 +257,7 @@ def self_test(tmp: Path) -> None:
                 {**reading, "rate": "9"},                                                      # copied "CGST @ 9%": the total proves 18
                 RuntimeError("429 Too Many Requests")]                                         # says nothing about reading
     llm = ClaudeLlm(client=SimpleNamespace(messages=_ReplayMessages(readings)), model="replay")
-    s = run(tmp, llm, "replay", "self-test")["summary"]
+    s = run(tmp, load_truth(tmp), llm, "replay", "self-test")["summary"]
     assert s["bills"] == 4 and s["request_errors"] == 1, s
     assert s["field_accuracy_pct"]["supplier_name"] == 100.0 and s["field_accuracy_pct"]["taxable"] == 100.0, s
     assert s["field_accuracy_pct"]["supplier_gstin"] == 75.0 and s["field_accuracy_pct"]["invoice_no"] == 75.0, s
@@ -237,9 +283,11 @@ def main(argv=None):
     p.add_argument("--model", help="override the model (defaults: " + ", ".join(f"{k}={v}" for k, v in DEFAULT_MODELS.items()) + ")")
     p.add_argument("--limit", type=int, help="only the first N bills")
     p.add_argument("--pause", type=float, default=0.0, help="seconds between requests (free tiers rate-limit)")
-    p.add_argument("--source", default="real bills", help='what the bills are, for the report, e.g. "synthetic rendered photos"')
+    p.add_argument("--source", default="unspecified", help='what the bills are, for the report, e.g. "synthetic rendered photos"')
     p.add_argument("--self-test", action="store_true", help="offline check of the scoring, no model needed")
-    p.add_argument("--rescore", type=Path, metavar="REPORT_JSON", help="re-judge the readings saved in an earlier report with the current app checks (no model calls)")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--rescore", type=Path, metavar="REPORT_JSON", help="re-judge the readings saved in an earlier report with the current app checks (no model calls)")
+    mode.add_argument("--check", action="store_true", help="validate truth.csv and the photo files locally")
     a = p.parse_args(argv)
     if a.self_test:
         import tempfile
@@ -249,17 +297,29 @@ def main(argv=None):
         return 0
     if not a.dir or not (a.dir / "truth.csv").is_file():
         p.error("--dir must be a folder containing truth.csv (see docs/BILL_TEST_KIT.md)")
+    if a.limit is not None and a.limit < 1:
+        p.error("--limit must be positive")
+    if not 0 <= a.pause < float("inf"):
+        p.error("--pause must be a finite, nonnegative number")
     if a.rescore:
         report = rescore(a.dir, a.rescore)
     else:
+        try:
+            rows = load_truth(a.dir)
+        except (csv.Error, OSError, UnicodeError) as exc:
+            p.error(f"could not validate the dataset: {exc}")
+        if a.check:
+            print(f"Validated {len(rows)} bill photos in truth.csv.")
+            return 0
         load_env()
         model = a.model or DEFAULT_MODELS[a.provider]
-        report = run(a.dir, make_llm(a.provider, model), model, a.source, a.limit, a.pause)
+        report = run(a.dir, rows[:a.limit], make_llm(a.provider, model), model, a.source, a.pause)
+        report["provider"] = a.provider
     (a.dir / "report.json").write_text(json.dumps(report, indent=2, default=str) + "\n", encoding="utf-8")
     (a.dir / "report.md").write_text(markdown(report), encoding="utf-8")
     print("\n" + markdown(report))
     print(f"Reports written to {a.dir / 'report.json'} and {a.dir / 'report.md'}")
-    return 0
+    return int(report["summary"]["request_errors"] > 0)
 
 
 if __name__ == "__main__":
