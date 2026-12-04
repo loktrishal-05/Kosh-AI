@@ -104,6 +104,9 @@ def test_recon_agent_matches_chases_and_flags_rule37():
     assert s["summary"]["statuses"] == ["EXACT", "FUZZY", "MISMATCH", "MISSING_2B"]
     assert s["summary"]["eligible_itc"] == D("27000.00") and s["summary"]["deferred_itc"] == D("2500.00")
     assert sorted(s["nudged"]) == ["C-3", "D-4"] and s["ca_queue"] == []
+    assert [(r["inv_no"], r["status"]) for r in s["reminders"]] == [("C-3", "MISMATCH"), ("D-4", "MISSING_2B")]
+    assert "differs from our records" in s["reminders"][0]["text"]
+    assert "does not appear" in s["reminders"][1]["text"]
     assert [r["inv_no"] for r in s["rule37"]] == ["D-4"] and s["rule37"][0]["status"] == "REVERSE"
 
 
@@ -117,6 +120,7 @@ def test_recon_agent_loop_is_capped_at_three_nudges_then_escalates():
     assert [(o["nudged"], o["waiting"], o["ca_queue"]) for o in out] == [
         (["X-9"], [], []), (["X-9"], [], []), ([], ["X-9"], []), (["X-9"], [], []), ([], [], ["X-9"])]
     assert len([m for m in cards(c, "98") if m["kind"] == "nudge"]) == 3
+    assert [len(o["reminders"]) for o in out] == [1, 1, 0, 1, 0]
 
 
 # ---- Agent 3 -------------------------------------------------------------------------------------------------

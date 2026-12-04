@@ -1,0 +1,25 @@
+{
+  "code": 200,
+  "data": {
+    "status_cd": "1",
+    "data": {
+      "chksum": "synthetic-fixture",
+      "data": {
+        "gstin": "29ABCDE1234F1ZW",
+        "rtnprd": "102026",
+        "cpsumm": {"b2b": []},
+        "docdata": {
+          "b2b": [{
+            "ctin": "29AAAAA1111A1ZS",
+            "inv": [
+              {"inum": "MATCH-01", "txval": 1000.05, "cgst": 90.01, "sgst": 90.01, "igst": 0, "pos": "29"},
+              {"inum": "FUZZY-20", "txval": 2000, "cgst": 0, "sgst": 0, "igst": 360, "pos": "29"},
+              {"inum": "DIFF-03", "txval": 3000, "cgst": 240, "sgst": 240, "igst": 0, "pos": "29"},
+              {"inum": "ONLY-2B", "txval": 6000, "cgst": 540, "sgst": 540, "igst": 0, "pos": "29"}
+            ]
+          }]
+        }
+      }
+    }
+  }
+}

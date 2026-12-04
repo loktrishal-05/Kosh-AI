@@ -3,6 +3,7 @@ Memory (tests, sandbox) and Postgres (RLS, via store.Pg) share one interface; ev
 Status changes are compare-and-set (`set_status`) so two concurrent approvals/acks cannot both win."""
 import json
 import uuid
+from contextlib import nullcontext
 from datetime import datetime, timezone
 
 
@@ -83,12 +84,13 @@ class PgTally:
         return {"batch_id": r[0], "tenant_id": tenant, "kind": r[1], "company": r[2], "xml": r[3], "sha256": r[4].strip(),
                 "summary": r[5], "status": r[6], "approved_by": r[7], "ack": r[8], "created_at": r[9].isoformat()}
 
-    def outbox_add(self, tenant: str, item: dict) -> dict:
+    def outbox_add(self, tenant: str, item: dict, *, conn=None) -> dict:
         bid = item.get("batch_id") or str(uuid.uuid4())
-        with self.pg.tx(tenant) as c:
-            c.execute("INSERT INTO tally_outbox (batch_id, tenant_id, kind, company, xml, sha256, summary) VALUES (%s,%s,%s,%s,%s,%s,%s)",
-                      (bid, tenant, item["kind"], item["company"], item["xml"], item["sha256"], json.dumps(item.get("summary", {}))))
-        return self.outbox_get(tenant, bid)
+        with (self.pg.tx(tenant) if conn is None else nullcontext(conn)) as c:
+            row = c.execute("INSERT INTO tally_outbox (batch_id, tenant_id, kind, company, xml, sha256, summary)"
+                            f" VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING {self._COLS}",
+                            (bid, tenant, item["kind"], item["company"], item["xml"], item["sha256"], json.dumps(item.get("summary", {})))).fetchone()
+        return self._item(row, tenant)
 
     def outbox_get(self, tenant: str, batch_id: str) -> dict | None:
         try:

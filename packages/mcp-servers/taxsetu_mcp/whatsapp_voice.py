@@ -1,7 +1,7 @@
 """mcp-server-whatsapp-voice (mock outbox). Enforces the supplier-nudge loop cap at the tool layer, so even a looping agent cannot spam."""
 import time
 
-from taxsetu_engine.recon import can_nudge
+from taxsetu_engine.recon import can_nudge, norm_inv
 
 from .core import Server, ToolError
 
@@ -9,7 +9,7 @@ LOCALES = {"hi", "ta", "te", "mr", "gu", "kn", "bn", "en"}
 
 
 def build(clock=time.time) -> Server:
-    s, outbox, sent = Server("mcp-server-whatsapp-voice"), [], {}   # sent[(phone, inv_no, period)] -> [timestamps]
+    s, outbox, sent = Server("mcp-server-whatsapp-voice"), [], {}
 
     @s.tool
     def send_interactive_approval_card(to: str, summary: str, buttons: list) -> dict:
@@ -20,14 +20,15 @@ def build(clock=time.time) -> Server:
         return {"sent": True}
 
     @s.tool
-    def dispatch_supplier_2b_nudge(supplier_phone: str, inv_no: str, bill_img_uri: str, period: str) -> dict:
+    def dispatch_supplier_2b_nudge(supplier_phone: str, inv_no: str, bill_img_uri: str, period: str,
+                                   text: str = "", tenant_id: str = "", supplier_gstin: str = "") -> dict:
         """Max 3 nudges per invoice per period with a 48h cooldown; after that the item must go to the CA exception queue."""
-        ts = sent.setdefault((supplier_phone, inv_no, period), [])
+        ts = sent.setdefault((tenant_id, supplier_gstin or supplier_phone, norm_inv(inv_no), period), [])
         verdict = can_nudge(len(ts), (clock() - ts[-1]) / 3600 if ts else None)
         if verdict != "SEND":
             return {"sent": False, "verdict": verdict}
         ts.append(clock())
-        outbox.append({"to": supplier_phone, "kind": "nudge", "inv_no": inv_no, "img": bill_img_uri})
+        outbox.append({"to": supplier_phone, "kind": "nudge", "inv_no": inv_no, "img": bill_img_uri, "text": text})
         return {"sent": True, "verdict": "SEND", "nudge_no": len(ts)}
 
     @s.tool

@@ -1,0 +1,133 @@
+import hashlib
+import hmac
+import json
+import os
+import time
+import uuid
+from types import SimpleNamespace
+
+import httpx
+import pytest
+from fastapi import HTTPException
+from fastapi.testclient import TestClient
+from taxsetu_api import auth, tally_routes, whatsapp_routes
+from taxsetu_api.main import create_app
+from taxsetu_api.store import Pg
+
+SECRET, WA_SECRET = b"test-signing-secret", b"test-meta-secret"
+PATH = "/api/v1/webhooks/whatsapp"
+OWNER, PHONE_ID = "919999990001", "1234"
+PHOTO = b"generated fixture photo bytes"
+BILL = {"supplier_name": "Example Traders", "supplier_gstin": "29AAAAA1111A1ZS", "invoice_no": "EX-15",
+        "invoice_date": "2026-10-14", "taxable": "1000.00", "rate": "18", "total_amount": "1180.00"}
+
+
+def post(client, wamid, *, sender=OWNER, phone_id=PHONE_ID, kind="image", **fields):
+    if not fields:
+        fields = {"image": {"id": "4321"}}
+    message = {"id": wamid, "from": sender, "type": kind, "timestamp": str(int(time.time())), **fields}
+    raw = json.dumps({"entry": [{"changes": [{"value": {"metadata": {"phone_number_id": phone_id}, "messages": [message]}}]}]}).encode()
+    sig = "sha256=" + hmac.new(WA_SECRET, raw, hashlib.sha256).hexdigest()
+    return client.post(PATH, content=raw, headers={"X-Hub-Signature-256": sig})
+
+
+@pytest.fixture
+def live(monkeypatch):
+    psycopg = pytest.importorskip("psycopg")
+    url = os.environ.get("DATABASE_URL_APP", "postgresql://taxsetu_app:taxsetu_app@localhost:5432/taxsetu")
+    try:
+        with psycopg.connect(url, connect_timeout=2) as conn:
+            conn.execute("SELECT 1 FROM whatsapp_events LIMIT 0")
+    except (psycopg.OperationalError, psycopg.errors.UndefinedTable):
+        pytest.skip("Postgres with migration 0010 is required")
+    tenant = str(uuid.uuid4())
+    with Pg(url).tx(tenant) as conn:
+        conn.execute("INSERT INTO tenants (tenant_id, legal_name, entity_type) VALUES (%s, 'WhatsApp test', 'PROPRIETORSHIP')", (tenant,))
+    for name, value in {"DATABASE_URL_APP": url, "TAXSETU_WA_LIVE": "1", "WHATSAPP_TOKEN": "graph-test-token",
+                        "TAXSETU_WA_PHONE_NUMBER_ID": PHONE_ID, "TAXSETU_WA_OWNER_PHONE": OWNER,
+                        "TAXSETU_WA_TENANT_ID": tenant, "TAXSETU_WA_COMPANY": "Demo Company", "TAXSETU_WA_STATE_CODE": "29"}.items():
+        monkeypatch.setenv(name, value)
+    claims = {"role": "OWNER", "tenant_id": tenant}
+    return {"Authorization": "Bearer " + auth.encode(claims, SECRET)}, tenant
+
+
+def fake_graph(monkeypatch, *, bill=BILL, fail_ack=False):
+    sent = []
+    def reply(req):
+        nonlocal fail_ack
+        assert req.headers["authorization"] == "Bearer graph-test-token"
+        if req.method == "GET" and req.url.host == "graph.facebook.com":
+            assert req.url.path.endswith("/4321") and req.url.params["phone_number_id"] == PHONE_ID
+            return httpx.Response(200, json={"url": "https://lookaside.fbsbx.com/sample", "mime_type": "image/png",
+                                             "sha256": hashlib.sha256(PHOTO).hexdigest()})
+        if req.method == "GET":
+            assert req.url.host == "lookaside.fbsbx.com"
+            return httpx.Response(200, content=PHOTO)
+        assert req.url.path.endswith(f"/{PHONE_ID}/messages")
+        payload = json.loads(req.content)
+        assert payload["to"] == OWNER
+        if fail_ack and payload["type"] == "text":
+            fail_ack = False
+            return httpx.Response(503)
+        sent.append(payload)
+        return httpx.Response(200, json={"messages": [{"id": "wamid.reply"}]})
+
+    def read(text, image, mime):
+        assert not text and image == PHOTO and mime == "image/png"
+        return bill
+
+    graph_type = whatsapp_routes.Graph
+    client = httpx.Client(transport=httpx.MockTransport(reply))
+    monkeypatch.setattr(whatsapp_routes, "Graph", lambda config, _: graph_type(config, client))
+    monkeypatch.setattr(tally_routes, "get_llm", lambda: SimpleNamespace(extract_bill=read))
+    return sent
+
+
+def test_photo_and_button_survive_restart_and_retry(monkeypatch, live):
+    headers, _ = live
+    sent = fake_graph(monkeypatch, fail_ack=True)
+    first = TestClient(create_app(SECRET, WA_SECRET))
+    assert post(first, "wamid.wrong-number", sender="919999990002").json()["new_messages"] == 0
+    assert post(first, "wamid.wrong-channel", phone_id="7777").json()["new_messages"] == 0
+    assert post(first, "wamid.photo").json()["new_messages"] == 1
+    text = sent[0]["interactive"]["body"]["text"]
+    assert "Example Traders" in text and "EX-15" in text and "GST: INR 180.00" in text
+    buttons = [button["reply"] for button in sent[0]["interactive"]["action"]["buttons"]]
+    assert [button["title"] for button in buttons] == ["Approve", "Ask my CA"]
+
+    second = TestClient(create_app(SECRET, WA_SECRET))
+    assert post(second, "wamid.photo").json()["new_messages"] == 0 and len(sent) == 1
+    payload = {"type": "button_reply", "button_reply": buttons[0]}
+    assert post(second, "wamid.button", kind="interactive", interactive=payload).status_code == 502
+    batches = second.get("/api/v1/tally/batches", headers=headers).json()["batches"]
+    assert len(batches) == 1 and batches[0]["status"] == "PENDING_APPROVAL"
+    assert post(second, "wamid.button", kind="interactive", interactive=payload).json()["new_messages"] == 0
+    assert batches[0]["sha256"][:12] in sent[-1]["text"]["body"]
+    assert post(second, "wamid.second-press", kind="interactive", interactive=payload).status_code == 200
+    assert len(second.get("/api/v1/tally/batches", headers=headers).json()["batches"]) == 1
+    assert second.get("/api/v1/audit/verify", headers=headers).json()["valid"]
+
+
+def test_flagged_invoice_only_offers_ca_review(monkeypatch, live):
+    headers, _ = live
+    sent = fake_graph(monkeypatch, bill={**BILL, "total_amount": "1200"})
+    client = TestClient(create_app(SECRET, WA_SECRET))
+    assert post(client, "wamid.flagged").status_code == 200
+    card = sent[0]["interactive"]
+    assert "TOTAL_MISMATCH" in card["body"]["text"]
+    assert [item["reply"]["title"] for item in card["action"]["buttons"]] == ["Ask my CA"]
+    button = card["action"]["buttons"][0]["reply"]
+    assert post(client, "wamid.ask", kind="interactive", interactive={"type": "button_reply", "button_reply": button}).status_code == 200
+    assert "Nothing was staged" in sent[-1]["text"]["body"]
+    assert client.get("/api/v1/tally/batches", headers=headers).json()["batches"] == []
+
+
+def test_graph_never_sends_its_token_to_an_unrecognized_media_host():
+    def reply(req):
+        assert req.url.host == "graph.facebook.com"
+        return httpx.Response(200, json={"url": "https://lookaside.fbsbx.com.example.org/photo", "mime_type": "image/png"})
+
+    cfg = whatsapp_routes.Config("fake-token", PHONE_ID, OWNER, str(uuid.uuid4()), "Demo Company", "29", "v23.0")
+    with httpx.Client(transport=httpx.MockTransport(reply)) as client:
+        with pytest.raises(HTTPException, match="unrecognized media host"):
+            whatsapp_routes.Graph(cfg, client).image("4321")
