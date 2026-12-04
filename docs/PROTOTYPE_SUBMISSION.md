@@ -1,0 +1,23 @@
+# Tech4Bharat prototype submission
+
+**Kosh AI · Problem 3.1 · MSME Finance and Compliance**
+
+Kosh AI reads supplier bill photos, checks the invoice fields and GST calculations, and prepares purchase drafts for review. CAs can reconcile purchases against GSTR-2B and draft supplier reminders. The owner approves a specific Tally batch content hash. The filing demo uses a simulated portal with an OTP bound to the draft.
+
+## What to submit
+
+- [Live workbench](https://taxsetu-workbench.vercel.app) and [source repository](https://github.com/loktrishal-05/Kosh-AI)
+- [Deck](../apps/ca-workbench-web/public/deck/slides.html), [demo walkthrough](DEMO_SCRIPT.md), [captioned offline video](assets/offline-demo.mp4), and [AI evaluation](LIVE_CLAUDE.md)
+- The release commit verified by CI and the production smoke check
+
+## Evidence before the pilot
+
+- The 2 December run sent 40 generated bill images to Groq `qwen/qwen3.8-27b`. After re-scoring with the updated checks, 25 produced correct drafts without review, 15 needed review, and zero wrong drafts passed the checks. [Run details](LIVE_CLAUDE.md#bill-photo-baseline-2-dec-2026-groq-qwenqwen38-27b-synthetic-photos)
+- After PR #23, the hosted photo endpoint returned a balanced draft and flagged a misread GSTIN on a generated bill. The post-merge CI run and all 46 production smoke checks passed. [GitHub Actions run](https://github.com/loktrishal-05/Kosh-AI/actions/runs/47348075989)
+- A separate production browser rehearsal passed all nine scenarios on 4 December, covering sign-in, navigation, GSTR-2B sample reconciliation, Ask Kosh, language switching, mobile layout, audit verification and API checks. The reconciliation sample produced 33 exact matches, one near match, two differences, four bills missing from GSTR-2B and three entries only in GSTR-2B.
+- The captioned fallback shows the workbench running against an isolated local API with generated data. It replays a saved Groq reading through the bill checks, opens a supplier reminder draft, stages a Tally batch and verifies its approval. The final OTP screen is a saved capture of the simulated filing portal.
+- Pilot timings, real-bill accuracy and native-speaker feedback are pending. Add observed counts and timings after the pilot. Include the test date, provider, model and numbers attempted, scored and failed alongside the real-bill accuracy rates. [Pilot plan](PILOT_PLAN.md) · [Bill test kit](BILL_TEST_KIT.md)
+
+## Submit as team lead
+
+The team target is 14 December. Check the actual deadline and required files in the registered team account. After rehearsing against the release commit, submit the matching deck and evidence, then retain the confirmation and commit SHA. [Official timeline](https://www.thegavshackathon.com/timeline) · [HackCulture event](https://hackculture.io/hackathons/tech4bharat-gavs-hackathon)
