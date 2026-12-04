@@ -26,3 +26,19 @@ Code: `apps/api-gateway/taxsetu_api/gsp_live.py`, routes in `main.py` (`/api/v1/
 
 ## Sandbox run
 With sandbox credentials set (step 2 above): `python scripts/gsp_sandbox_check.py <SANDBOX_GSTIN> <portal_user> <MMYYYY>`. It requests the OTP, asks you to type it, saves a minimal GSTR-3B **draft** (never files) and prints OK / FAIL / DIFF per step plus the reply's keys. Fix route differences with `TAXSETU_GSP_AUTH_PATH` / `TAXSETU_GSP_RETURN_PATH`; header or reply-field differences need a small edit in `gsp_live.py` (`GspConfig.header_names`, `LivePortalProvider.file`).
+
+### Read-only GSTR-2B check
+
+The reconciliation check uses a separate Sandbox.co.in test API integration. It reads detailed B2B invoices from the documented response, verifies the buyer GSTIN and return period, and passes them to the existing reconciler. It prints exact, near-match, mismatch, missing and GSTR-2B-only counts. It does not interpret credit notes, amendments or ITC eligibility. [Detailed statement API](https://developer.sandbox.co.in/api-reference/gst/compliance/endpoints/taxpayer/gstr-2b/document)
+
+Set `SANDBOX_GST_API_KEY` and `SANDBOX_GST_TAXPAYER_TOKEN` in the local environment. Use the credentials and taxpayer token issued for the test environment. Provide a JSON array of purchases with `gstin`, `inv_no`, `taxable`, `tax` and optional `pos`. The check makes one GET request to `test-api.sandbox.co.in`. [Test environment](https://help.sandbox.co.in/portal/en/kb/articles/sandbox-test-environment)
+
+```powershell
+.venv/Scripts/python scripts/gsp_sandbox_check.py reconcile-2b <TEST_GSTIN> <MMYYYY> <purchases.json>
+```
+
+The committed fixture uses invented taxpayer data and the provider's documented response shape. The offline command exercises all four match statuses. A successful authenticated provider fetch is pending test credentials.
+
+```powershell
+.venv/Scripts/python scripts/gsp_sandbox_check.py reconcile-2b 29ABCDE1234F1ZW 102026 tests/fixtures/sandbox_2b_purchases.json --fixture tests/fixtures/sandbox_2b_b2b.json
+```

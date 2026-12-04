@@ -66,6 +66,15 @@ def test_whatsapp_webhook_hmac_and_idempotency(client):
     assert client.post("/api/v1/webhooks/whatsapp", content=body, headers=h).json()["new_messages"] == 0   # replay
 
 
+def test_whatsapp_verification_returns_plain_challenge(client, monkeypatch):
+    monkeypatch.setenv("TAXSETU_WA_VERIFY_TOKEN", "test-verify-token")
+    params = {"hub.mode": "subscribe", "hub.verify_token": "test-verify-token", "hub.challenge": "123456"}
+    result = client.get("/api/v1/webhooks/whatsapp", params=params)
+    assert result.status_code == 200 and result.text == "123456"
+    assert result.headers["content-type"].startswith("text/plain")
+    assert client.get("/api/v1/webhooks/whatsapp", params={**params, "hub.verify_token": "wrong"}).status_code == 403
+
+
 def test_demo_gstr2b_recon_and_chase(client):
     inv = lambda g, n, tax: {"gstin": g, "inv_no": n, "taxable": "1000", "tax": str(tax)}
     r = client.post(f"/api/v1/gst/{G1}/reconcile-2b", headers=hdr(), json={

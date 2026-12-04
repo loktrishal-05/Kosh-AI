@@ -1,5 +1,4 @@
 """FastAPI edge: REST + WhatsApp webhook over the deterministic engine and the HITL gate (report s3.4)."""
-import hashlib
 import hmac
 import os
 import uuid
@@ -97,7 +96,7 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
         @app.exception_handler(ForeignKeyViolation)
         async def unknown_tenant(_request, _exc):      # every tenant-owned table references tenants(tenant_id)
             return JSONResponse({"detail": "this account is not set up yet: ask your administrator to add the tenant"}, status_code=404)
-    app.state.gate, app.state.seen_wamids = gate, set()
+    app.state.gate = gate
 
     def who(authorization: str = Header(default="")) -> dict:
         try:
@@ -184,22 +183,6 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
         except Exception as e:      # class name only: connection errors can carry the DSN
             return {"ok": False, "store": "postgres", "error": type(e).__name__}
         return {"ok": not bypass, "store": "postgres", "db_role": user, "bypass_rls": bypass}
-
-    # ---- WhatsApp webhook: HMAC verified, idempotent on wamid --------------------------------------------------
-    @app.post("/api/v1/webhooks/whatsapp")
-    async def whatsapp(request: Request, x_hub_signature_256: str = Header(default="")):
-        raw = await request.body()
-        good = "sha256=" + hmac.new(wa_secret, raw, hashlib.sha256).hexdigest()
-        if not wa_secret or not hmac.compare_digest(x_hub_signature_256, good):
-            raise HTTPException(401, "bad signature")
-        queued = 0
-        for entry in (await request.json()).get("entry", []):
-            for ch in entry.get("changes", []):
-                for m in ch.get("value", {}).get("messages", []):
-                    if m.get("id") not in app.state.seen_wamids:
-                        app.state.seen_wamids.add(m.get("id"))
-                        queued += 1       # ponytail: push to Redis Streams for the agents once the queue layer exists
-        return {"status": "queued", "new_messages": queued}
 
     # ---- GSTR-2B reconciliation --------------------------------------------------------------------------------
     class InvIn(BaseModel):
@@ -370,8 +353,10 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
             raise HTTPException(409, str(e))
         return {"active": s.active}
 
-    tally_routes.mount(app, secret=secret, gate=gate, who=who, need=need,
-                       tally=tally_store.MemoryTally() if drafts is None else tally_store.PgTally(drafts.pg))
+    from . import whatsapp_routes
+    tally = tally_store.MemoryTally() if drafts is None else tally_store.PgTally(drafts.pg)
+    tally_routes.mount(app, secret=secret, gate=gate, who=who, need=need, tally=tally)
+    whatsapp_routes.mount(app, wa_secret, tally)
     books_routes.mount(app, gate=gate, need=need, books=books_store.MemoryBooks() if drafts is None else books_store.PgBooks(drafts.pg))
     workspace_routes.mount(app, need=need, workspace=workspace_store.MemoryWorkspace(gate.audit) if drafts is None else workspace_store.PgWorkspace(drafts.pg, gate.audit))
     assistant.mount(app, need)

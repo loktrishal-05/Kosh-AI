@@ -21,6 +21,7 @@ from taxsetu_engine.tally_models import BookContext, Line, draft_from_dict, draf
 from . import auth
 
 GST_SLABS = {Decimal(x) for x in ("0", "0.25", "1", "1.5", "3", "5", "12", "18", "28")}
+MAX_BILL_BYTES = 5_000_000
 NOT_A_COUNTER_LEDGER = ("Input ", "Output ", "TDS Payable")
 
 
@@ -255,6 +256,23 @@ def _statement(csv: str, ctx: BookContext, llm=None) -> dict:
             "drafts": [{**draft_to_dict(v), "plain": explain(v)} for v in drafts], "ai": ai_status(llm, suggested=suggested)}
 
 
+def read_bill(text: str, image: bytes | None, media_type: str, ctx: BookContext) -> dict:
+    llm = get_llm()
+    if llm is None or getattr(llm, "provider", "") == "local":
+        raise HTTPException(503, "Reading bills with AI is not switched on for this server. Type the entry instead, or ask your administrator to add an AI key.")
+    if not text.strip() and not image:
+        raise HTTPException(422, "send a photo of the bill or paste its text")
+    if image and len(image) > MAX_BILL_BYTES:
+        raise HTTPException(413, "photo is larger than 5 MB")
+    try:
+        raw = llm.extract_bill(text, image, media_type)
+    except Exception:
+        raise HTTPException(502, "the AI reader failed just now; try again or type the entry") from None
+    if not raw:
+        raise HTTPException(422, "I could not read anything from this bill; try a clearer photo or type the entry")
+    return {**bill_to_draft(raw, ctx), "ai": ai_status(llm)}
+
+
 def mount(app, *, secret: bytes, gate, tally, who, need) -> None:
     audit = gate.audit
 
@@ -305,37 +323,23 @@ def mount(app, *, secret: bytes, gate, tally, who, need) -> None:
     @app.post("/api/v1/tally/invoice", tags=["tally"])
     def invoice(b: InvoiceIn, c: dict = Depends(need(*DRAFTERS))):
         """Photo or pasted text of a supplier bill -> a purchase draft. Needs AI; GST and totals are recomputed and checked by code."""
-        llm = get_llm()
-        if llm is None or getattr(llm, "provider", "") == "local":
-            raise HTTPException(503, "Reading bills with AI is not switched on for this server. Type the entry instead, or ask your administrator to add an AI key.")
-        if not b.text.strip() and not b.image_base64:
-            raise HTTPException(422, "send a photo of the bill or paste its text")
         try:
             image = base64.b64decode(b.image_base64, validate=True) if b.image_base64 else None
         except (ValueError, binascii.Error):
             raise HTTPException(422, "the photo could not be decoded")
-        if image and len(image) > 5_000_000:
-            raise HTTPException(413, "photo is larger than 5 MB")
-        try:
-            raw = llm.extract_bill(b.text, image, b.media_type)
-        except Exception:
-            raise HTTPException(502, "the AI reader failed just now; try again or type the entry")
-        if not raw:
-            raise HTTPException(422, "I could not read anything from this bill; try a clearer photo or type the entry")
-        out = bill_to_draft(raw, _ctx(tally, c["tenant_id"], "", b.state_code, b.bank_ledger, b.cash_ledger))
-        return {**out, "ai": ai_status(llm)}
+        return read_bill(b.text, image, b.media_type, _ctx(tally, c["tenant_id"], "", b.state_code, b.bank_ledger, b.cash_ledger))
 
-    def stage(c: dict, kind: str, company: str, xml: str, summary: dict, batch_id: str | None = None) -> dict:
+    def stage(c: dict, kind: str, company: str, xml: str, summary: dict, batch_id: str | None = None, *, conn=None) -> dict:
         sha = hashlib.sha256(xml.encode("utf-8")).hexdigest()
+        tx = {"conn": conn} if conn is not None else {}
         item = tally.outbox_add(c["tenant_id"], {"kind": kind, "company": company, "xml": xml, "sha256": sha, "summary": summary,
-                                                 **({"batch_id": batch_id} if batch_id else {})})
-        audit.append(c["tenant_id"], c["role"], "TALLY_BATCH_STAGED", batch_id=item["batch_id"], payload_sha256=sha, kind=kind)
+                                                 **({"batch_id": batch_id} if batch_id else {})}, **tx)
+        audit.append(c["tenant_id"], c["role"], "TALLY_BATCH_STAGED", batch_id=item["batch_id"], payload_sha256=sha, kind=kind, **tx)
         return {"batch_id": item["batch_id"], "payload_sha256": sha, "status": item["status"], "summary": summary}
 
     app.state.tally_stage = stage            # the books export stages its batches through the same approval queue
 
-    @app.post("/api/v1/tally/batches", tags=["tally"])
-    def stage_batch(b: BatchIn, c: dict = Depends(need(*DRAFTERS))):
+    def stage_vouchers(b: BatchIn, c: dict, *, conn=None):
         drafts = []
         for i, raw in enumerate(b.drafts):
             try:
@@ -351,7 +355,13 @@ def mount(app, *, secret: bytes, gate, tally, who, need) -> None:
                    "items": [{"vtype": d.vtype, "date": d.date.isoformat(), "party": d.party,
                               "amount": str(max(d.total_dr(), d.total_cr())), "flags": list(d.flags)} for d in drafts]}
         bid = str(uuid.uuid4())      # known before the XML is built: it seeds each voucher's REMOTEID, which makes a retried post idempotent in Tally
-        return stage(c, "vouchers", b.company, tallybooks.voucher_xml(b.company, drafts, remote_id_prefix=f"ts-{bid}"), summary, batch_id=bid)
+        return stage(c, "vouchers", b.company, tallybooks.voucher_xml(b.company, drafts, remote_id_prefix=f"ts-{bid}"), summary, batch_id=bid, conn=conn)
+
+    app.state.tally_stage_vouchers = stage_vouchers
+
+    @app.post("/api/v1/tally/batches", tags=["tally"])
+    def stage_batch(b: BatchIn, c: dict = Depends(need(*DRAFTERS))):
+        return stage_vouchers(b, c)
 
     @app.post("/api/v1/tally/setup", tags=["tally"])
     def setup(b: SetupIn, c: dict = Depends(need("OWNER", "CA"))):

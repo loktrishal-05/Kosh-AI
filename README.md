@@ -643,7 +643,7 @@ The November 2026 research context includes deferred buyer deductions on late mi
 | 6b | Next.js CA workbench · mock portal UI | ✅ 22 destinations across six groups, including the generated Clients matrix, Compliance, Cash and funding, and audit verification · standalone mock portal UI pending |
 | 8 | Tally Assistant | ✅ previously verified on real TallyPrime 7.2 (Education mode) · production AI assist uses rules; Claude has yet to run live |
 | 9 | Books from your notebook (single entry to double entry) | ✅ verified with hand-computed cases, 30 simulated shops and a ledger-by-ledger real TallyPrime match |
-| 7 | Live GSP / ERI integration | 🟡 **GST via a GSP is built** (login with the taxpayer's OTP, save GSTR-1/3B drafts, never files; simulator-tested, **not verified against a real GSP**). **ERI (income tax) is not built**: its API spec is only issued to registered ERIs. Sessions are stored sealed in Postgres (migration 0007) and the approval OTP is delivered by webhook, never echoed in live mode. Sandbox runbook: `scripts/gsp_sandbox_check.py`. See [`docs/GSP.md`](docs/GSP.md) |
+| 7 | Live GSP / ERI integration | 🟡 GSTR-1/3B draft saving is simulator-tested. The read-only GSTR-2B check is verified with a fixture that follows Sandbox.co.in's documented response shape. An authenticated test-environment pull needs credentials. ERI remains pending. [Sandbox instructions](docs/GSP.md) |
 | 10 | Owner view (EN/HI/KN, read-aloud) and impact model | ✅ built on generated data · native review and a pilot pending |
 | | Real accounts | ✅ admin-created accounts, scrypt passwords, `SECURITY DEFINER` lookup, migration 0008 applied |
 | | Ask Kosh | ✅ trilingual screen-grounded explanations with optional browser speech and rules fallback |
@@ -652,7 +652,8 @@ The November 2026 research context includes deferred buyer deductions on late mi
 
 * Demo data is generated. The impact numbers are a model and still need a pilot. Discount rate defaults are illustrative.
 * Claude has yet to run live. The Groq evaluations cover synthetic text and generated bill images. The real shop bill benchmark is pending. [Run details](docs/LIVE_CLAUDE.md)
-* Filing is always simulated. The GSP path is simulator-tested only and ERI is not built.
+* Filing in the demo is simulated. GSP draft saving is simulator-tested, and the separate read-only GSTR-2B check has a provider-format fixture. [GSP verification status](docs/GSP.md)
+* WhatsApp photo intake and Tally staging are tested with a fake Graph API and Postgres. The Meta test-number walkthrough is pending. [WhatsApp setup](docs/WHATSAPP.md)
 * Statutory figures can differ between sources. Estimates carry “verify with your CA” guidance. Hindi and Kannada are first drafts awaiting [native review](docs/I18N_REVIEW.md). Free browser speech quality varies by device.
 * Live audit requires an owner or CA account outside the shared demo workspace. TallyPrime was uninstalled after the earlier real-program checks. The live Tally tests (`tests/live`) require a local installation.
 * Production on Vercel uses Neon for admin-created accounts, and [password sign-in](docs/AUTH.md) has no password reset, MFA, or self-signup.

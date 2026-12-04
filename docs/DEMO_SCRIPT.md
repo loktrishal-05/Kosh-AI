@@ -50,13 +50,13 @@ A shop owner photographs a supplier bill, and Kosh AI reads the printed fields w
 
 ## When WhatsApp is live
 
-Status: `[PENDING: WhatsApp Cloud API flow]`. The signed, idempotent webhook (`POST /api/v1/webhooks/whatsapp`), `IngestionAgent`, `ReconChaseAgent` and mock `whatsapp-voice` outbox exist in code; live WhatsApp Cloud API media download and outbound card/nudge delivery are `[PENDING: WhatsApp Cloud API flow]`.
+Photo intake, reply buttons and staging passed tests with a fake Graph API and Postgres. The walkthrough from a Meta test phone is pending. [WhatsApp setup and rehearsal](WHATSAPP.md)
 
-Once `[PENDING: WhatsApp Cloud API flow]` is connected, the same story runs on a phone:
+Once the Meta test number is connected:
 
-1. **Bill photo on WhatsApp:** The shop owner forwards a bill photo on WhatsApp. The webhook verifies `X-Hub-Signature-256` and deduplicates on `wamid`. `IngestionAgent` extracts fields, validates the GSTIN checksum and dates/amounts (halting as `NEEDS_REVIEW` rather than guessing on bad reads), deduplicates (`SHA-256` of GSTIN, normalised invoice number and FY), checks the supplier trust score (`0–900`), and computes GST split, section 17(5) blocked-credit checks, TDS and split payment (`pay now / TDS / GST escrow`).
-2. **GSTR-2B match and supplier reminder:** On the 14th of the month, `ReconChaseAgent` reconciles purchases against GSTR-2B and sends supplier nudges on WhatsApp up to 3 times per invoice with a 48-hour cooldown before escalating to the CA queue.
-3. **Approval card with buttons → approve:** `whatsapp-voice` sends an interactive approval card with up to 3 buttons (`Pay (split)`, `Hold`, `Ask CA`). Pressing approve only initiates the owner confirmation step: filing still requires a single-use OTP bound to the exact draft SHA-256, and filing in this prototype remains simulated.
+1. **Bill photo on WhatsApp:** Send a generated photo from the verified demo phone. The gateway checks the signature and message ID and uses the workbench bill reader to extract fields and check the amounts.
+2. **Tally draft:** The reply shows the invoice and any review flags. **Approve** stages the checked bill in Tally Approvals, where an owner must review the content hash and approve the batch. A bill that fails the checks only offers **Ask my CA**.
+3. **GSTR-2B and supplier reminder:** Show the workbench reconciliation and reviewable supplier reminder separately. Supplier reminders remain in the mock outbox for this walkthrough. The separate OTP filing demo uses the simulated portal.
 
 ## If the network, API or voice fails
 
