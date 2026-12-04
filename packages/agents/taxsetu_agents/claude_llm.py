@@ -59,15 +59,15 @@ def llm_from_env():
             return None
     grok = None
     if os.environ.get("XAI_API_KEY", "").strip():
-        from .grok_client import MODEL as GROK_MODEL, grok_client
-        grok = grok_client()
+        from .grok_client import BASE, GROQ_BASE, GROQ_VISION_MODEL, MODEL as GROK_MODEL, grok_client
+        image_model = GROQ_VISION_MODEL if BASE == GROQ_BASE and GROK_MODEL.startswith("openai/gpt-oss-") else ""
+        grok = grok_client(image_model=image_model)
     if os.environ.get("LYZR_API_KEY", "").strip():
         from .lyzr_client import lyzr_client
         lyzr = lyzr_client(fallback=grok)
         if lyzr is not None:
             return ClaudeLlm(client=lyzr, model="lyzr", provider="lyzr")
     if grok is not None:
-        from .grok_client import MODEL as GROK_MODEL
         return ClaudeLlm(client=grok, model=GROK_MODEL, provider="grok")
     return None
 

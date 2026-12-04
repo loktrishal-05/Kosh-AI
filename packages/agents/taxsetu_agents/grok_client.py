@@ -7,7 +7,10 @@ from types import SimpleNamespace
 
 import httpx
 
-BASE = os.environ.get("XAI_BASE_URL", "https://api.x.ai/v1")
+GROQ_BASE = "https://api.groq.com/openai/v1"
+XAI_BASE = "https://api.x.ai/v1"
+GROQ_VISION_MODEL = "qwen/qwen3.8-27b"
+BASE = os.environ.get("XAI_BASE_URL", XAI_BASE).rstrip("/")
 MODEL = os.environ.get("TAXSETU_GROK_MODEL") or ("openai/gpt-oss-120b" if "groq" in BASE else "grok-4")      # a Groq endpoint needs a Groq model name
 
 
@@ -25,10 +28,17 @@ def _content(blocks):
 
 
 class GrokMessages:
-    def __init__(self, api_key: str, timeout: float = 60.0):
+    def __init__(self, api_key: str, timeout: float = 60.0, *, image_model: str = ""):
         self.key, self.timeout = api_key, timeout
+        self.image_model = image_model
 
     def create(self, model: str = MODEL, max_tokens: int = 1024, system: str = "", messages=(), output_config=None, **_):
+        if self.image_model and any(
+            block["type"] == "image"
+            for message in messages if not isinstance(message["content"], str)
+            for block in message["content"]
+        ):
+            model = self.image_model
         body = {"model": model, "max_tokens": max_tokens, "temperature": 0,
                 "messages": [{"role": "system", "content": system}] +
                             [{"role": m["role"], "content": _content(m["content"])} for m in messages]}
@@ -59,6 +69,6 @@ def list_models(api_key: str) -> list[str]:
     return sorted(m["id"] for m in r.json().get("data", []))
 
 
-def grok_client(api_key: str | None = None):
+def grok_client(api_key: str | None = None, *, image_model: str = ""):
     key = api_key or os.environ.get("XAI_API_KEY", "").strip()
-    return SimpleNamespace(messages=GrokMessages(key)) if key else None
+    return SimpleNamespace(messages=GrokMessages(key, image_model=image_model)) if key else None
