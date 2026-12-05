@@ -2,7 +2,7 @@
 
 The Cloud API path and Postgres staging are covered by fake Graph API tests. The phone walkthrough and recording are pending a Meta test number, token and verified recipient. The default webhook mode counts signed deliveries without sending a message.
 
-1. Apply `infra/migrations/0010_whatsapp_events.sql` to the database used by the gateway. Use a demo tenant and a Tally company intended for the rehearsal.
+1. Apply `infra/migrations/0010_whatsapp_events.sql` and `infra/migrations/0011_request_budgets.sql` to the database used by the gateway. Use a demo tenant and a Tally company intended for the rehearsal.
 2. Create or select the WhatsApp test phone number in the Meta app. Add a teammate's number to the test recipients and complete Meta's verification on that phone. Use a generated invoice photo for the rehearsal. [Meta Cloud API setup](https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started)
 3. Set `WHATSAPP_APP_SECRET`, `WHATSAPP_TOKEN`, `TAXSETU_WA_VERIFY_TOKEN`, `TAXSETU_WA_PHONE_NUMBER_ID`, `TAXSETU_WA_OWNER_PHONE` (country code and digits, without `+`), `TAXSETU_WA_TENANT_ID`, `TAXSETU_WA_COMPANY`, and `TAXSETU_WA_STATE_CODE` in the gateway environment. Configure a vision-capable bill reader. `TAXSETU_WA_GRAPH_VERSION` overrides the default `v23.0`.
 4. Set the callback to the deployed `/api/v1/webhooks/whatsapp` route. Enter the same verify token and subscribe to `messages`. Enable `TAXSETU_WA_LIVE=1` after verification. Keep the app secret, access token and verify token out of git.

@@ -8,6 +8,13 @@ Review your native language as a speaker familiar with the way Indian shopkeeper
 
 Edit the last two columns and send back the edited file. Mark **OK** or **change** for the language you reviewed, for example **Hindi: OK**. For a change, put the full replacement in **Suggested wording** and label it Hindi or Kannada. If you review both languages, record a verdict for each.
 
+## Reviewer sign-off
+
+| Language | Reviewer | Date |
+| --- | --- | --- |
+| Hindi | Pending | |
+| Kannada | Pending | |
+
 ## Mechanical issues found
 
 None. All entries passed the non-empty text, placeholder and script checks.
@@ -134,11 +141,11 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | steps.7 | Save, never file | सहेजें, फाइल नहीं | ಉಳಿಸಿ, ಸಲ್ಲಿಸಬೇಡಿ | | |
 | proofKicker | PROOF, NOT PROMISES | वादे नहीं, प्रमाण | ಭರವಸೆಯಲ್ಲ, ಪುರಾವೆ | | |
 | proofTitle | What we can actually show | जो हम सच में दिखा सकते हैं | ನಾವು ನಿಜವಾಗಿ ತೋರಿಸಬಹುದಾದದ್ದು | | |
-| proof.0 | automated tests passing | ऑटोमैटिक टेस्ट पास | ಸ್ವಯಂಚಾಲಿತ ಪರೀಕ್ಷೆಗಳು ಪಾಸ್ | | |
+| proof.0 | automated Python tests | स्वचालित Python टेस्ट | ಸ್ವಯಂಚಾಲಿತ Python ಪರೀಕ್ಷೆಗಳು | | |
 | proof.1 | languages on the owner view | ओनर व्यू की भाषाएँ | ಓನರ್ ವ್ಯೂ ಭಾಷೆಗಳು | | |
 | proof.2 | kB first load on the owner view | kB पहला लोड, ओनर व्यू | kB ಮೊದಲ ಲೋಡ್, ಓನರ್ ವ್ಯೂ | | |
 | proof.3 | supplier nudges per invoice, at most | प्रति बिल अधिकतम सप्लायर रिमाइंडर | ಪ್ರತಿ ಬಿಲ್‌ಗೆ ಗರಿಷ್ಠ ಪೂರೈಕೆದಾರ ನೆನಪೋಲೆಗಳು | | |
-| proofNote | Tests: 1,083 Python and 180 workbench, run on 3 Dec 2026. Size: Next.js build output for /owner. Nudge cap: enforced in the tool and the engine. Not pilot results. | टेस्ट: 1,083 Python और 180 वर्कबेंच, 3 दिसंबर 2026 को चलाए गए। आकार: /owner का Next.js बिल्ड आउटपुट। रिमाइंडर सीमा: टूल और इंजन दोनों में लागू। यह पायलट के नतीजे नहीं हैं। | ಪರೀಕ್ಷೆಗಳು: 1,083 Python ಮತ್ತು 180 ವರ್ಕ್‌ಬೆಂಚ್, 3 ಡಿಸೆಂಬರ್ 2026 ರಂದು ಚಲಾಯಿಸಲಾಗಿದೆ. ಗಾತ್ರ: /owner ನ Next.js ಬಿಲ್ಡ್ ಔಟ್‌ಪುಟ್. ಮಿತಿ: ಟೂಲ್ ಮತ್ತು ಎಂಜಿನ್ ಎರಡರಲ್ಲೂ ಜಾರಿಯಲ್ಲಿದೆ. ಇವು ಪೈಲಟ್ ಫಲಿತಾಂಶಗಳಲ್ಲ. | | |
+| proofNote | Test suite counts (5 Dec 2026): 1,098 Python and 180 workbench. Size: Next.js build output for /owner. Nudge cap: enforced in the tool and the engine. Not pilot results. | टेस्ट की संख्या (5 दिसंबर 2026): 1,098 Python और 180 वर्कबेंच। आकार: /owner का Next.js बिल्ड आउटपुट। रिमाइंडर सीमा: टूल और इंजन दोनों में लागू। यह पायलट के नतीजे नहीं हैं। | ಪರೀಕ್ಷೆಗಳ ಸಂಖ್ಯೆ (5 ಡಿಸೆಂಬರ್ 2026): 1,098 Python ಮತ್ತು 180 ವರ್ಕ್‌ಬೆಂಚ್. ಗಾತ್ರ: /owner ನ Next.js ಬಿಲ್ಡ್ ಔಟ್‌ಪುಟ್. ಮಿತಿ: ಟೂಲ್ ಮತ್ತು ಎಂಜಿನ್ ಎರಡರಲ್ಲೂ ಜಾರಿಯಲ್ಲಿದೆ. ಇವು ಪೈಲಟ್ ಫಲಿತಾಂಶಗಳಲ್ಲ. | | |
 | closeTitle | Compliance that arrives done. | काम पूरा होकर आता है। | ಕೆಲಸ ಮುಗಿದು ಬರುತ್ತದೆ. | | |
 | closeBody | Open the live demo with one click. No account needed. | एक क्लिक में लाइव डेमो खोलें। खाता नहीं चाहिए। | ಒಂದೇ ಕ್ಲಿಕ್‌ನಲ್ಲಿ ಲೈವ್ ಡೆಮೊ ತೆರೆಯಿರಿ. ಖಾತೆ ಬೇಕಿಲ್ಲ. | | |
 | code | Read the code | कोड पढ़ें | ಕೋಡ್ ಓದಿ | | |

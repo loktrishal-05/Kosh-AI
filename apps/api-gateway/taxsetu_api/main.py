@@ -22,6 +22,7 @@ from fastapi import encoders
 from . import assistant, auth, books_routes, books_store, demo, gsp_live, login, store, tally_routes, tally_store, users, workspace_routes, workspace_store
 from .hitl import HitlGate
 from .portal import PortalError
+from .request_budget import RequestBudget
 from .security_headers import SecurityHeadersMiddleware
 
 # FastAPI encodes Decimal as a JSON float/int by default (180.00 -> 180.0), which breaks exact-money guarantees.
@@ -68,6 +69,7 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
     gate = HitlGate(secret, audit=audit, drafts=drafts, portal=gsp_live.LivePortalProvider(secret, gsp) if gsp else None)
     user_store = users.MemoryUsers(gate.audit) if drafts is None else users.PgUsers(drafts.pg, gate.audit)
     memory_tenants = {login.DEMO_TENANT}
+    request_budget = RequestBudget(drafts.pg if drafts is not None else None)
     app = FastAPI(title="Kosh AI API", version="0.1.0")
     app.add_middleware(SecurityHeadersMiddleware)
 
@@ -356,10 +358,10 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
     from . import whatsapp_routes
     tally = tally_store.MemoryTally() if drafts is None else tally_store.PgTally(drafts.pg)
     tally_routes.mount(app, secret=secret, gate=gate, who=who, need=need, tally=tally)
-    whatsapp_routes.mount(app, wa_secret, tally)
+    whatsapp_routes.mount(app, wa_secret, tally, request_budget)
     books_routes.mount(app, gate=gate, need=need, books=books_store.MemoryBooks() if drafts is None else books_store.PgBooks(drafts.pg))
     workspace_routes.mount(app, need=need, workspace=workspace_store.MemoryWorkspace(gate.audit) if drafts is None else workspace_store.PgWorkspace(drafts.pg, gate.audit))
-    assistant.mount(app, need)
+    assistant.mount(app, need, budget=request_budget)
 
     @app.get("/api/v1/audit")
     def audit_log(c: dict = Depends(need("OWNER", "CA"))):

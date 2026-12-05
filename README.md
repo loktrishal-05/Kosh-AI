@@ -2,6 +2,8 @@
 
 # Kosh AI
 
+*Kosh AI is the product name. The Vercel projects (`taxsetu-*`) and Python packages (`taxsetu_*`) retain their original names for compatibility.*
+
 **An agentic compliance co-pilot for Indian micro-enterprises.**
 Multi-client workbench for the CA · trilingual explanations for the owner · human OTP approval in a simulated filing workflow.
 
@@ -14,8 +16,6 @@ Multi-client workbench for the CA · trilingual explanations for the owner · hu
 
 </div>
 
-> *Naming: the product and GitHub repository are **Kosh AI** (`loktrishal-05/Kosh-AI`). The Vercel projects (`taxsetu-*`) and Python packages (`taxsetu_*`) keep their original `taxsetu` names so nothing breaks; only visible text was renamed.*
->
 > **Problem statement 3.1.** A shop owner with a phone and a shoebox of bills should not need to understand GSTR-2B, Rule 37,
 > Section 194C or Circular 64/38 to stay compliant. The prototype prepares bills, reconciliations and reply drafts for review.
 > Filing is simulated and stays behind a person’s OTP approval.
@@ -338,7 +338,9 @@ erDiagram
 | Prompt-injected agent tries to file or reject | No such tool exists; names are blocked at registration; gate needs a human OTP | `test_hitl_airgap`, `test_forbidden_tool_names_cannot_even_be_registered` |
 | OTP replay / brute force | Single-use (burned on success *and* failure), 300 s TTL, bound to payload hash | adversarial suite |
 | Edit-after-approval swap | Edit re-hashes the draft and voids the OTP; portal re-checks HMAC over the hash | adversarial suite |
-| Cross-tenant read / write | RLS + same error for missing vs foreign drafts | `test_rls_isolation`, adversarial suite |
+| Cross-tenant read / write | RLS + same error for missing vs foreign drafts. Demo credentials sign into a fixed demo tenant and must be disabled in the isolated pilot. | `test_rls_isolation`, `test_the_demo_session_cannot_read_or_write_another_tenants_book` |
+| Browser content injection | Enforced workbench CSP restricts resource origins. Inline scripts and styles remain allowed for hydration and styling. | `lib/securityHeaders.test.ts` |
+| Paid model request bursts | Tenant-scoped hourly budgets: 30 Ask Kosh model calls and 20 signed WhatsApp photo attempts. Apply migration 0011 for shared counters across gateway instances. | Assistant and WhatsApp API tests |
 | Audit tampering | SHA-256 hash chain, `verify()`; append-only grants | adversarial suite |
 | Duplicate bill / duplicate EWB | Composite dedup hash checked before posting or generating | agents tests |
 | Supplier-chasing loop | Cap in the WhatsApp tool + engine + graph step cap | `test_recon_agent_loop_is_capped…` |
@@ -467,10 +469,10 @@ For real customers, leave `TAXSETU_DEMO_LOGIN` unset and provision username-and-
 
 | Suite | What it proves |
 |-------|----------------|
-| Python · 1,083 tests | Statutory and accounting arithmetic, agents and MCP boundaries, simulated approval, API flows, Postgres isolation and audit integrity, and bridge validation (`1,055` pass offline; `28` live DB/Tally/`onnxruntime` checks skip without those services) |
+| Python · 1,098 tests collected | Statutory and accounting arithmetic, agents and MCP boundaries, simulated approval, API flows, Postgres isolation and audit integrity, and bridge validation |
 | Workbench · 180 tests | UI logic across the workbench, including money formatting, XML escaping, compliance and cash calculations, owner mobile bill approval, and Ask Kosh |
 
-CI is green and runs the database tests against a Postgres service container. The [production smoke script](scripts/demo_smoke.py) checks 40 steps. Lighthouse mobile scores on a local build were 100 accessibility, 100 best practices, 100 SEO and **100 performance** on `/welcome` and `/signin` ([Lighthouse proof](docs/assets/lighthouse-mobile-welcome.png)).
+CI runs the database tests against a Postgres service container. The [production smoke script](scripts/demo_smoke.py) covers the hosted API and workbench. Mobile Lighthouse reports for `/welcome` and `/signin` are available on workbench PRs. The [local run history](docs/LANDING_QA.md) records the 3 December scores of 100 and the 5 December `/welcome` score of 74 on a slower host.
 
 ---
 
@@ -656,7 +658,7 @@ The November 2026 research context includes deferred buyer deductions on late mi
 * WhatsApp photo intake and Tally staging are tested with a fake Graph API and Postgres. The Meta test-number walkthrough is pending. [WhatsApp setup](docs/WHATSAPP.md)
 * Statutory figures can differ between sources. Estimates carry “verify with your CA” guidance. Hindi and Kannada are first drafts awaiting [native review](docs/I18N_REVIEW.md). Free browser speech quality varies by device.
 * Live audit requires an owner or CA account outside the shared demo workspace. TallyPrime was uninstalled after the earlier real-program checks. The live Tally tests (`tests/live`) require a local installation.
-* Production on Vercel uses Neon for admin-created accounts, and [password sign-in](docs/AUTH.md) has no password reset, MFA, or self-signup.
+* Production on Vercel uses Neon for admin-created accounts. [Password sign-in](docs/AUTH.md) has no password reset, MFA, or self-signup. Roadmap: enroll CA and owner accounts in TOTP with recovery codes and audited resets. Filing approval OTP is a separate control.
 * The HSN rate table is intentionally empty (returns `NOT_FOUND`) rather than guessing rates.
 * The report's settlement example is internally inconsistent (₹2,370 of deductions against a quoted ₹97,820 credit); the engine follows the arithmetic (₹97,630).
 * The §17(5) blocked-credit check is a heuristic until a CA signs off the full HSN list.

@@ -54,9 +54,14 @@ def test_repeated_wrong_passwords_are_throttled_and_a_good_login_still_resets(cl
     assert client.post("/api/v1/auth/login", json={"username": "other.user", "password": "nope"}).status_code == 401                      # other names are unaffected
 
 
-def test_the_demo_session_cannot_see_another_tenants_data(client, monkeypatch):
+def test_the_demo_session_cannot_read_or_write_another_tenants_book(client, monkeypatch):
     monkeypatch.setenv("TAXSETU_DEMO_LOGIN", "1")
     t = client.post("/api/v1/auth/login", json={"username": login.DEMO_USER, "password": login.DEMO_PASSWORD}).json()["token"]
     other = "Bearer " + auth.encode({"tenant_id": str(uuid.uuid4()), "role": "OWNER"}, SECRET)
     created = client.post("/api/v1/books", headers={"Authorization": other}, json={"name": "Private", "entity_type": "business", "period_start": "2026-04-01", "period_end": "2027-03-31"}).json()
-    assert client.get(f"/api/v1/books/{created['book_id']}", headers={"Authorization": "Bearer " + t}).status_code == 404
+    path = f"/api/v1/books/{created['book_id']}"
+    headers = {"Authorization": "Bearer " + t}
+    assert client.get(path, headers=headers).status_code == 404
+    setup = {"opening": {"cash": "100.00"}}
+    assert client.put(path + "/setup", headers=headers, json=setup).status_code == 404
+    assert client.get(path, headers={"Authorization": other}).json()["opening"] == created["opening"]

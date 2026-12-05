@@ -94,6 +94,17 @@ def test_rules_limit_results_and_put_best_match_first(body):
     assert out.answer.count("not tax advice") == 1
 
 
+def test_model_calls_are_limited_before_sending_to_provider(client, body, monkeypatch):
+    calls = []
+    monkeypatch.setattr(assistant, "MODEL_CALLS_PER_HOUR", 1)
+    monkeypatch.setattr(claude_llm, "llm_from_env",
+                        lambda: SimpleNamespace(answer=lambda *args: calls.append(args) or "GST due is ₹123456.00."))
+    assert client.post(PATH, json=body, headers=token()).json()["source"] == "model"
+    denied = client.post(PATH, json=body, headers=token())
+    assert denied.status_code == 429 and int(denied.headers["Retry-After"]) > 0
+    assert len(calls) == 1
+
+
 def test_no_match_lists_up_to_five_labels(client, body):
     body["question"] = "Who won the cricket match?"
     out = client.post(PATH, headers=token(), json=body).json()
