@@ -29,7 +29,7 @@ jobs:
           npx --yes @lhci/cli@0.16.1 collect \
             --startServerCommand='npm run start -- --hostname 127.0.0.1 --port 3000' \
             --url=http://127.0.0.1:3000/welcome --url=http://127.0.0.1:3000/signin \
-            --numberOfRuns=3 --settings.onlyCategories=performance
+            --numberOfRuns=3
           npx --yes @lhci/cli@0.16.1 upload --target=filesystem --outputDir="$RUNNER_TEMP/lighthouse"
       - name: Report the mobile performance scores
         run: |
