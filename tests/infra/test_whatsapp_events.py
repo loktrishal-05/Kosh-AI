@@ -122,6 +122,18 @@ def test_flagged_invoice_only_offers_ca_review(monkeypatch, live):
     assert client.get("/api/v1/tally/batches", headers=headers).json()["batches"] == []
 
 
+def test_photo_budget_is_shared_across_instances_and_replays_do_not_use_it(monkeypatch, live):
+    monkeypatch.setattr(whatsapp_routes, "PHOTOS_PER_HOUR", 1)
+    sent = fake_graph(monkeypatch)
+    first = TestClient(create_app(SECRET, WA_SECRET))
+    second = TestClient(create_app(SECRET, WA_SECRET))
+    assert post(first, "wamid.photo").status_code == 200
+    assert post(second, "wamid.photo").json()["new_messages"] == 0
+    denied = post(second, "wamid.another-photo")
+    assert denied.status_code == 429 and int(denied.headers["Retry-After"]) > 0
+    assert len(sent) == 1
+
+
 def test_graph_never_sends_its_token_to_an_unrecognized_media_host():
     def reply(req):
         assert req.url.host == "graph.facebook.com"

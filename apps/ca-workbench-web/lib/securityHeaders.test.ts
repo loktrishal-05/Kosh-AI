@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import nextConfig from "../next.config.ts";
 
-test("next.config exports security headers for all routes without a blocking CSP", async () => {
+test("next.config enforces CSP and exports security headers for all routes", async () => {
   assert.equal(typeof nextConfig.headers, "function");
   assert.equal(typeof nextConfig.rewrites, "function");
 
@@ -22,8 +22,9 @@ test("next.config exports security headers for all routes without a blocking CSP
     assert.ok(permissions.includes(directive), `missing ${directive} in ${permissions}`);
   }
 
-  assert.equal(headers.has("content-security-policy"), false);
-  const csp = headers.get("content-security-policy-report-only") ?? "";
+  assert.equal(headers.has("content-security-policy-report-only"), false);
+  const csp = headers.get("content-security-policy") ?? "";
+  assert.equal(csp.includes("'unsafe-eval'"), process.env.NODE_ENV === "development");
   for (const directive of [
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline'",

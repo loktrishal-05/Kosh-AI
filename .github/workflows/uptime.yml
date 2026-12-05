@@ -7,6 +7,10 @@ on:
 
 permissions:
   contents: read
+  issues: write
+
+concurrency:
+  group: production-uptime
 
 jobs:
   uptime:
@@ -17,4 +21,19 @@ jobs:
         with:
           python-version: "3.10"
       - name: Check production API and workbench
+        id: check
         run: python scripts/uptime_check.py
+      - name: Open an assigned incident on failure
+        if: failure() && steps.check.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          title="Production uptime check failed"
+          existing=$(gh issue list --state open --search "\"$title\" in:title" --json title,url \
+            --jq '.[] | select(.title == "Production uptime check failed") | .url')
+          if [[ -z "$existing" ]]; then
+            gh issue create --title "$title" --assignee "$OWNER" \
+              --body "The production API or workbench did not pass the hourly check. See the [workflow logs]($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID). Close this incident after verifying recovery."
+          fi

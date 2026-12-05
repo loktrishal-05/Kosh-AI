@@ -157,7 +157,7 @@ li::before{content:"";position:absolute;left:0;top:17px;width:14px;height:14px;b
 
 <section class="page full" data-document-role="page" data-label="Workflow" data-speaker-notes="Prototype workflow. WhatsApp is shown as a channel in the design. The human approval path and filing are simulated."><img src="workflow.png" alt="Eight-step prototype workflow"></section>
 <section class="page full" data-document-role="page" data-label="System architecture" data-speaker-notes="Four layers. The model is never allowed to do arithmetic or to file."><img src="architecture.png" alt="Four-layer system architecture"></section>
-<section class="page full" data-document-role="page" data-label="System design" data-speaker-notes="Six rules, each enforced in code and covered by tests."><img src="trust.png" alt="Six design rules"></section>
+<section class="page full" data-document-role="page" data-label="System design" data-speaker-notes="When AI assist is used, bill input or the question and selected screen facts go to the configured model provider. The Lyzr adapter uses Studio asset upload for images; live Lyzr verification is pending. The app checks model output and keeps filing behind the human gate."><img src="trust.png" alt="Six design rules"></section>
 
 <section class="page" data-document-role="page" data-label="Prepare vs file" data-speaker-notes="The brief says filing is simulated. That is how we built it.">
  <div class="eyebrow">THE LINE</div><h1>Preparing a return is not filing it</h1>
@@ -228,7 +228,7 @@ li::before{content:"";position:absolute;left:0;top:17px;width:14px;height:14px;b
  <div class="eyebrow">HONEST STATUS</div><h1>What runs today and what needs work</h1>
  <div class="row" style="margin-top:44px;--h:540px">
   <div class="glass green" style="flex:1"><h2>Deployed</h2><ul style="margin-top:14px"><li>Next.js and FastAPI on Vercel</li><li>Neon with row-level security</li><li>Admin-created accounts with scrypt passwords</li><li>Generated demo data and rules-based AI assist</li></ul></div>
-  <div class="glass amber" style="flex:1.15"><h2>Evidence still needed</h2><ul style="margin-top:14px"><li>Real GSP run and ERI integration</li><li>Live Claude and bill photo checks</li><li>Native Hindi and Kannada review</li><li>Pilot evidence for the impact model</li></ul></div>
+   <div class="glass amber" style="flex:1.15"><h2>Evidence still needed</h2><ul style="margin-top:14px"><li>Live GSP sandbox pull and WhatsApp phone test</li><li>Real-bill accuracy and live Lyzr verification</li><li>Native Hindi and Kannada review</li><li>Pilot evidence for the impact model</li></ul></div>
  </div>
  <div class="foot"><span>Kosh AI  ·  Tech4Bharat 3.1</span><span></span></div>
 </section>

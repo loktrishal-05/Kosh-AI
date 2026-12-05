@@ -4,12 +4,13 @@ import unicodedata
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, localcontext
 from typing import Literal
 
-from fastapi import Depends
+from fastapi import Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
 from taxsetu_agents import claude_llm
 
 ASK_PATH = "/api/v1/assistant/ask"
+MODEL_CALLS_PER_HOUR = 30
 Locale = Literal["en", "hi", "kn"]
 
 # Family names and aliases match both screen keys/labels and questions.
@@ -237,21 +238,24 @@ def validate_answer(answer: str, facts: list[Fact]) -> list[str] | None:
     ))
 
 
-def mount(app, need, llm_getter=None):
+def mount(app, need, llm_getter=None, *, budget):
     @app.post(ASK_PATH, response_model=AskOut, tags=["assistant"])
-    def ask(body: AskIn, _: dict = Depends(need("OWNER", "CA", "CLERK"))):
+    def ask(body: AskIn, claims: dict = Depends(need("OWNER", "CA", "CLERK"))):
         fallback = rules_answer(body)
         if fallback.answer == COPY[body.locale][2]:
             return fallback
         try:
             llm = (llm_getter or claude_llm.llm_from_env)()
             if llm is not None:
+                budget.charge(claims["tenant_id"], "assistant", MODEL_CALLS_PER_HOUR)
                 facts = {"topic": body.facts.topic, "items": model_facts(body.facts.items)}
                 raw = llm.answer(body.question, facts, body.locale)
                 answer = clean(raw, 600).strip() if isinstance(raw, str) and len(raw) <= 600 else ""
                 used = validate_answer(answer, body.facts.items)
                 if used is not None:
                     return AskOut(answer=answer, used=used, source="model")
+        except HTTPException:
+            raise
         except Exception:
             return fallback
         return fallback

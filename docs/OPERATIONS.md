@@ -91,6 +91,18 @@ The API is available to signed-in OWNER, CA, and CLERK users. It accepts `import
 
 Save and delete audit events record the kind and document ID with the standard audit fields.
 
+## Isolated pilot preview
+
+Use separate preview deployments for both the gateway and workbench. Set the workbench's Preview `TAXSETU_API` to the pilot gateway, using a stable alias. Give the gateway a dedicated database or isolated database branch with no production or demo records copied into it. Apply the migrations and provision individual pilot accounts with the admin tool routes in [AUTH.md](AUTH.md). Use separate signing and admin secrets, and leave `TAXSETU_DEMO_LOGIN` and `TAXSETU_WA_LIVE` unset. Store credentials as sensitive environment values.
+
+Before using consented bill data, verify that the preview's `/api/v1/auth/demo-info` returns `{"enabled":false}`, pilot sign-in works, and a generated book saved in the preview is not visible from the demo. If the gateway preview has Vercel deployment protection, verify that the workbench rewrite can reach it using the host's server-side deployment protection configuration. Never put a bypass secret in a public URL or a `NEXT_PUBLIC_` variable.
+
+## Request budgets
+
+Apply migration [`0011_request_budgets.sql`](../infra/migrations/0011_request_budgets.sql) to share hourly limits across gateway instances. The authenticated Ask Kosh model path allows 30 attempts per tenant per UTC hour; local rules-only answers do not consume that budget. Live WhatsApp allows 20 new signed owner-photo attempts per tenant per UTC hour. Duplicate deliveries and button replies do not use the photo budget. Both return HTTP 429 with `Retry-After` when full. A gateway without Postgres or with the migration still pending applies the same limits per instance.
+
+The mobile Lighthouse workflow records three runs per route and publishes the representative scores and reports on PRs. The hourly uptime workflow assigns an incident to the repo owner on failure and reuses the open incident until it is closed.
+
 ## Security headers
 
 ### Workbench (`apps/ca-workbench-web/next.config.ts`)
@@ -103,15 +115,13 @@ Every route (`/:path*`) sets:
 - `Permissions-Policy: microphone=(self), camera=(), geolocation=(), payment=(), usb=()` (allows same-origin microphone access for Ask Kosh speech input while denying other hardware/sensor permissions)
 - `Strict-Transport-Security: max-age=63072000; includeSubDomains`
 - `Cross-Origin-Opener-Policy: same-origin`
-- `Content-Security-Policy-Report-Only`:
+- `Content-Security-Policy`:
   ```text
   default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
   ```
 
-**Why `Content-Security-Policy-Report-Only`:**
 - `next/font/google` self-hosts the workbench fonts under `/_next/static/`, and `/api/...` calls proxy through Next.js rewrites on the same origin, so `font-src 'self'` and `connect-src 'self'` cover them.
-- Next.js hydration scripts and inline `<style>` tags currently rely on `'unsafe-inline'`.
-- Shipping as `Report-Only` lets you inspect any unexpected violations in browser DevTools Console (or after adding a `report-to` / `report-uri` collector) across all workbench flows before deciding to switch to an enforcing `Content-Security-Policy` header.
+- Next.js hydration scripts and inline styles rely on `'unsafe-inline'`. Per-request nonces would require rendering the currently static pages dynamically. `'unsafe-eval'` is allowed only in `next dev`.
 
 ### FastAPI gateway (`apps/api-gateway/taxsetu_api/security_headers.py`)
 

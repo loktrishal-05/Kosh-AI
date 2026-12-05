@@ -20,6 +20,7 @@ from . import tally_routes as tally
 
 PATH = "/api/v1/webhooks/whatsapp"
 MAX_EVENT_BYTES = 512_000
+PHOTOS_PER_HOUR = 20
 IMAGE_TYPES = {"image/jpeg", "image/png"}
 MEDIA_HOSTS = {"lookaside.fbsbx.com", "lookaside.facebook.com"}
 REPLY_ID = re.compile(r"(stage|ca):([0-9a-f]{32})")
@@ -113,7 +114,7 @@ def _objects(items):
     return (item for item in items if isinstance(item, dict)) if isinstance(items, list) else ()
 
 
-def _process(app, graph, store, config, messages):
+def _process(app, graph, store, config, messages, budget):
     binding = hashlib.sha256(f"{config.phone_id}|{config.owner}|{config.company}|{config.state_code}".encode()).hexdigest()
     n = 0
     for phone_id, message in messages:
@@ -136,6 +137,8 @@ def _process(app, graph, store, config, messages):
                       " AND (draft IS NOT NULL OR reply IS NOT NULL)")
             if not c.execute("SELECT 1 FROM whatsapp_events WHERE wamid=%s", (wamid,)).fetchone():
                 if message["type"] == "image":
+                    # Count attempted provider work even when Graph or the bill reader fails.
+                    budget.charge(config.tenant, "whatsapp_photo", PHOTOS_PER_HOUR)
                     card, draft, reply = _photo(graph, store, config, message)
                 else:
                     card, draft = None, None
@@ -200,7 +203,7 @@ def _button(app, conn, config, binding, message):
     return _text(f"Draft staged in Tally Approvals. Content hash: {result['payload_sha256'][:12]}. Open the workbench to review and approve the batch.")
 
 
-def mount(app, secret: bytes, store):
+def mount(app, secret: bytes, store, budget):
     seen = set()  # local mock, with no effects beyond counting deliveries
 
     @app.get(PATH)
@@ -253,7 +256,7 @@ def mount(app, secret: bytes, store):
         def process():
             with httpx.Client(timeout=10, follow_redirects=False) as client:
                 try:
-                    return _process(app, Graph(config, client), store, config, messages)
+                    return _process(app, Graph(config, client), store, config, messages, budget)
                 except (httpx.HTTPError, ValueError):
                     raise HTTPException(502, "WhatsApp media or reply request failed") from None
 
