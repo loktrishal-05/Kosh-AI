@@ -22,17 +22,25 @@ Multi-client workbench for the CA · trilingual explanations for the owner · hu
 
 ![Sandbox storyline](docs/assets/storyline-1-ingestion.jpg)
 
-## Try it
+## Tech4Bharat submission
 
-Open the [live workbench](https://taxsetu-workbench.vercel.app) and click **Demo admin: sign in with one click** on the sign-in page. The button signs you into the shared workspace with generated data. The [live FastAPI gateway](https://taxsetu-ai.vercel.app) also hosts the sandbox storyline. The [final demo script](docs/DEMO_SCRIPT.md) includes timed paths and local fallback material.
+Kosh AI is the prototype for problem 3.1 in the MSME Finance and Compliance theme. The demo follows a supplier bill from photo intake through GST checks, GSTR-2B reconciliation, and approval of a Tally batch. A separate simulated filing exercise shows the single-use OTP bound to the draft.
+
+| Start here | What to open |
+|------------|--------------|
+| Try the hosted prototype | Open the [live workbench](https://taxsetu-workbench.vercel.app) and select **Demo admin: sign in with one click**. The shared workspace uses generated data. |
+| Follow the demo | Use the [timed walkthrough](docs/DEMO_SCRIPT.md) and the [presentation reference](apps/ca-workbench-web/public/deck/slides.html). The [captioned offline recording](docs/assets/offline-demo.mp4) is the fallback. |
+| Inspect the evidence | See the [submission notes](docs/PROTOTYPE_SUBMISSION.md), [AI evaluation](docs/LIVE_CLAUDE.md), and [verified application CI run](https://github.com/loktrishal-05/Kosh-AI/actions/runs/47639170441). |
+
+The verified application build passed 1,096 Python tests and 180 workbench tests. The hosted application passed all 46 production smoke checks and all nine browser scenarios. The public demo uses reminder drafts and simulated filing. Integration tests cover the [private WhatsApp test-send path](docs/WHATSAPP.md). A live Meta test delivery still needs verification.
 
 ## Workbench features and routes
 
-The sidebar has **22 destinations in six groups**.
+The sidebar has **24 destinations in six groups**.
 
 | Group | Features and routes |
 |-------|---------------------|
-| Overview | Clients exception matrix `/`. Open a client for GSTR-2B reconciliation at `/clients/[id]`. |
+| Overview | Clients exception matrix `/`, Import data `/import`, and GSTR-2B match `/reconcile`. Open a client for its reconciliation at `/clients/[id]`. |
 | Compliance | Deadlines calendar and late fee/interest calculator `/compliance/calendar`, GST notices assistant `/compliance/notices`, MSME 45-day payments and s.43B(h) exposure `/compliance/msme`, vendor risk `/vendors`. |
 | Cash and funding | 13-week cash forecast `/cash/forecast`, invoice discounting/TReDS estimator `/cash/discounting`. |
 | Accounting | Notebook `/books`, Summary `/books/summary`, Statements `/books/statements`, Ledgers and trial balance `/books/ledgers`, Journal `/books/journal`, Checks `/books/checks`, My books `/books/saved`. |
@@ -47,7 +55,7 @@ The sidebar has **22 destinations in six groups**.
 
 ## Contents
 
-* [Try it](#try-it)
+* [Tech4Bharat submission](#tech4bharat-submission)
 * [Workbench features and routes](#workbench-features-and-routes)
 
 1. [Design principles](#design-principles)
@@ -296,7 +304,7 @@ erDiagram
   }
 ```
 
-* Seven tables, every one with `ENABLE` **and** `FORCE ROW LEVEL SECURITY`, policy `tenant_id = current_setting('app.tenant_id', true)`.
+* The core tenant tables use `ENABLE` and `FORCE ROW LEVEL SECURITY` with policies scoped to the current tenant.
 * The application connects as `taxsetu_app` (`NOSUPERUSER NOBYPASSRLS`); with no tenant set, queries return zero rows.
 * The audit table is granted `SELECT, INSERT` only — it is append-only by privilege as well as by policy.
 * Static checks and the live cross-tenant tests run on every CI build against a Postgres service container.
@@ -413,7 +421,7 @@ Kosh-AI/
 │   ├── ca-workbench-web/           Next.js workbench, compliance, cash, Books, Tally, Ask Kosh and Insights
 │   ├── tally-bridge/               Program for the customer PC: posts approved XML into TallyPrime (stdlib only)
 │   └── mock-gov-portals/           (planned) portal UIs
-├── infra/                          Postgres RLS migrations (0001 core ... 0007 GSP sessions, 0008 users), docker-compose
+├── infra/                          Postgres migrations 0001–0012 and Docker Compose
 ├── tests/                          unit · adversarial · e2e-demo · infra · mcp · agents
 ├── docs/                           PLAN.md, screenshots
 ├── index.py                        Vercel entrypoint
@@ -526,7 +534,7 @@ flowchart LR
 ("paid sharma twenty five thousand for rent"), suggesting a ledger for the bank rows a person must still check, and reading a supplier bill photo into a purchase
 draft. The AI only **proposes**: every figure is re-validated by code (amounts, dates, GSTIN checksum, GST recomputed, printed total compared), a suggested ledger must
 come from the business's real ledgers and the row stays "needs your check", and nothing is approved without a person. It never runs on the public sandbox routes. The page
-says plainly when AI is off. Production AI assist answers through Groq’s open-source `gpt-oss-120b` (the key lives in Vercel) and falls back to the built-in rules if the model is unavailable or returns a number that is not on the screen. The [live-check harness](scripts/live_claude_check.py) ran 33 synthetic text cases on Groq’s open-source `gpt-oss-120b`: 32/33 overall, 25/25 ledger suggestions and 8/8 bill field cases. Claude has yet to run live. See the [run details](docs/LIVE_CLAUDE.md).
+says when AI is off. A hosted rehearsal on 6 December reported Groq for Ask Kosh and the bill reader. The gateway can use Lyzr when configured. Live Lyzr and Claude results remain unverified. Ask Kosh falls back to rules if the model is unavailable or introduces a number absent from the screen. The [live-check harness](scripts/live_claude_check.py) passed 32 of 33 synthetic text cases with Groq’s `gpt-oss-120b`. [Run details](docs/LIVE_CLAUDE.md)
 
 **Bill-photo baseline.** On 2 December 2026, Groq `qwen/qwen3.8-27b` read 40 generated invoice images. After re-scoring with the updated app checks, 25 drafts were accepted and correct, 15 needed review and zero had silent errors. The real shop bill benchmark is pending. [Bill-photo run details](docs/LIVE_CLAUDE.md#bill-photo-baseline-2-dec-2026-groq-qwenqwen38-27b-synthetic-photos)
 
@@ -614,7 +622,7 @@ Verified on TallyPrime 7.2 Education mode only; Education mode accepts only vouc
 
 ## Hackathon fit: Tech4Bharat problem 3.1
 
-Entry for GAVS Tech4Bharat, theme MSME Finance and Compliance, problem 3.1 (*Micro enterprises lose time and profit to compliance paperwork*), Agentic AI track. Prototype due 15 December 2026, on-site final 27 December 2026. Judging covers technical merit and entrepreneurial potential. All filing in Kosh AI is simulated. A person approves with their own OTP.
+Entry for GAVS Tech4Bharat, theme MSME Finance and Compliance, problem 3.1 (*Micro enterprises lose time and profit to compliance paperwork*), Agentic AI track. The on-site final is scheduled for 27 December 2026. The team submission deadline and upload requirements are shown in the registered HackCulture account. Judging covers technical merit and entrepreneurial potential. All filing in Kosh AI is simulated. A person approves with their own OTP. [Official timeline](https://www.thegavshackathon.com/timeline)
 
 | What the brief asks for | Where it is |
 |-------------------------|-------------|
@@ -642,7 +650,7 @@ The November 2026 research context includes deferred buyer deductions on late mi
 | 3 | Five agents | ✅ done · `ClaudeLlm` adapter written and tested with a fake client, **not yet run against the live API** · pgvector/BM25 RAG pending |
 | 0 | Postgres RLS, persistence, compose, CI | ✅ done and tested live (RLS, restart survival, per-tenant audit chain) |
 | 5 | Labour Form A/B · e-MOA / e-AOA · Form 16 | ✅ done on synthetic samples · parsing is for labelled text, not arbitrary PDF layouts; legal text needs CA/CS review |
-| 6b | Next.js CA workbench · mock portal UI | ✅ 22 destinations across six groups, including the generated Clients matrix, Compliance, Cash and funding, and audit verification · standalone mock portal UI pending |
+| 6b | Next.js CA workbench · mock portal UI | ✅ 24 destinations across six groups, including the generated Clients matrix, GSTR-2B import and matching, Compliance, Cash and funding, and audit verification · standalone mock portal UI pending |
 | 8 | Tally Assistant | ✅ previously verified on real TallyPrime 7.2 (Education mode) · production AI assist uses rules; Claude has yet to run live |
 | 9 | Books from your notebook (single entry to double entry) | ✅ verified with hand-computed cases, 30 simulated shops and a ledger-by-ledger real TallyPrime match |
 | 7 | Live GSP / ERI integration | 🟡 GSTR-1/3B draft saving is simulator-tested. The read-only GSTR-2B check is verified with a fixture that follows Sandbox.co.in's documented response shape. An authenticated test-environment pull needs credentials. ERI remains pending. [Sandbox instructions](docs/GSP.md) |
