@@ -91,9 +91,10 @@ class Graph:
                 raise HTTPException(502, "Meta media integrity check failed")
         return bytes(image), mime
 
-    def send(self, reply: dict) -> None:
+    def send(self, reply: dict, *, recipient: str | None = None) -> None:
         self.client.post(f"{self.base}/{self.config.phone_id}/messages", headers=self.headers,
-                         json={"messaging_product": "whatsapp", "to": self.config.owner, **reply}).raise_for_status()
+                         json={**reply, "messaging_product": "whatsapp", "recipient_type": "individual",
+                               "to": recipient or self.config.owner}).raise_for_status()
 
 
 def _text(body):

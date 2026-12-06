@@ -10,7 +10,7 @@ import httpx
 import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
-from taxsetu_api import auth, tally_routes, whatsapp_routes
+from taxsetu_api import auth, login, supplier_reminders, tally_routes, whatsapp_routes
 from taxsetu_api.main import create_app
 from taxsetu_api.store import Pg
 
@@ -143,3 +143,73 @@ def test_graph_never_sends_its_token_to_an_unrecognized_media_host():
     with httpx.Client(transport=httpx.MockTransport(reply)) as client:
         with pytest.raises(HTTPException, match="unrecognized media host"):
             whatsapp_routes.Graph(cfg, client).image("4321")
+
+
+@pytest.fixture
+def supplier_live(monkeypatch, live):
+    headers, tenant = live
+    for name, value in {"TAXSETU_WA_SUPPLIER_LIVE": "1", "TAXSETU_WA_SUPPLIER_PHONE": "919999990003",
+                        "TAXSETU_WA_SUPPLIER_GSTIN": BILL["supplier_gstin"], "TAXSETU_WA_SUPPLIER_TEMPLATE": "gst_reminder"}.items():
+        monkeypatch.setenv(name, value)
+    body = {"request_id": str(uuid.uuid4()), "supplier_gstin": BILL["supplier_gstin"],
+            "invoice_no": "EX-15", "period": "102026", "status": "MISSING_2B"}
+    return headers, tenant, body
+
+
+def test_supplier_reminder_requires_human_authorization_and_configured_contact(monkeypatch, supplier_live):
+    headers, tenant, body = supplier_live
+    client = TestClient(create_app(SECRET, WA_SECRET))
+    path = supplier_reminders.PATH
+    assert client.post(path, json=body).status_code == 401
+
+    def bearer(tid, role):
+        return {"Authorization": "Bearer " + auth.encode({"tenant_id": tid, "role": role}, SECRET)}
+
+    assert client.post(path, json=body, headers=bearer(tenant, "CLERK")).status_code == 403
+    assert client.post(path, json=body, headers=bearer(str(uuid.uuid4()), "CA")).status_code == 403
+    assert client.post(path, json=body, headers=bearer(login.DEMO_TENANT, "OWNER")).status_code == 403
+    assert client.post(path, json={**body, "supplier_gstin": "29ABCDE1234F1ZW"}, headers=headers).status_code == 403
+    assert client.post(path, json={**body, "recipient": "919999990004"}, headers=headers).status_code == 422
+    monkeypatch.delenv("TAXSETU_WA_SUPPLIER_LIVE")
+    assert client.post(path, json=body, headers=headers).status_code == 503
+
+
+def test_supplier_reminder_deduplicates_and_caps_even_on_uncertain_delivery(monkeypatch, supplier_live):
+    headers, tenant, body = supplier_live
+    sent = []
+
+    def reply(req):
+        assert req.url.path.endswith(f"/{PHONE_ID}/messages")
+        assert req.headers["authorization"] == "Bearer graph-test-token"
+        sent.append(json.loads(req.content))
+        if len(sent) == 1:
+            raise httpx.ReadTimeout("unknown delivery", request=req)
+        return httpx.Response(200, json={"messages": [{"id": "wamid.template"}]})
+
+    graph_type = whatsapp_routes.Graph
+    with httpx.Client(transport=httpx.MockTransport(reply)) as graph_client:
+        monkeypatch.setattr(whatsapp_routes, "Graph", lambda config, _: graph_type(config, graph_client))
+        first = TestClient(create_app(SECRET, WA_SECRET))
+        second = TestClient(create_app(SECRET, WA_SECRET))
+        path = supplier_reminders.PATH
+        assert first.post(path, json=body, headers=headers).json() == {"status": "UNKNOWN", "replayed": False}
+        assert second.post(path, json=body, headers=headers).json() == {"status": "UNKNOWN", "replayed": True}
+        assert sent == [{
+            "type": "template", "messaging_product": "whatsapp", "recipient_type": "individual", "to": "919999990003",
+            "template": {"name": "gst_reminder", "language": {"code": "en_US"}, "components": [
+                {"type": "body", "parameters": [
+                    {"type": "text", "text": "EX-15"}, {"type": "text", "text": "102026"},
+                    {"type": "text", "text": "does not appear in our GSTR-2B"},
+                ]},
+            ]},
+        }]
+        denied = second.post(path, json={**body, "invoice_no": "ex/15", "request_id": str(uuid.uuid4())}, headers=headers)
+        assert denied.status_code == 429 and 0 < int(denied.headers["Retry-After"]) <= 48 * 3600
+        for _ in range(2):
+            with Pg(os.environ["DATABASE_URL_APP"]).tx(tenant) as conn:
+                conn.execute("UPDATE whatsapp_supplier_reminders SET last_attempt_at=now() - interval '49 hours'")
+            accepted = second.post(path, json={**body, "request_id": str(uuid.uuid4())}, headers=headers)
+            assert accepted.json() == {"status": "ACCEPTED", "replayed": False}
+        assert second.post(path, json={**body, "request_id": str(uuid.uuid4())}, headers=headers).status_code == 409
+        assert second.post(path, json=body, headers=headers).json() == {"status": "ALREADY_PROCESSED", "replayed": True}
+        assert len(sent) == 3
