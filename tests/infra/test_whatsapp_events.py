@@ -195,7 +195,7 @@ def test_supplier_reminder_deduplicates_and_caps_even_on_uncertain_delivery(monk
         assert first.post(path, json=body, headers=headers).json() == {"status": "UNKNOWN", "replayed": False}
         assert second.post(path, json=body, headers=headers).json() == {"status": "UNKNOWN", "replayed": True}
         assert sent == [{
-            "type": "template", "messaging_product": "whatsapp", "to": "919999990003",
+            "type": "template", "messaging_product": "whatsapp", "recipient_type": "individual", "to": "919999990003",
             "template": {"name": "gst_reminder", "language": {"code": "en_US"}, "components": [
                 {"type": "body", "parameters": [
                     {"type": "text", "text": "EX-15"}, {"type": "text", "text": "102026"},

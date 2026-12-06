@@ -93,7 +93,8 @@ class Graph:
 
     def send(self, reply: dict, *, recipient: str | None = None) -> None:
         self.client.post(f"{self.base}/{self.config.phone_id}/messages", headers=self.headers,
-                         json={**reply, "messaging_product": "whatsapp", "to": recipient or self.config.owner}).raise_for_status()
+                         json={**reply, "messaging_product": "whatsapp", "recipient_type": "individual",
+                               "to": recipient or self.config.owner}).raise_for_status()
 
 
 def _text(body):
