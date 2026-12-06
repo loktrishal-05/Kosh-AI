@@ -7,7 +7,7 @@ Kosh AI reads supplier bill photos, checks the invoice fields and GST calculatio
 ## What to submit
 
 - [Live workbench](https://taxsetu-workbench.vercel.app) and [source repository](https://github.com/loktrishal-05/Kosh-AI)
-- [Deck](../apps/ca-workbench-web/public/deck/slides.html), [demo walkthrough](DEMO_SCRIPT.md), [captioned offline video](assets/offline-demo.mp4), and [AI evaluation](LIVE_CLAUDE.md)
+- `Kosh-AI-Tech4Bharat.pptx` from the submission package. Its final slide links to the narrated demo and application screenshots. The [web deck](../apps/ca-workbench-web/public/deck/slides.html), [demo script](DEMO_SCRIPT.md), [captioned offline video](assets/offline-demo.mp4), and [AI evaluation](LIVE_CLAUDE.md) provide supporting material.
 - The release commit verified by CI and the production smoke check
 
 ## Evidence before the pilot
@@ -22,4 +22,4 @@ Kosh AI reads supplier bill photos, checks the invoice fields and GST calculatio
 
 ## Submit as team lead
 
-The team target is 14 December. Check the actual deadline and required files in the registered team account. After rehearsing against the release commit, submit the matching deck and evidence, then retain the confirmation and commit SHA. [Official timeline](https://www.thegavshackathon.com/timeline) · [HackCulture event](https://hackculture.io/hackathons/tech4bharat-gavs-hackathon)
+The registered HackCulture dashboard showed the Prototype Development phase closing on 13 December 2026 at 11:59 p.m. IST when checked on 6 December. HackCulture allows the registered team leader to create and manage the entry. Submit the matching deck and evidence against the verified release commit, then retain the confirmation and commit SHA. [Official timeline](https://www.thegavshackathon.com/timeline) · [HackCulture event](https://hackculture.io/hackathons/tech4bharat-gavs-hackathon)

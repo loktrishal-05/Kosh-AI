@@ -156,7 +156,7 @@ gate, and the gate only moves when a human supplies a valid OTP.
 | MCP mesh | `packages/mcp-servers` | Eight tool/resource servers with a JSON-RPC 2.0 core and an air-gap name guard |
 | Agents | `packages/agents` | Five graph-shaped agents, an `Llm` protocol with a deterministic stub and a Claude adapter, a loop-capped graph runner |
 | Gateway | `apps/api-gateway` | FastAPI edge, JWT roles, WhatsApp webhook, HITL gate, mock portal, audit chain, optional Postgres store, sandbox storyline |
-| Workbench | `apps/ca-workbench-web` | Next.js CA console with 22 sidebar destinations, generated client data, API-backed accounts, Books, Tally, Ask Kosh and tenant audit |
+| Workbench | `apps/ca-workbench-web` | Next.js CA console with 24 sidebar destinations, generated client data, API-backed accounts, Books, Tally, Ask Kosh and tenant audit |
 | Infra | `infra/` | Postgres schema with row-level security, docker-compose (Postgres, Redis, MinIO) |
 
 ---

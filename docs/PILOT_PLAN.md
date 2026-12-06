@@ -1,6 +1,6 @@
 # Kosh AI Pilot Plan and Outreach
 
-Team submission target is 14 December 2026. Pilot target completion is 13 December, and the final is on 27 December. The public timeline leaves the prototype submission deadline and requirements to be announced. [Tech4Bharat timeline](https://www.thegavshackathon.com/timeline)
+The registered team dashboard lists the prototype deadline as 13 December 2026 at 11:59 p.m. IST. The pilot target is 13 December and the final is on 27 December. [Submission notes](PROTOTYPE_SUBMISSION.md)
 
 Reference documents: [README](../README.md), [demo script](DEMO_SCRIPT.md), [bill test kit](BILL_TEST_KIT.md), [live check notes](LIVE_CLAUDE.md), [single-entry books](BOOKS.md), [Hindi and Kannada review](I18N_REVIEW.md), and [business case](BUSINESS.md).
 
@@ -187,7 +187,7 @@ Subject: 30-min feedback request: Kosh AI GST / Tally prototype for micro-busine
 
 Hello [CA / Partner name],
 
-I am part of a team in Bangalore building Kosh AI for the GAVS Tech4Bharat hackathon (MSME Finance and Compliance, prototype due 15 December 2026). Our goal is to cut manual purchase-bill sorting and GSTR-2B follow-up for small practices serving micro-businesses, while keeping a hard human-approval gate before anything reaches Tally or a portal.
+I am part of a team in Bangalore building Kosh AI for the GAVS Tech4Bharat hackathon (MSME Finance and Compliance). Our goal is to cut manual purchase-bill sorting and GSTR-2B follow-up for small practices serving micro-businesses, while keeping a hard human-approval gate before anything reaches Tally or a portal.
 
 Could we borrow 30 minutes of your time on 10 or 11 December (in person or on a call) to put the live CA workbench in front of you? During the session we would:
 1. Run purchase-register vs GSTR-2B matching (exact, near-match, mismatch, missing in 2B, plus Rule 37 flags) — either on our built-in demo data or on one anonymised client CSV/JSON if you prefer.
@@ -236,7 +236,7 @@ Subject: Sandbox API access request for MSME compliance hackathon prototype (Kos
 
 Hello [Provider / Developer Relations team],
 
-I am Cholan, working on Kosh AI, a hackathon prototype for GAVS Tech4Bharat (Problem 3.1: MSME Finance and Compliance; prototype due 15 December 2026, final 27 December 2026). Kosh AI helps micro-enterprises prepare purchase books and GSTR-2B reconciliations while keeping human OTP approval mandatory.
+I am Cholan, working on Kosh AI, a hackathon prototype for GAVS Tech4Bharat (Problem 3.1, MSME Finance and Compliance). Kosh AI helps micro-enterprises prepare purchase books and GSTR-2B reconciliations while keeping human OTP approval mandatory.
 
 We have already implemented a FastAPI GSP client (OTP session authentication and RETSAVE draft-saving only — no return filing calls) tested against our local GSTN protocol simulator, along with a sandbox check script (scripts/gsp_sandbox_check.py). We now want to verify our request/response headers, AES envelope, and payload shapes against a real GSP sandbox.
 
@@ -260,7 +260,7 @@ Subject: Account Aggregator FIU sandbox access request for MSME hackathon protot
 
 Hello [Setu / Finvu Developer Support],
 
-I am Cholan, part of the Kosh AI team building an MSME finance and compliance prototype for GAVS Tech4Bharat (Problem 3.1; prototype due 15 December 2026, final 27 December 2026).
+I am Cholan, part of the Kosh AI team building an MSME finance and compliance prototype for GAVS Tech4Bharat (Problem 3.1).
 
 Right now, small shop owners and their CAs export bank statements as CSV files by hand to classify payments into Tally and forecast 13-week cash shortfalls. In our prototype, we have a mocked Account Aggregator resource interface and bank-statement classifier, and we would like to test a real Account Aggregator sandbox consent flow to fetch sample bank statements as an FIU for our prototype.
 
@@ -291,5 +291,5 @@ Repository: https://github.com/loktrishal-05/Kosh-AI
 ## 10. Team lead handoff
 
 - At each 15-minute stand-up, record booked and completed sessions, bill counts, Hindi and Kannada reviewer status, and any blocker that needs a teammate. Share willing reviewers' contacts privately with Harsha and send him the reviewed wording when it comes back.
-- Before the 14 December team target, rehearse both [demo paths](DEMO_SCRIPT.md) with generated data. Check the deck after any Canva re-import, confirm the branch checks are green, and run the production smoke check after integration. Keep a local copy of the deck and fallback captures for the final.
+- Before the prototype deadline, rehearse both [demo paths](DEMO_SCRIPT.md) with generated data. Check the deck after any Canva re-import, confirm the branch checks are green, and run the production smoke check after integration. Keep a local copy of the deck and fallback captures for the final.
 - Use the [prototype submission draft](PROTOTYPE_SUBMISSION.md) to assemble the verified links and evidence. From the registered team leader account, check the actual deadline and required files, then save the submission confirmation with the submitted commit SHA. [HackCulture event page](https://hackculture.io/hackathons/tech4bharat-gavs-hackathon)
