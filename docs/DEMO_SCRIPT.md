@@ -60,7 +60,7 @@ Once the Meta test number is connected:
 
 ## If the network, API or voice fails
 
-Say “I’ll use saved captures and the documented examples.” Switch immediately on a failed login, a bill reader error, or a disconnected page. Play the [captioned offline walkthrough](assets/offline-demo.mp4) from a local copy. It shows a generated invoice with a saved model reading, a separate GSTR-2B example, a reminder draft, a local Tally batch approval, and the simulated filing OTP. If voice fails, type the question or read the text answer aloud.
+Say “I’ll use saved captures and the documented examples.” Switch immediately on a failed login, a bill reader error, or a disconnected page. Play the [captioned video walkthrough](assets/offline-demo.mp4) from a local copy. It follows bill review, GSTR-2B reconciliation, human approval and simulated filing using saved application captures. If speech fails during the live demo, type the question or read the text answer aloud.
 
 1. Show the [sign-in capture](assets/signin-demo-button.png), the [Tally voucher entry capture](assets/tally-assistant-entry.jpg) and the [Tally approval capture](assets/tally-assistant-approval.jpg), alongside [the Tally design notes](TALLY.md). Point to the one-click button, plain-language and bill-to-draft validation rules, and the SHA-256 content hash under **Approval and delivery**.
 2. Show the [client matrix](assets/workbench-matrix.jpg) and [2B reconciliation capture](assets/workbench-2b-diff.jpg). Point to the priority queue, invoice typos, tax mismatches and missing 2B records.
