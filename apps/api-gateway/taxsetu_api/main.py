@@ -102,9 +102,12 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
 
     def who(authorization: str = Header(default="")) -> dict:
         try:
-            return auth.decode(authorization.removeprefix("Bearer ").strip(), secret)
+            claims = auth.decode(authorization.removeprefix("Bearer ").strip(), secret)
         except ValueError:
             raise HTTPException(401, "invalid or missing token")
+        if login.pilot_enabled() and str(claims["tenant_id"]).lower() == login.DEMO_TENANT:
+            raise HTTPException(403, "The shared demo tenant is disabled in the pilot")
+        return claims
 
     def need(*roles):
         def dep(c: dict = Depends(who)) -> dict:

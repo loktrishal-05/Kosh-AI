@@ -469,7 +469,7 @@ For real customers, leave `TAXSETU_DEMO_LOGIN` unset and provision username-and-
 
 | Suite | What it proves |
 |-------|----------------|
-| Python · 1,100 tests collected | Statutory and accounting arithmetic, agents and MCP boundaries, simulated approval, API flows, Postgres isolation and audit integrity, and bridge validation |
+| Python · 1,101 tests collected | Statutory and accounting arithmetic, agents and MCP boundaries, simulated approval, API flows, Postgres isolation and audit integrity, and bridge validation |
 | Workbench · 180 tests | UI logic across the workbench, including money formatting, XML escaping, compliance and cash calculations, owner mobile bill approval, and Ask Kosh |
 
 CI runs the database tests against a Postgres service container. The [production smoke script](scripts/demo_smoke.py) covers the hosted API and workbench. Mobile Lighthouse reports for `/welcome` and `/signin` are available on workbench PRs. The [local run history](docs/LANDING_QA.md) records the 3 December scores of 100 and the 5 December `/welcome` score of 74 on a slower host.

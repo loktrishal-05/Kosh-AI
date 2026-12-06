@@ -161,6 +161,10 @@ def test_supplier_reminder_requires_human_authorization_and_configured_contact(m
     client = TestClient(create_app(SECRET, WA_SECRET))
     path = supplier_reminders.PATH
     assert client.post(path, json=body).status_code == 401
+    assert client.get(path).status_code == 401
+    status = client.get(path, headers=headers)
+    assert status.json() == {"supplier_gstin": BILL["supplier_gstin"], "phone_last4": "0003"}
+    assert status.headers["Cache-Control"] == "no-store"
 
     def bearer(tid, role):
         return {"Authorization": "Bearer " + auth.encode({"tenant_id": tid, "role": role}, SECRET)}
@@ -168,6 +172,7 @@ def test_supplier_reminder_requires_human_authorization_and_configured_contact(m
     assert client.post(path, json=body, headers=bearer(tenant, "CLERK")).status_code == 403
     assert client.post(path, json=body, headers=bearer(str(uuid.uuid4()), "CA")).status_code == 403
     assert client.post(path, json=body, headers=bearer(login.DEMO_TENANT, "OWNER")).status_code == 403
+    assert client.get(path, headers=bearer(login.DEMO_TENANT, "OWNER")).json() == {"enabled": False}
     assert client.post(path, json={**body, "supplier_gstin": "29ABCDE1234F1ZW"}, headers=headers).status_code == 403
     assert client.post(path, json={**body, "recipient": "919999990004"}, headers=headers).status_code == 422
     monkeypatch.delenv("TAXSETU_WA_SUPPLIER_LIVE")

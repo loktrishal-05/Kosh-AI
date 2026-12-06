@@ -546,13 +546,32 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | none | No vendors match your filters. | इन फ़िल्टर से कोई आपूर्तिकर्ता नहीं मिला। | ಈ ಫಿಲ್ಟರ್‌ಗಳಿಗೆ ಯಾವುದೇ ಪೂರೈಕೆದಾರ ಹೊಂದಿಕೆಯಾಗಿಲ್ಲ. | | |
 | more | Show more | और दिखाएँ | ಇನ್ನಷ್ಟು ತೋರಿಸಿ | | |
 | draft | Reminder draft | रिमाइंडर का मसौदा | ನೆನಪೋಲೆಯ ಕರಡು | | |
-| draftOnly | Copy and review this draft. Kosh AI never sends it. | मसौदा कॉपी करें और पढ़ें। Kosh AI इसे नहीं भेजता। | ಈ ಕರಡನ್ನು ನಕಲಿಸಿ ಪರಿಶೀಲಿಸಿ. Kosh AI ಇದನ್ನು ಕಳುಹಿಸುವುದಿಲ್ಲ. | | |
+| draftOnly | Copy and review this draft. Copying does not send a message. | मसौदा कॉपी करें और पढ़ें। कॉपी करने से संदेश नहीं भेजा जाता। | ಈ ಕರಡನ್ನು ನಕಲಿಸಿ ಪರಿಶೀಲಿಸಿ. ನಕಲಿಸಿದಾಗ ಸಂದೇಶ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ. | | |
 | copy | Copy reminder | रिमाइंडर कॉपी करें | ನೆನಪೋಲೆಯನ್ನು ನಕಲಿಸಿ | | |
 | copied | Reminder copied. | रिमाइंडर कॉपी हुआ। | ನೆನಪೋಲೆಯನ್ನು ನಕಲಿಸಲಾಗಿದೆ. | | |
 | copyFailed | Select the draft text and copy it manually. | मसौदे का टेक्स्ट चुनकर कॉपी करें। | ಕರಡು ಪಠ್ಯವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ ನಕಲಿಸಿ. | | |
 | greeting | Hello | नमस्ते | ನಮಸ್ಕಾರ | | |
 | reminderRequest | Could you please check the following invoices against your GST filing and confirm when any missing or mismatched details will be corrected so they appear correctly in GSTR-2B? | कृपया इन बिलों को अपनी GST फ़ाइलिंग से मिलाएँ और बताएँ कि गायब या बेमेल विवरण कब सुधारे जाएँगे, ताकि वे GSTR-2B में सही दिखें। | ದಯವಿಟ್ಟು ಕೆಳಗಿನ ಬಿಲ್‌ಗಳನ್ನು ನಿಮ್ಮ GST ಸಲ್ಲಿಕೆಯೊಂದಿಗೆ ಹೋಲಿಸಿ. ಕಾಣೆಯಾದ ಅಥವಾ ಹೊಂದಿಕೆಯಾಗದ ವಿವರಗಳು GSTR-2B ಯಲ್ಲಿ ಸರಿಯಾಗಿ ಕಾಣುವಂತೆ ಯಾವಾಗ ತಿದ್ದಲಾಗುತ್ತದೆ ಎಂದು ತಿಳಿಸಿ. | | |
 | reminderThanks | Thank you. | धन्यवाद। | ಧನ್ಯವಾದಗಳು. | | |
+
+## `supplierReminderText.ts`
+
+| key | English | Hindi | Kannada | Reviewer verdict (OK / change) | Suggested wording |
+| --- | --- | --- | --- | --- | --- |
+| title | WhatsApp test reminder | WhatsApp टेस्ट रिमाइंडर | WhatsApp ಪರೀಕ್ಷಾ ನೆನಪೋಲೆ | | |
+| contact | Sends to the configured test phone ending in {last4}. WhatsApp receives the invoice number, GST period and match status. | संदेश {last4} पर खत्म होने वाले टेस्ट नंबर पर जाएगा। WhatsApp को बिल नंबर, GST अवधि और मिलान की स्थिति मिलेगी। | ಸಂದೇಶವು ಕೊನೆಯಲ್ಲಿ {last4} ಇರುವ ಪರೀಕ್ಷಾ ಸಂಖ್ಯೆಗೆ ಹೋಗುತ್ತದೆ. WhatsApp ಗೆ ಬಿಲ್ ಸಂಖ್ಯೆ, GST ಅವಧಿ ಮತ್ತು ಹೊಂದಾಣಿಕೆಯ ಸ್ಥಿತಿ ಸಿಗುತ್ತದೆ. | | |
+| invoice | Invoice to follow up | फ़ॉलो-अप के लिए बिल | ನೆನಪಿಸಲು ಬಿಲ್ | | |
+| choose | Choose an invoice | एक बिल चुनें | ಬಿಲ್ ಆಯ್ಕೆ ಮಾಡಿ | | |
+| send | Send test reminder | टेस्ट रिमाइंडर भेजें | ಪರೀಕ್ಷಾ ನೆನಪೋಲೆ ಕಳುಹಿಸಿ | | |
+| sending | Sending… | भेज रहे हैं… | ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ… | | |
+| accepted | WhatsApp accepted the reminder. Check the test phone for delivery. | WhatsApp ने रिमाइंडर स्वीकार किया। संदेश मिला या नहीं, टेस्ट फ़ोन पर देखें। | WhatsApp ನೆನಪೋಲೆಯನ್ನು ಸ್ವೀಕರಿಸಿದೆ. ಸಂದೇಶ ತಲುಪಿದೆಯೇ ಎಂದು ಪರೀಕ್ಷಾ ಫೋನ್‌ನಲ್ಲಿ ನೋಡಿ. | | |
+| rejected | WhatsApp rejected the reminder. Check the test template and contact setup. | WhatsApp ने रिमाइंडर अस्वीकार किया। टेस्ट टेम्पलेट और नंबर की सेटिंग जाँचें। | WhatsApp ನೆನಪೋಲೆಯನ್ನು ತಿರಸ್ಕರಿಸಿದೆ. ಪರೀಕ್ಷಾ ಟೆಂಪ್ಲೇಟ್ ಮತ್ತು ಸಂಖ್ಯೆಯ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ನೋಡಿ. | | |
+| uncertain | Delivery is uncertain. Check the test phone before trying again. | संदेश पहुँचा या नहीं, पता नहीं चला। दोबारा कोशिश से पहले टेस्ट फ़ोन देखें। | ಸಂದೇಶ ತಲುಪಿದೆಯೇ ಎಂಬುದು ಖಚಿತವಾಗಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುವ ಮೊದಲು ಪರೀಕ್ಷಾ ಫೋನ್ ನೋಡಿ. | | |
+| processed | This attempt was already recorded. No new message was sent. | यह कोशिश पहले ही दर्ज है। कोई नया संदेश नहीं भेजा गया। | ಈ ಪ್ರಯತ್ನ ಈಗಾಗಲೇ ದಾಖಲಾಗಿದೆ. ಹೊಸ ಸಂದೇಶ ಕಳುಹಿಸಲಾಗಿಲ್ಲ. | | |
+| cooldown | A reminder was attempted in the last 48 hours. Wait before sending another. | पिछले 48 घंटों में रिमाइंडर भेजने की कोशिश हुई है। दोबारा भेजने से पहले इंतज़ार करें। | ಕಳೆದ 48 ಗಂಟೆಗಳಲ್ಲಿ ನೆನಪೋಲೆ ಕಳುಹಿಸಲು ಪ್ರಯತ್ನಿಸಲಾಗಿದೆ. ಮತ್ತೆ ಕಳುಹಿಸುವ ಮೊದಲು ಕಾಯಿರಿ. | | |
+| capped | Three attempts are recorded for this invoice and period. Follow up outside this tool. | इस बिल और अवधि के लिए तीन कोशिशें दर्ज हैं। किसी और तरीके से फ़ॉलो-अप करें। | ಈ ಬಿಲ್ ಮತ್ತು ಅವಧಿಗೆ ಮೂರು ಪ್ರಯತ್ನಗಳು ದಾಖಲಾಗಿವೆ. ಬೇರೆ ರೀತಿಯಲ್ಲಿ ವಿಚಾರಿಸಿ. | | |
+| unavailable | Test sending is unavailable. Check your sign-in and the gateway setup. | टेस्ट संदेश भेजना उपलब्ध नहीं है। साइन-इन और सर्वर की सेटिंग जाँचें। | ಪರೀಕ್ಷಾ ಸಂದೇಶ ಕಳುಹಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ಸೈನ್ ಇನ್ ಮತ್ತು ಸರ್ವರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ನೋಡಿ. | | |
+| invalid | This invoice cannot be sent. Check the invoice number and period. | इस बिल के लिए संदेश नहीं भेज सकते। बिल नंबर और अवधि जाँचें। | ಈ ಬಿಲ್‌ಗೆ ಸಂದೇಶ ಕಳುಹಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ಬಿಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಅವಧಿಯನ್ನು ನೋಡಿ. | | |
 
 ## `noticeText.ts`
 
