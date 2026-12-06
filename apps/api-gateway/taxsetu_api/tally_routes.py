@@ -37,11 +37,12 @@ def get_llm():
 
 
 def ai_status(llm, **extra) -> dict:
-    local = getattr(llm, "provider", "") == "local"
+    provider = getattr(llm, "response_provider", None) or (getattr(llm, "provider", "claude") if llm else "")
+    local = provider == "local"
     note = ("A small model running on this server suggested ledgers for unclear rows; it never approves anything and a person checks every one." if local
             else "AI helped read this; every figure is re-checked by code and a person approves it." if llm
             else "AI assist is switched off on this server; the rule-based reader is doing the work.")
-    return {"enabled": llm is not None, "provider": getattr(llm, "provider", "claude") if llm else "", "note": note, **extra}
+    return {"enabled": llm is not None, "provider": provider, "note": note, **extra}
 
 
 def _counter_ledgers(ctx) -> set:

@@ -60,7 +60,8 @@ class GrokMessages:
         stop = {"length": "max_tokens", "content_filter": "refusal"}.get(choice.get("finish_reason"), "end_turn")
         u = data.get("usage") or {}
         return SimpleNamespace(stop_reason=stop, content=[SimpleNamespace(type="text", text=choice["message"].get("content") or "")],
-                               usage=SimpleNamespace(input_tokens=u.get("prompt_tokens", 0), output_tokens=u.get("completion_tokens", 0)))
+                               usage=SimpleNamespace(input_tokens=u.get("prompt_tokens", 0), output_tokens=u.get("completion_tokens", 0)),
+                               provider="groq" if BASE == GROQ_BASE else "grok")
 
 
 def list_models(api_key: str) -> list[str]:

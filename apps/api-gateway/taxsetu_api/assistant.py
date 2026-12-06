@@ -130,6 +130,7 @@ class AskOut(BaseModel):
     answer: str
     used: list[str]
     source: Literal["rules", "model"]
+    provider: str | None = None
     grounded: Literal[True] = True
 
 
@@ -239,7 +240,7 @@ def validate_answer(answer: str, facts: list[Fact]) -> list[str] | None:
 
 
 def mount(app, need, llm_getter=None, *, budget):
-    @app.post(ASK_PATH, response_model=AskOut, tags=["assistant"])
+    @app.post(ASK_PATH, response_model=AskOut, response_model_exclude_none=True, tags=["assistant"])
     def ask(body: AskIn, claims: dict = Depends(need("OWNER", "CA", "CLERK"))):
         fallback = rules_answer(body)
         if fallback.answer == COPY[body.locale][2]:
@@ -253,7 +254,7 @@ def mount(app, need, llm_getter=None, *, budget):
                 answer = clean(raw, 600).strip() if isinstance(raw, str) and len(raw) <= 600 else ""
                 used = validate_answer(answer, body.facts.items)
                 if used is not None:
-                    return AskOut(answer=answer, used=used, source="model")
+                    return AskOut(answer=answer, used=used, source="model", provider=getattr(llm, "response_provider", None))
         except HTTPException:
             raise
         except Exception:

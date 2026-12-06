@@ -78,11 +78,15 @@ class ClaudeLlm:
             import anthropic          # lazy: optional dependency (`pip install taxsetu-agents[claude]`)
             client = anthropic.Anthropic()
         self.client, self.model, self.provider = client, model, provider
+        self.response_provider = None
 
     def _text(self, msg) -> str | None:
         if getattr(msg, "stop_reason", None) in ("refusal", "max_tokens"):
+            self.response_provider = None
             return None
-        return next((b.text for b in msg.content if b.type == "text"), None)
+        text = next((b.text for b in msg.content if b.type == "text"), None)
+        self.response_provider = (getattr(msg, "provider", None) or self.provider) if text else None
+        return text
 
     def extract_invoice(self, text: str, image: bytes | None = None, media_type: str = "image/jpeg") -> dict:
         content = []

@@ -17,7 +17,7 @@ def test_lyzr_adapter_uploads_bill_image_and_routes_to_invoice_agent(monkeypatch
         if req.url.path.endswith("/v3/assets/upload"):
             return httpx.Response(200, json={"asset_id": "asset-99"})
         payload = {**{k: "val" for k in BILL_KEYS}, "supplier_name": "Rao Traders", "taxable": "10000", "rate": "18", "total_amount": "11800"}
-        return httpx.Response(200, json={"response": f"```json\n{json.dumps(payload)}\n```"})
+        return httpx.Response(200, json={"status": "success", "agent_response": f"```json\n{json.dumps(payload)}\n```"})
 
     monkeypatch.setattr(lyzr_client.httpx, "post", lambda url, **kw: httpx.Client(transport=httpx.MockTransport(handler)).post(url, **kw))
     client = lyzr_client.lyzr_client(api_key="lyzr-secret", invoice_agent_id="inv-agent", explainer_agent_id="exp-agent")
@@ -25,6 +25,7 @@ def test_lyzr_adapter_uploads_bill_image_and_routes_to_invoice_agent(monkeypatch
 
     out = llm.extract_bill("Sri Rao Traders", image=b"\xff\xd8\xff", media_type="image/jpeg")
     assert out["supplier_name"] == "Rao Traders" and out["total_amount"] == "11800"
+    assert llm.response_provider == "lyzr"
     assert len(seen) == 2
     assert seen[0]["url"].endswith("/v3/assets/upload") and seen[0]["auth"] == "lyzr-secret"
     chat_body = json.loads(seen[1]["content"])
@@ -74,6 +75,7 @@ def test_llm_from_env_prefers_lyzr_ahead_of_grok_and_falls_back_cleanly(monkeypa
 
     monkeypatch.setattr(httpx, "post", lambda url, **kw: httpx.Client(transport=httpx.MockTransport(handler)).post(url, **kw))
     assert llm.extract_entry("paid bescom 5000") == {"amount": "5000", "direction": "paid", "party": "BESCOM", "head": "Electricity Charges", "mode": "bank"}
+    assert llm.response_provider == ("groq" if grok_client.BASE == grok_client.GROQ_BASE else "grok")
     assert seen_models == [grok_client.MODEL]
 
     # Turning Lyzr env vars off falls back to Grok, then None (rules)
@@ -84,3 +86,20 @@ def test_llm_from_env_prefers_lyzr_ahead_of_grok_and_falls_back_cleanly(monkeypa
 
     monkeypatch.delenv("XAI_API_KEY")
     assert llm_from_env() is None
+
+
+def test_a_missing_explainer_agent_uses_the_fallback_not_the_invoice_agent(monkeypatch):
+    calls = []
+
+    def handler(req):
+        calls.append(req.url.host)
+        assert "lyzr" not in req.url.host
+        return httpx.Response(200, json={"choices": [{"finish_reason": "stop",
+                                                     "message": {"content": '{"answer":"देय कर 60.00 रुपये है।"}'}}]})
+
+    monkeypatch.setattr(httpx, "post", lambda url, **kw: httpx.Client(transport=httpx.MockTransport(handler)).post(url, **kw))
+    fallback = grok_client.grok_client(api_key="fake-fallback")
+    client = lyzr_client.lyzr_client(api_key="fake-lyzr", invoice_agent_id="invoice-agent", explainer_agent_id="", fallback=fallback)
+    llm = ClaudeLlm(client=client, model="lyzr", provider="lyzr")
+    assert llm.answer("कितना कर देना है?", {"items": [{"label": "देय कर", "value": "60.00"}]}, "hi") == "देय कर 60.00 रुपये है।"
+    assert len(calls) == 1 and llm.response_provider != "lyzr"
