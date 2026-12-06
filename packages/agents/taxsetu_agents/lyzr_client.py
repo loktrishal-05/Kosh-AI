@@ -66,8 +66,8 @@ class LyzrMessages:
 
     def _agent_for(self, system: str) -> str:
         if _is_explainer(system):
-            return self.explainer_agent_id or self.invoice_agent_id
-        return self.invoice_agent_id or self.explainer_agent_id
+            return self.explainer_agent_id
+        return self.invoice_agent_id
 
     def _upload_asset(self, raw: bytes, media_type: str) -> str:
         ext = media_type.split("/")[-1].replace("jpeg", "jpg")
@@ -120,14 +120,23 @@ class LyzrMessages:
             )
             r.raise_for_status()
             data = r.json()
-            raw_text = str(data.get("response") or data.get("output") or data.get("message") or "").strip()
+            if not isinstance(data, dict):
+                raise ValueError("Invalid Lyzr inference response")
+            response = next((data[key] for key in ("agent_response", "response", "output", "message")
+                             if isinstance(data.get(key), str) and data[key].strip()), "")
+            raw_text = response.strip()
+            if not raw_text:
+                raise ValueError("Lyzr returned no answer")
             if schema:
                 text = _strip_fence(raw_text)
                 if schema.get("required") == ["answer"] and text and not text.startswith("{"):
                     text = json.dumps({"answer": text})
+                if not isinstance(json.loads(text), dict):
+                    raise ValueError("Lyzr returned a non-object response")
             else:
                 text = raw_text
-            return SimpleNamespace(stop_reason="end_turn", content=[SimpleNamespace(type="text", text=text)], usage=None)
+            return SimpleNamespace(stop_reason="end_turn", content=[SimpleNamespace(type="text", text=text)], usage=None,
+                                   provider="lyzr")
         except (httpx.HTTPError, ValueError):
             if self.fallback is not None:
                 return self._call_fallback(max_tokens, system, messages, output_config, kw)

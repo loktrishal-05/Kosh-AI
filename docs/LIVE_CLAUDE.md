@@ -21,6 +21,12 @@ Put `XAI_API_KEY=...` in the gitignored `.env` at the repo root, then:
 
 The same prompts, schemas and downstream re-validation are used (`taxsetu_agents/grok_client.py` adapts xAI's OpenAI-compatible API). A Grok result shows the pipeline works with a hosted model; it says nothing about Claude's accuracy. With no `ANTHROPIC_API_KEY`, the API server also uses Grok for AI assist when `XAI_API_KEY` is set. Bill-photo reading needs a vision-capable Grok model and has not been tried.
 
+## Verifying the Lyzr deployment
+
+In Lyzr Studio, configure distinct invoice and explanation agents using `BILL_SYSTEM` and `ANSWER_SYSTEM` from `packages/agents/taxsetu_agents/claude_llm.py`. Use a vision-capable model for the invoice agent. Provision `LYZR_API_KEY`, `LYZR_INVOICE_AGENT_ID`, and `LYZR_EXPLAINER_AGENT_ID` as sensitive gateway variables. `ANTHROPIC_API_KEY`, if set, takes precedence. Keep the agents private; the explanations and extracted fields go through the existing checks.
+
+Sign into the deployed rehearsal workbench. Upload one **generated** photo to the bill reader, then ask one Hindi or Kannada question in Ask Kosh using generated figures. Inspect the bill response's `ai.provider` and the Ask Kosh response's `provider`. Both must report `lyzr` and the bill fields and grounded explanation must agree with the fixtures. `grok` or `groq` records an actual fallback; a rules answer omits the provider. A configured agent ID alone is not evidence of a live Lyzr result. The `agent_response` envelope is documented in [Lyzr's multimodal API](https://docs.lyzr.ai/agent-lab/agents/introduction).
+
 ## First live result (30 Nov 2026, Groq `openai/gpt-oss-120b`, not Claude)
 
 Run through the Grok/OpenAI-compatible adapter against Groq's endpoint (`XAI_BASE_URL=https://api.groq.com/openai/v1`), all 33 synthetic cases:
