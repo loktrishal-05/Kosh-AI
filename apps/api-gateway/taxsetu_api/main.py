@@ -355,10 +355,11 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
             raise HTTPException(409, str(e))
         return {"active": s.active}
 
-    from . import whatsapp_routes
+    from . import supplier_reminders, whatsapp_routes
     tally = tally_store.MemoryTally() if drafts is None else tally_store.PgTally(drafts.pg)
     tally_routes.mount(app, secret=secret, gate=gate, who=who, need=need, tally=tally)
     whatsapp_routes.mount(app, wa_secret, tally, request_budget)
+    supplier_reminders.mount(app, need, drafts.pg if drafts is not None else None)
     books_routes.mount(app, gate=gate, need=need, books=books_store.MemoryBooks() if drafts is None else books_store.PgBooks(drafts.pg))
     workspace_routes.mount(app, need=need, workspace=workspace_store.MemoryWorkspace(gate.audit) if drafts is None else workspace_store.PgWorkspace(drafts.pg, gate.audit))
     assistant.mount(app, need, budget=request_budget)

@@ -10,4 +10,27 @@ The Cloud API path and Postgres staging are covered by fake Graph API tests. The
 
 The gateway verifies the webhook signature, checks the configured receiving phone ID and owner number, and fetches the image only from Meta. It accepts photos up to 5 MB and uses the same bill reader as the workbench. The button stages a batch for separate workbench approval. No posting or filing is triggered. **Ask my CA** asks the owner to take the bill to their CA and clears the card without staging or forwarding the bill.
 
-Each incoming message ID is recorded in Postgres. A card can be acted on once and expires after 24 hours. The gateway clears expired draft and reply contents on the next eligible delivery and removes event IDs after eight days. A retry after an uncertain Meta response can re-deliver the same card, but its button still stages at most one batch. Supplier reminder text from the reconciliation agent stays in the mock outbox for review during this demo. The tool caps it at three reminders per invoice per period with a 48-hour interval.
+Each incoming message ID is recorded in Postgres. A card can be acted on once and expires after 24 hours. The gateway clears expired draft and reply contents on the next eligible delivery and removes event IDs after eight days. A retry after an uncertain Meta response can re-deliver the same card, but its button still stages at most one batch.
+
+## Supplier reminder rehearsal
+
+Reconciliation drafts reminders in the mock outbox for review. To send a reviewed reminder through the Cloud API, an owner or CA can call the rehearsal endpoint from their private tenant. The shared one-click demo account cannot send. The endpoint is off by default. It does not accept arbitrary recipients or message text, and the reconciliation agent has no access to it.
+
+1. Apply `infra/migrations/0012_whatsapp_supplier_reminders.sql` and follow the Cloud API setup above using a private rehearsal tenant. Use a generated invoice and a test recipient who has opted in to receive these messages. Add that phone to the Meta test recipients.
+2. In WhatsApp Manager, submit an English (US) utility template with positional body parameters, for example: `Hello, invoice {{1}} for GST period {{2}} {{3}}. Could you check your filing and let us know the correction or filing date? Thank you.` Enable sending only after Meta approves the template. [Template documentation](https://developers.facebook.com/docs/whatsapp/business-management-api/message-templates/)
+3. Set `TAXSETU_WA_SUPPLIER_PHONE` to the one verified supplier phone (country code and digits), `TAXSETU_WA_SUPPLIER_GSTIN` to the rehearsal supplier GSTIN, and `TAXSETU_WA_SUPPLIER_TEMPLATE` to the approved template name. Set `TAXSETU_WA_SUPPLIER_LIVE=1` only in the rehearsal gateway.
+4. After reviewing a `MISSING_2B` or `MISMATCH` result, post the details to `/api/v1/whatsapp/supplier-reminders` with the private tenant's CA or owner bearer token. Use a new UUIDv4 `request_id` for each deliberate attempt and reuse that ID on any retry of the same attempt. For example, the JSON body for a generated bill is:
+
+   ```json
+   {
+     "request_id": "d5117e88-70f8-4cc1-90f8-d6918f9aa7ba",
+     "supplier_gstin": "29AAAAA1111A1ZS",
+     "invoice_no": "EX-15",
+     "period": "102026",
+     "status": "MISSING_2B"
+   }
+   ```
+
+Postgres enforces three attempts per tenant, supplier, normalized invoice and period, with at least 48 hours between attempts. HTTP 429 includes `Retry-After`; HTTP 409 means the three attempts are exhausted. A reservation is recorded before calling Meta. `ACCEPTED` means Meta accepted the request, not that the phone received it. `REJECTED`, `UNKNOWN` and interrupted `PENDING` attempts also count, so retries cannot cause duplicate delivery. A repeated request ID never sends again for that invoice and period. The template contains only the invoice number, period and reconciliation status wording; it has no bill attachment.
+
+The template payload and limits are verified against a fake Graph API with Postgres in tests. A live template approval and delivery to the configured test phone are still pending.

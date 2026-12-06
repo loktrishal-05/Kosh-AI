@@ -39,6 +39,8 @@ Set `SANDBOX_GST_API_KEY` and `SANDBOX_GST_TAXPAYER_TOKEN` in the local environm
 
 The committed fixture uses invented taxpayer data and the provider's documented response shape. The offline command exercises all four match statuses. A successful authenticated provider fetch is pending test credentials.
 
+After reviewing a missing or mismatched invoice, a CA or owner can send a template to the configured test contact from the private [WhatsApp supplier reminder rehearsal](WHATSAPP.md#supplier-reminder-rehearsal). This does not change the reconciliation arithmetic or automatically contact suppliers.
+
 ```powershell
 .venv/Scripts/python scripts/gsp_sandbox_check.py reconcile-2b 29ABCDE1234F1ZW 102026 tests/fixtures/sandbox_2b_purchases.json --fixture tests/fixtures/sandbox_2b_b2b.json
 ```

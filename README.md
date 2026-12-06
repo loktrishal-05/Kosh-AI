@@ -343,7 +343,7 @@ erDiagram
 | Paid model request bursts | Tenant-scoped hourly budgets: 30 Ask Kosh model calls and 20 signed WhatsApp photo attempts. Apply migration 0011 for shared counters across gateway instances. | Assistant and WhatsApp API tests |
 | Audit tampering | SHA-256 hash chain, `verify()`; append-only grants | adversarial suite |
 | Duplicate bill / duplicate EWB | Composite dedup hash checked before posting or generating | agents tests |
-| Supplier-chasing loop | Cap in the WhatsApp tool + engine + graph step cap | `test_recon_agent_loop_is_capped…` |
+| Supplier-chasing loop | The engine and mock tool cap drafts. Live rehearsal sends require a private CA/owner session, an opted-in test contact and a Postgres-enforced three-attempt limit with 48-hour spacing. | Agent and WhatsApp API tests |
 | Hallucinated statute | Citations must resolve in the effective-dated corpus | MCP + agents tests |
 | Hallucinated figures in owner summaries | Every number in LLM prose must equal an engine output, else fixed template | `test_explainer_rejects_llm_prose…` |
 | Float drift in money | `Decimal` everywhere; API emits strings | e2e tests |
@@ -469,7 +469,7 @@ For real customers, leave `TAXSETU_DEMO_LOGIN` unset and provision username-and-
 
 | Suite | What it proves |
 |-------|----------------|
-| Python · 1,098 tests collected | Statutory and accounting arithmetic, agents and MCP boundaries, simulated approval, API flows, Postgres isolation and audit integrity, and bridge validation |
+| Python · 1,100 tests collected | Statutory and accounting arithmetic, agents and MCP boundaries, simulated approval, API flows, Postgres isolation and audit integrity, and bridge validation |
 | Workbench · 180 tests | UI logic across the workbench, including money formatting, XML escaping, compliance and cash calculations, owner mobile bill approval, and Ask Kosh |
 
 CI runs the database tests against a Postgres service container. The [production smoke script](scripts/demo_smoke.py) covers the hosted API and workbench. Mobile Lighthouse reports for `/welcome` and `/signin` are available on workbench PRs. The [local run history](docs/LANDING_QA.md) records the 3 December scores of 100 and the 5 December `/welcome` score of 74 on a slower host.
@@ -655,7 +655,7 @@ The November 2026 research context includes deferred buyer deductions on late mi
 * Demo data is generated. The impact numbers are a model and still need a pilot. Discount rate defaults are illustrative.
 * Claude has yet to run live. The Groq evaluations cover synthetic text and generated bill images. The real shop bill benchmark is pending. [Run details](docs/LIVE_CLAUDE.md)
 * Filing in the demo is simulated. GSP draft saving is simulator-tested, and the separate read-only GSTR-2B check has a provider-format fixture. [GSP verification status](docs/GSP.md)
-* WhatsApp photo intake and Tally staging are tested with a fake Graph API and Postgres. The Meta test-number walkthrough is pending. [WhatsApp setup](docs/WHATSAPP.md)
+* WhatsApp photo intake, Tally staging and operator-reviewed supplier template sends are tested with a fake Graph API and Postgres. The Meta test-number walkthrough and template delivery are pending. [WhatsApp setup](docs/WHATSAPP.md)
 * Statutory figures can differ between sources. Estimates carry “verify with your CA” guidance. Hindi and Kannada are first drafts awaiting [native review](docs/I18N_REVIEW.md). Free browser speech quality varies by device.
 * Live audit requires an owner or CA account outside the shared demo workspace. TallyPrime was uninstalled after the earlier real-program checks. The live Tally tests (`tests/live`) require a local installation.
 * Production on Vercel uses Neon for admin-created accounts. [Password sign-in](docs/AUTH.md) has no password reset, MFA, or self-signup. Roadmap: enroll CA and owner accounts in TOTP with recovery codes and audited resets. Filing approval OTP is a separate control.
