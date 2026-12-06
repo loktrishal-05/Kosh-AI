@@ -19,7 +19,9 @@ Reconciliation drafts reminders in the mock outbox for review. To send a reviewe
 1. Apply `infra/migrations/0012_whatsapp_supplier_reminders.sql` and follow the Cloud API setup above using a private rehearsal tenant. Use a generated invoice and a test recipient who has opted in to receive these messages. Add that phone to the Meta test recipients.
 2. In WhatsApp Manager, submit an English (US) utility template with positional body parameters, for example: `Hello, invoice {{1}} for GST period {{2}} {{3}}. Could you check your filing and let us know the correction or filing date? Thank you.` Enable sending only after Meta approves the template. [Template documentation](https://developers.facebook.com/docs/whatsapp/business-management-api/message-templates/)
 3. Set `TAXSETU_WA_SUPPLIER_PHONE` to the one verified supplier phone (country code and digits), `TAXSETU_WA_SUPPLIER_GSTIN` to the rehearsal supplier GSTIN, and `TAXSETU_WA_SUPPLIER_TEMPLATE` to the approved template name. Set `TAXSETU_WA_SUPPLIER_LIVE=1` only in the rehearsal gateway.
-4. After reviewing a `MISSING_2B` or `MISMATCH` result, post the details to `/api/v1/whatsapp/supplier-reminders` with the private tenant's CA or owner bearer token. Use a new UUIDv4 `request_id` for each deliberate attempt and reuse that ID on any retry of the same attempt. For example, the JSON body for a generated bill is:
+4. Sign in on the workbench with the private tenant's CA or owner account. Run a reconciliation containing an unmatched or mismatched invoice for the configured supplier. In **GSTR-2B match → Chase list → WhatsApp test reminder**, check the masked recipient, choose the invoice, and click **Send test reminder**. Sending stays hidden in the shared demo and when the supplier is not in the chase list.
+
+For an API rehearsal, post to `/api/v1/whatsapp/supplier-reminders` with the private tenant's CA or owner bearer token. Use a new UUIDv4 `request_id` for each deliberate attempt and reuse that ID on any retry of the same attempt. For example:
 
    ```json
    {

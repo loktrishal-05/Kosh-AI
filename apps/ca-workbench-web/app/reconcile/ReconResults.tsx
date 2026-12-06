@@ -15,6 +15,7 @@ import { vendorReminder } from "../../lib/vendors";
 import { VENDOR_TEXT } from "../../lib/vendorText";
 import { InvoiceTable } from "../import/InvoiceTable";
 import styles from "../import/import.module.css";
+import { SupplierReminder } from "./SupplierReminder";
 
 const pageSize = 25;
 const chips = {
@@ -131,6 +132,7 @@ export function ReconResults() {
               </>}
             </div>;
           })}
+          {plan && <SupplierReminder key={`${plan.buyerGstin}:${plan.body.return_period}`} chase={chase} period={plan.body.return_period} lang={lang} />}
         </> : <p>{t.noChase}</p>}
       </section>
       <section className={`panel ${styles.body}`} aria-labelledby="recon-extra">

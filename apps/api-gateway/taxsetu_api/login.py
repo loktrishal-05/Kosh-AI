@@ -16,8 +16,16 @@ SESSION_TTL_S = 8 * 3600
 MAX_FAILURES, WINDOW_S = 10, 300
 
 
+def _enabled(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def pilot_enabled() -> bool:
+    return _enabled("TAXSETU_PILOT")
+
+
 def demo_enabled() -> bool:
-    return os.environ.get("TAXSETU_DEMO_LOGIN", "").strip().lower() in ("1", "true", "yes", "on")
+    return _enabled("TAXSETU_DEMO_LOGIN") and not pilot_enabled()
 
 
 def authenticate(username: str, password: str, user_store) -> dict | None:
@@ -65,6 +73,8 @@ def mount(app, *, secret: bytes, tenant_exists, user_store, clock=time.time) -> 
             failures[key] = (count + 1, start)
             raise HTTPException(401, "Wrong username or password.")
         failures.pop(key, None)
+        if pilot_enabled() and claims["tenant_id"] == DEMO_TENANT:
+            raise HTTPException(403, "The shared demo tenant is disabled in the pilot")
         if not tenant_exists(claims["tenant_id"]):
             if claims.get("demo"):
                 raise HTTPException(503, "The demo workspace is not set up on this server yet.")

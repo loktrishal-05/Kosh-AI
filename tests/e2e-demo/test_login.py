@@ -11,7 +11,7 @@ SECRET = b"login-test-secret-0123456789abcdef"
 
 @pytest.fixture
 def client(monkeypatch):
-    for k in ("DATABASE_URL_APP", "DATABASE_URL", "TAXSETU_ADMIN_KEY", "ANTHROPIC_API_KEY", "TAXSETU_DEMO_LOGIN"):
+    for k in ("DATABASE_URL_APP", "DATABASE_URL", "TAXSETU_ADMIN_KEY", "ANTHROPIC_API_KEY", "TAXSETU_DEMO_LOGIN", "TAXSETU_PILOT"):
         monkeypatch.delenv(k, raising=False)
     return TestClient(create_app(secret=SECRET, wa_secret=b"x"))
 
@@ -65,3 +65,15 @@ def test_the_demo_session_cannot_read_or_write_another_tenants_book(client, monk
     setup = {"opening": {"cash": "100.00"}}
     assert client.put(path + "/setup", headers=headers, json=setup).status_code == 404
     assert client.get(path, headers={"Authorization": other}).json()["opening"] == created["opening"]
+
+
+def test_pilot_blocks_demo_credentials_and_existing_demo_sessions(client, monkeypatch):
+    monkeypatch.setenv("TAXSETU_DEMO_LOGIN", "1")
+    credentials = {"username": login.DEMO_USER, "password": login.DEMO_PASSWORD}
+    demo_token = client.post("/api/v1/auth/login", json=credentials).json()["token"]
+    monkeypatch.setenv("TAXSETU_PILOT", "1")
+    assert client.get("/api/v1/auth/demo-info").json() == {"enabled": False}
+    assert client.post("/api/v1/auth/login", json=credentials).status_code == 401
+    assert client.get("/api/v1/books", headers={"Authorization": "Bearer " + demo_token}).status_code == 403
+    other = auth.encode({"tenant_id": str(uuid.uuid4()), "role": "CA"}, SECRET)
+    assert client.get("/api/v1/books", headers={"Authorization": "Bearer " + other}).status_code == 200
