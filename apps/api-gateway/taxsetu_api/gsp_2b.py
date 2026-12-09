@@ -3,13 +3,15 @@ import re
 from decimal import Decimal, InvalidOperation
 
 import httpx
-from taxsetu_engine import gst, recon
+from taxsetu_engine import recon
 
 from .gsp_live import GspError
 
 TEST_URL = "https://test-api.sandbox.co.in/gst/compliance/tax-payer/gstrs/gstr-2b"
 MONTH = re.compile(r"(?:0[1-9]|1[0-2])20[0-9]{2}")
 MAX_INVOICES = 5000
+# ponytail: Sandbox test GSTINs fail the real checksum, so this test-only adapter checks the 15-character shape; bill reading keeps the checksum.
+GSTIN_SHAPE = re.compile(r"[0-9A-Z]{15}")
 
 
 def _amount(value) -> Decimal:
@@ -23,7 +25,7 @@ def _amount(value) -> Decimal:
 
 
 def _invoice(gstin, number, taxable, tax, pos="") -> recon.Inv:
-    if not isinstance(gstin, str) or not gst.is_valid_gstin(gstin):
+    if not isinstance(gstin, str) or not GSTIN_SHAPE.fullmatch(gstin):
         raise GspError("invalid supplier GSTIN")
     if not isinstance(number, str) or len(number) > 64 or not recon.norm_inv(number):
         raise GspError("invalid invoice number")
@@ -59,15 +61,17 @@ def parse_document(reply: dict, buyer: str, period: str) -> list[recon.Inv]:
             for invoice in invoices:
                 if len(rows) >= MAX_INVOICES:
                     raise GspError("the statement exceeds 5000 B2B invoices")
-                tax = sum((_amount(invoice[key]) for key in ("igst", "cgst", "sgst")), Decimal(0))
-                rows.append(_invoice(supplier["ctin"], invoice["inum"], invoice["txval"], tax, invoice.get("pos", "")))
+                lines = invoice.get("items") or [invoice]  # the real response lists tax per line item and omits zero-tax keys
+                taxable = sum((_amount(line["txval"]) for line in lines), Decimal(0))
+                tax = sum((_amount(line.get(key, 0)) for line in lines for key in ("igst", "cgst", "sgst")), Decimal(0))
+                rows.append(_invoice(supplier["ctin"], invoice["inum"], taxable, tax, invoice.get("pos", "")))
         return rows
     except (AttributeError, KeyError, TypeError):
         raise GspError("expected detailed docdata.b2b invoices in the provider response") from None
 
 
 def fetch_test_2b(buyer: str, period: str, api_key: str, access_token: str, *, get=httpx.get) -> list[recon.Inv]:
-    if not gst.is_valid_gstin(buyer) or not MONTH.fullmatch(period):
+    if not GSTIN_SHAPE.fullmatch(buyer) or not MONTH.fullmatch(period):
         raise GspError("enter a valid sandbox GSTIN and an MMYYYY period")
     if not api_key or not access_token:
         raise GspError("set SANDBOX_GST_API_KEY and SANDBOX_GST_TAXPAYER_TOKEN")
