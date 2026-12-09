@@ -653,7 +653,7 @@ The November 2026 research context includes deferred buyer deductions on late mi
 | 6b | Next.js CA workbench · mock portal UI | ✅ 24 destinations across six groups, including the generated Clients matrix, GSTR-2B import and matching, Compliance, Cash and funding, and audit verification · standalone mock portal UI pending |
 | 8 | Tally Assistant | ✅ previously verified on real TallyPrime 7.2 (Education mode) · production AI assist uses rules; Claude has yet to run live |
 | 9 | Books from your notebook (single entry to double entry) | ✅ verified with hand-computed cases, 30 simulated shops and a ledger-by-ledger real TallyPrime match |
-| 7 | Live GSP / ERI integration | 🟡 GSTR-1/3B draft saving is simulator-tested. The read-only GSTR-2B check is verified with a fixture that follows Sandbox.co.in's documented response shape. An authenticated test-environment pull needs credentials. ERI remains pending. [Sandbox instructions](docs/GSP.md) |
+| 7 | Live GSP / ERI integration | 🟡 GSTR-1/3B draft saving is simulator-tested. The read-only GSTR-2B check pulled 24 detailed B2B invoices from the Sandbox.co.in test environment (Dec 2023 test data, 9 Dec 2026) and reconciled them with generated purchases; the 2B response is real, the purchase side is generated. Filing and ERI remain simulated or pending. [Sandbox instructions](docs/GSP.md) |
 | 10 | Owner view (EN/HI/KN, read-aloud) and impact model | ✅ built on generated data · native review and a pilot pending |
 | | Real accounts | ✅ admin-created accounts, scrypt passwords, `SECURITY DEFINER` lookup, migration 0008 applied |
 | | Ask Kosh | ✅ trilingual screen-grounded explanations with optional browser speech and rules fallback |

@@ -37,3 +37,10 @@ def test_rejects_wrong_taxpayer_or_period_and_summary_only_response():
     del reply["data"]["data"]["data"]["docdata"]
     with pytest.raises(GspError, match="detailed docdata.b2b"):
         gsp_2b.parse_document(reply, BUYER, PERIOD)
+
+
+def test_parses_a_real_sandbox_response_with_line_items_and_non_checksum_test_gstins():
+    # Captured from the Sandbox.co.in test environment (Dec 2023); amounts live in items[], and its test GSTINs fail the real checksum.
+    invoices = gsp_2b.parse_document(load("sandbox_2b_real_dec2023.json"), "29AAACQ3770E000", "122023")
+    assert len(invoices) == 24
+    assert (invoices[0].taxable, invoices[0].tax) == (Decimal("1950"), Decimal("351"))

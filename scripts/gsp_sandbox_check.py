@@ -10,6 +10,8 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
+import httpx
+
 from taxsetu_api import gsp_2b, gsp_live
 from taxsetu_engine import recon
 
@@ -26,7 +28,13 @@ def reconcile_2b(argv):
         rows = gsp_2b.parse_document(json.loads(args.fixture.read_text(encoding="utf-8-sig"), parse_float=Decimal), args.gstin, args.period)
         source = "offline fixture"
     else:
-        rows = gsp_2b.fetch_test_2b(args.gstin, args.period, os.getenv("SANDBOX_GST_API_KEY", ""), os.getenv("SANDBOX_GST_TAXPAYER_TOKEN", ""))
+        key, token = os.getenv("SANDBOX_GST_API_KEY", ""), os.getenv("SANDBOX_GST_TAXPAYER_TOKEN", "")
+        if os.getenv("SANDBOX_GST_API_SECRET"):  # exchange the key + secret for the short-lived access token
+            auth = httpx.post("https://test-api.sandbox.co.in/authenticate", timeout=30,
+                              headers={"x-api-key": key, "x-api-secret": os.environ["SANDBOX_GST_API_SECRET"], "x-api-version": "1.0.0"})
+            auth.raise_for_status()
+            token = auth.json()["data"]["access_token"]
+        rows = gsp_2b.fetch_test_2b(args.gstin, args.period, key, token)
         source = "Sandbox.co.in test API"
     result = recon.reconcile(purchases, rows)
     print(f"Source: {source} | Purchase rows: {len(purchases)} | B2B statement rows: {len(rows)}")
