@@ -32,7 +32,7 @@ Kosh AI is the prototype for problem 3.1 in the MSME Finance and Compliance them
 | Follow the demo | Watch the [captioned video walkthrough](docs/assets/offline-demo.mp4) or follow the [timed demo script](docs/DEMO_SCRIPT.md). The [web deck](apps/ca-workbench-web/public/deck/slides.html) provides supporting slides. |
 | Inspect the evidence | See the [submission notes](docs/PROTOTYPE_SUBMISSION.md), [AI evaluation](docs/LIVE_CLAUDE.md), and [verified application CI run](https://github.com/loktrishal-05/Kosh-AI/actions/runs/47639170441). |
 
-On 10 December, `main` passed 1,111 Python tests (5 skipped) and 180 workbench tests. The hosted application passed all 46 production smoke checks and all nine browser scenarios. The public demo uses reminder drafts and simulated filing. On 10 December a bill photo sent from a phone to the Meta WhatsApp test number came back as the checked card, and **Approve** staged exactly one batch for review ([live run](docs/WHATSAPP.md#live-phone-run-10-dec-2026)). Integration tests cover the WhatsApp path with a fake Graph API and Postgres.
+On 10 December, `main` passed 1,111 Python tests (5 skipped) and 177 workbench tests. The hosted application passed all 46 production smoke checks and all nine browser scenarios. The public demo uses reminder drafts and simulated filing. On 10 December a bill photo sent from a phone to the Meta WhatsApp test number came back as the checked card, and **Approve** staged exactly one batch for review ([live run](docs/WHATSAPP.md#live-phone-run-10-dec-2026)). Integration tests cover the WhatsApp path with a fake Graph API and Postgres.
 
 ## Workbench features and routes
 
@@ -76,6 +76,7 @@ The sidebar has **24 destinations in six groups**.
 16. [Books from your notebook](#books-from-your-notebook)
 17. [Hackathon fit: Tech4Bharat problem 3.1](#hackathon-fit-tech4bharat-problem-31)
 18. [Status, limits and roadmap](#status-limits-and-roadmap)
+19. [Contributing and license](#contributing-and-license)
 
 ---
 
@@ -412,21 +413,20 @@ Kosh-AI/
 ├── packages/
 │   ├── deterministic-tax-engine/   Decimal-only statutory logic        (no LLM)
 │   ├── mcp-servers/                8 MCP servers + JSON-RPC core
-│   ├── agents/                     5 agents, graph runner, Llm protocol + stub
-│   ├── statutory-rag/              (reserved: pgvector + BM25 corpus)
-│   ├── schemas-cbdt-gstn/          (reserved: official JSON-schema validators)
-│   └── tally-xml-bridge/           (reserved: TallyPrime bridge)
+│   └── agents/                     5 agents, graph runner, LLM adapters (Anthropic, Lyzr, Groq) + rules fallback
 ├── apps/
 │   ├── api-gateway/                FastAPI edge, HITL gate, mock portal, audit, sandbox
 │   ├── ca-workbench-web/           Next.js workbench, compliance, cash, Books, Tally, Ask Kosh and Insights
-│   ├── tally-bridge/               Program for the customer PC: posts approved XML into TallyPrime (stdlib only)
-│   └── mock-gov-portals/           (planned) portal UIs
-├── infra/                          Postgres migrations 0001–0012 and Docker Compose
+│   └── tally-bridge/               Program for the customer PC: posts approved XML into TallyPrime (stdlib only)
+├── infra/                          Postgres migrations 0001–0013 and Docker Compose
 ├── tests/                          unit · adversarial · e2e-demo · infra · mcp · agents
-├── docs/                           PLAN.md, screenshots
-├── index.py                        Vercel entrypoint
+├── ml/                             Optional on-server narration classifier (Colab notebook + ONNX export)
+├── scripts/                        Smoke tests, accuracy benchmarks, migrations, i18n export
+├── docs/                           Feature guides, design direction, demo script, screenshots
+├── index.py · requirements.txt     Vercel entrypoint for the API (Vercel's zero-config FastAPI looks for these at the root)
 ├── Dockerfile · render.yaml        Long-running deployment
-└── .github/workflows/test.yml      CI
+├── .github/                        CI workflows, issue and PR templates, Dependabot, CODEOWNERS
+└── LICENSE · CONTRIBUTING.md · CODE_OF_CONDUCT.md · SECURITY.md
 ```
 
 ---
@@ -477,8 +477,8 @@ For real customers, leave `TAXSETU_DEMO_LOGIN` unset and provision username-and-
 
 | Suite | What it proves |
 |-------|----------------|
-| Python · 1,102 tests collected | Statutory and accounting arithmetic, agents and MCP boundaries, simulated approval, API flows, Postgres isolation and audit integrity, and bridge validation |
-| Workbench · 180 tests | UI logic across the workbench, including money formatting, XML escaping, compliance and cash calculations, owner mobile bill approval, and Ask Kosh |
+| Python · 1,115 tests | Statutory and accounting arithmetic, agents and MCP boundaries, simulated approval, API flows, Postgres isolation and audit integrity, and bridge validation |
+| Workbench · 176 tests | UI logic across the workbench, including money formatting, XML escaping, compliance and cash calculations, owner mobile bill approval, and Ask Kosh |
 
 CI runs the database tests against a Postgres service container. The [production smoke script](scripts/demo_smoke.py) covers the hosted API and workbench. Mobile Lighthouse reports for `/welcome` and `/signin` are available on workbench PRs. The [local run history](docs/LANDING_QA.md) records the 3 December scores of 100 and the 5 December `/welcome` score of 74 on a slower host.
 
@@ -637,7 +637,7 @@ Entry for GAVS Tech4Bharat, theme MSME Finance and Compliance, problem 3.1 (*Mic
 | Can the owner understand the figures and draft | Plain-language cards, the explainer agent and grounded Ask Kosh |
 | What is it worth | `/impact`: a model built only from the brief's figures (15 to 20 hours a month, 1,500 to 3,000 rupees per filing); **a model, not a measured result** |
 
-A public landing page lives at `/welcome` (scroll-scrubbed ledger film, English/Hindi/Kannada, light theme; see [`DESIGN_DIRECTION.md`](DESIGN_DIRECTION.md) and [`docs/LANDING_QA.md`](docs/LANDING_QA.md)). The [presentation deck](apps/ca-workbench-web/public/deck/slides.html) has its screenshots and diagrams alongside it.
+A public landing page lives at `/welcome` (a short ledger film, English/Hindi/Kannada, light theme; see the [design direction](docs/DESIGN.md) and [`docs/LANDING_QA.md`](docs/LANDING_QA.md)). The [presentation deck](apps/ca-workbench-web/public/deck/slides.html) has its screenshots and diagrams alongside it.
 
 The November 2026 research context includes deferred buyer deductions on late micro and small supplier payments (Income-tax Act s.43B(h), MSMED Act s.15), missing input tax credit and short notice reply windows (GST DRC-01C), and overdue receivables. The Union Budget 2026–27 TReDS mandate for CPSE buyers is market context. See the [compliance rules and boundaries](docs/COMPLIANCE.md), [notice reply routes](docs/NOTICES.md) and [cash assumptions](docs/CASH.md).
 
@@ -651,7 +651,7 @@ The November 2026 research context includes deferred buyer deductions on late mi
 | 6a | API gateway, HITL gate, mock portal, audit chain | ✅ done |
 | 4 | Payments logic (split, trust score, ledgers, Tally XML) | ✅ core done · UI and UPI rails pending |
 | 2 | MCP mesh | ✅ done on mock backends · draft generators included |
-| 3 | Five agents | ✅ done · `ClaudeLlm` adapter written and tested with a fake client, **not yet run against the live API** · pgvector/BM25 RAG pending |
+| 3 | Five agents | ✅ done · runs live on Lyzr Studio agents (Claude Sonnet 5.5) for Ask Kosh and bill reading; the direct Anthropic adapter is tested with a fake client · pgvector/BM25 RAG pending |
 | 0 | Postgres RLS, persistence, compose, CI | ✅ done and tested live (RLS, restart survival, per-tenant audit chain) |
 | 5 | Labour Form A/B · e-MOA / e-AOA · Form 16 | ✅ done on synthetic samples · parsing is for labelled text, not arbitrary PDF layouts; legal text needs CA/CS review |
 | 6b | Next.js CA workbench · mock portal UI | ✅ 24 destinations across six groups, including the generated Clients matrix, GSTR-2B import and matching, Compliance, Cash and funding, and audit verification · standalone mock portal UI pending |
@@ -674,6 +674,14 @@ The November 2026 research context includes deferred buyer deductions on late mi
 * The HSN rate table is intentionally empty (returns `NOT_FOUND`) rather than guessing rates.
 * The report's settlement example is internally inconsistent (₹2,370 of deductions against a quoted ₹97,820 credit); the engine follows the arithmetic (₹97,630).
 * The §17(5) blocked-credit check is a heuristic until a CA signs off the full HSN list.
+
+---
+
+## Contributing and license
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and follow the [code of conduct](CODE_OF_CONDUCT.md). Report security problems privately as described in [SECURITY.md](SECURITY.md). Kosh AI is released under the [MIT License](LICENSE).
+
+Built by team a1pha for GAVS Tech4Bharat 2026: Harshavardhan K, Sanjjith B, Loktrishal Kanuparthy and Cholan Kinnera.
 
 ---
 

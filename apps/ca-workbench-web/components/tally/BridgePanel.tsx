@@ -28,7 +28,7 @@ export function BridgePanel({ token, company, children }: { token: string; compa
         <button disabled={busy || loading} onClick={() => run(async () => { await refresh(true); return ""; })}>Refresh bridges</button>
       </div>
       <div ref={result} tabIndex={-1} aria-live="polite">{code && <>
-        <p>Single-use code ? expires in 15 minutes. Treat it like a password.</p><code className="tally-code">{code}</code>
+        <p>Single-use code &middot; expires in 15 minutes. Treat it like a password.</p><code className="tally-code">{code}</code>
         <div className="tally-actions">
           <button disabled={busy} onClick={() => run(async () => { await navigator.clipboard.writeText(code); return "Pairing code copied."; }, result)}>Copy pairing code</button>
           <button disabled={busy} onClick={() => setPairing(undefined)}>Hide code</button>
@@ -37,8 +37,8 @@ export function BridgePanel({ token, company, children }: { token: string; compa
       {loading && <TallySkeleton label="Loading bridges…" />}
       {error && <p role="status">Could not load bridges: {error}</p>}
       {!!bridges?.length && <ul className="tally-list">{bridges.map(bridge => <li key={bridge.bridge_id}>
-        <strong>{bridge.company}</strong> ? {bridge.revoked ? "Revoked" : bridge.paired ? "Paired" : "Waiting for pairing"}
-        <small>{bridge.host || "Computer not paired"} ? Last seen: {bridge.last_seen ? new Date(bridge.last_seen).toLocaleString() : "Never"}</small>
+        <strong>{bridge.company}</strong> &middot; {bridge.revoked ? "Revoked" : bridge.paired ? "Paired" : "Waiting for pairing"}
+        <small>{bridge.host || "Computer not paired"} &middot; Last seen: {bridge.last_seen ? new Date(bridge.last_seen).toLocaleString() : "Never"}</small>
         <button disabled={busy || bridge.revoked} onClick={() => run(async () => {
           await tallyApi.revokeBridge(bridge.bridge_id, token);
           setPairing(undefined);
