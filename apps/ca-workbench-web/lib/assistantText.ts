@@ -45,7 +45,7 @@ export const ASSISTANT: Record<Lang, Copy> = {
     topics: { owner: "GST की स्थिति · बनाया गया डेमो डेटा", books: "बही के नतीजे", client: "ग्राहक का रिकॉर्ड · बनाया गया डेमो डेटा", matrix: "दिख रहे ग्राहक · बनाया गया डेमो डेटा" },
     labels: {
       tax_payable: "देय टैक्स", due_date: "GST की आख़िरी तारीख़", days_left: "रिटर्न भरने के लिए बचे दिन", missing_bills: "गायब सप्लायर बिल", mismatched_bills: "मेल न खाने वाले बिल",
-      cash_coverage: "नकद खाते से चुकाया जा सकने वाला हिस्सा", client_name: "ग्राहक का नाम", gstin: "GSTIN नंबर", net_gst_payable: "कुल देय GST", exceptions: "खुली समस्याएँ",
+      cash_coverage: "नकद खाते से चुकाया जा सकने वाला हिस्सा", client_name: "ग्राहक का नाम", gstin: "GSTIN नंबर", net_gst_payable: "शुद्ध देय GST", exceptions: "खुली समस्याएँ",
       ready_to_file: "रिटर्न भरने के लिए तैयार", exact: "पूरी तरह मेल खाते बिल", fuzzy: "बिल नंबर में टाइपो", mismatch: "मेल न खाने वाला टैक्स", missing_2b: "2B में गायब बिल",
       eligible_itc: "योग्य ITC", deferred_itc: "रुका हुआ ITC", visible_clients: "दिख रहे ग्राहक", ready_clients: "रिटर्न भरने के लिए तैयार ग्राहक",
       trial_balance: "ट्रायल बैलेंस का मिलान", net_profit: "शुद्ध लाभ या नुकसान", surplus: "अधिशेष या घाटा", savings: "बचत या कमी",
