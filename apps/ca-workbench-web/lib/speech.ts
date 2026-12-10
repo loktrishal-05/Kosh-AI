@@ -30,6 +30,10 @@ export function bestVoice<T extends { lang: string }>(voices: readonly T[], lang
   const exact = speechLanguage(lang).toLowerCase();
   return voices.find(voice => tag(voice) === exact) ?? voices.find(voice => tag(voice).split("-")[0] === lang);
 }
+/** True only when the device lists voices and none speaks this language; an empty list may still be loading. */
+export function noVoiceFor<T extends { lang: string }>(voices: readonly T[], lang: Lang) {
+  return voices.length > 0 && !bestVoice(voices, lang);
+}
 export function speechText(text: string) {
   return text
     .replace(/!?(?:\[([^\]]+)\])\([^\n)]*\)/g, "$1")
