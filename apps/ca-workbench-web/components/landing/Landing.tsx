@@ -11,7 +11,7 @@ const REPO = "https://github.com/loktrishal-05/Kosh-AI";
 const FILM = "/media/hero-film.mp4";
 const POSTER = "/media/hero-poster.webp";
 /** Measured figures behind the proof row; their sources are spelled out in `proofNote`. */
-const PROOF = [1115, 3, 137, 3];
+const PROOF = [1116, 3, 137, 3];
 
 function KMark() {
   return (
