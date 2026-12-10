@@ -134,6 +134,13 @@ def test_photo_budget_is_shared_across_instances_and_replays_do_not_use_it(monke
     assert len(sent) == 1
 
 
+def test_app_secret_pasted_with_a_newline_still_verifies(monkeypatch):
+    # Production returned 401 to every Meta delivery on 10 Dec; a stray newline in the env value is enough to cause it.
+    monkeypatch.delenv("TAXSETU_WA_LIVE", raising=False)
+    monkeypatch.setenv("WHATSAPP_APP_SECRET", WA_SECRET.decode() + "\n")
+    assert post(TestClient(create_app(SECRET)), "wamid.env-secret").status_code == 200
+
+
 def test_graph_never_sends_its_token_to_an_unrecognized_media_host():
     def reply(req):
         assert req.url.host == "graph.facebook.com"

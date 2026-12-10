@@ -60,7 +60,7 @@ def _recon_reason(status: str, invoice: recon.Inv, matched: recon.Inv | None) ->
 
 def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=None) -> FastAPI:
     secret = secret or os.environ.get("HITL_SIGNING_SECRET", "dev-only-change-me").encode()
-    wa_secret = wa_secret or os.environ.get("WHATSAPP_APP_SECRET", "").encode()
+    wa_secret = wa_secret or os.environ.get("WHATSAPP_APP_SECRET", "").strip().encode()  # a pasted newline breaks every signature
     drafts, audit = store.from_env()      # Postgres (RLS) when DATABASE_URL_APP is set, else in-memory
     if drafts is not None and secret == b"dev-only-change-me":
         raise RuntimeError("refusing to run on Postgres with the default HITL_SIGNING_SECRET: tokens would be forgeable")

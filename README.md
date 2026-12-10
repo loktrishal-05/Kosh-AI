@@ -12,7 +12,7 @@ Multi-client workbench for the CA · trilingual explanations for the owner · hu
 ![money](https://img.shields.io/badge/money-Decimal%20only-0b6b57)
 ![filing](https://img.shields.io/badge/filing-simulated-b60205)
 
-<p align="center"><a href="https://taxsetu-workbench.vercel.app/welcome"><b>Open the live app: https://taxsetu-workbench.vercel.app/welcome</b></a><br>Public, no Vercel account needed. On the sign-in page, click <b>Demo admin: sign in with one click</b>.</p>
+<p align="center"><a href="https://kosh-ai-app.vercel.app/welcome"><b>Open the live app: https://kosh-ai-app.vercel.app/welcome</b></a><br>Public, no Vercel account needed. On the sign-in page, click <b>Demo admin: sign in with one click</b>.</p>
 
 </div>
 
@@ -28,11 +28,11 @@ Kosh AI is the prototype for problem 3.1 in the MSME Finance and Compliance them
 
 | Start here | What to open |
 |------------|--------------|
-| Try the hosted prototype | Open the [live workbench](https://taxsetu-workbench.vercel.app) and select **Demo admin: sign in with one click**. The shared workspace uses generated data. |
+| Try the hosted prototype | Open the [live workbench](https://kosh-ai-app.vercel.app) (the older taxsetu-workbench.vercel.app address still works) and select **Demo admin: sign in with one click**. The shared workspace uses generated data. |
 | Follow the demo | Watch the [captioned video walkthrough](docs/assets/offline-demo.mp4) or follow the [timed demo script](docs/DEMO_SCRIPT.md). The [web deck](apps/ca-workbench-web/public/deck/slides.html) provides supporting slides. |
 | Inspect the evidence | See the [submission notes](docs/PROTOTYPE_SUBMISSION.md), [AI evaluation](docs/LIVE_CLAUDE.md), and [verified application CI run](https://github.com/loktrishal-05/Kosh-AI/actions/runs/47639170441). |
 
-On 10 December, `main` passed 1,109 Python tests (5 skipped) and 180 workbench tests. The hosted application passed all 46 production smoke checks and all nine browser scenarios. The public demo uses reminder drafts and simulated filing. Integration tests cover the [private WhatsApp test-send path](docs/WHATSAPP.md). A live Meta test delivery still needs verification.
+On 10 December, `main` passed 1,111 Python tests (5 skipped) and 180 workbench tests. The hosted application passed all 46 production smoke checks and all nine browser scenarios. The public demo uses reminder drafts and simulated filing. On 10 December a bill photo sent from a phone to the Meta WhatsApp test number came back as the checked card, and **Approve** staged exactly one batch for review ([live run](docs/WHATSAPP.md#live-phone-run-10-dec-2026)). Integration tests cover the WhatsApp path with a fake Graph API and Postgres.
 
 ## Workbench features and routes
 
@@ -465,7 +465,7 @@ default exists only for local development.
 ---
 
 ### Signing in (evaluation build)
-**Open https://taxsetu-workbench.vercel.app** (public: no Vercel account is needed; Vercel's own login only guards the long preview-style addresses). The workbench opens on a **sign-in page**. Click **Demo admin**: the username and password fill in on screen and the sign-in carries on by itself, landing on the workbench as "Demo Admin · OWNER (demo)"
+**Open https://kosh-ai-app.vercel.app** (public: no Vercel account is needed; Vercel's own login only guards the long preview-style addresses). The workbench opens on a **sign-in page**. Click **Demo admin**: the username and password fill in on screen and the sign-in carries on by itself, landing on the workbench as "Demo Admin · OWNER (demo)"
 (you can also type `demo.admin` / `Demo@2026`). One session is shared across the workbench, and **Sign out** clears it.
 
 ![Demo admin: the details fill in, then it signs in](docs/assets/signin-demo-filled.png)
@@ -534,9 +534,11 @@ flowchart LR
 ("paid sharma twenty five thousand for rent"), suggesting a ledger for the bank rows a person must still check, and reading a supplier bill photo into a purchase
 draft. The AI only **proposes**: every figure is re-validated by code (amounts, dates, GSTIN checksum, GST recomputed, printed total compared), a suggested ledger must
 come from the business's real ledgers and the row stays "needs your check", and nothing is approved without a person. It never runs on the public sandbox routes. The page
-says when AI is off. A hosted rehearsal on 6 December reported Groq for Ask Kosh and the bill reader. On 10 December the gateway's Lyzr adapter was run live against the team's Lyzr Studio agents (Claude Sonnet 5.5) from a local checkout: one grounded Hindi Ask Kosh answer and the 40-bill photo run below. The hosted deployment's `provider: lyzr` check follows the redeploy. Direct Claude results remain unverified. Ask Kosh falls back to rules if the model is unavailable or introduces a number absent from the screen. The [live-check harness](scripts/live_claude_check.py) passed 32 of 33 synthetic text cases with Groq’s `gpt-oss-120b`. [Run details](docs/LIVE_CLAUDE.md)
+says when AI is off. A hosted rehearsal on 6 December reported Groq for Ask Kosh and the bill reader. On 10 December the gateway's Lyzr adapter was run live against the team's Lyzr Studio agents (Claude Sonnet 5.5) from a local checkout: one grounded Hindi Ask Kosh answer and the 40-bill photo run below. On the hosted deployment the same day, a bill photo and Ask Kosh questions in English, Hindi and Kannada all reported `provider: lyzr`. The direct Anthropic API is not used. Ask Kosh falls back to rules if the model is unavailable or introduces a number absent from the screen. The [live-check harness](scripts/live_claude_check.py) passed 32 of 33 synthetic text cases with Groq’s `gpt-oss-120b`. [Run details](docs/LIVE_CLAUDE.md)
 
 **Bill photos on Lyzr.** On 10 December 2026 the Lyzr Studio invoice agent (Claude Sonnet 5.5) read the same 40 generated invoice images (seed 2026). It read supplier, GSTIN, invoice number, date, taxable value and printed total correctly on all 40; it left the rate empty on the 30 bills that print only CGST and SGST, and the app took that rate from the printed total, which must prove exactly one GST slab. Result: 40 of 40 accepted and correct, zero silent errors, zero request errors. These are synthetic images, not shop photos. [Run details](docs/LIVE_CLAUDE.md#bill-photos-on-lyzr-10-dec-2026-lyzr-studio-agent-claude-sonnet-55-synthetic-photos)
+
+**Public sample invoices on Lyzr.** Ten invoice images published as format samples by SleekBill, EZTax and IndiaFilings (A4, A5, A6, a 58 mm receipt; demo figures, not shop photos) gave zero silent errors. Eight mix several GST rates; on four of them the model read only the first line, and the printed-total check flagged all four before a draft could be staged. [Run details](docs/LIVE_CLAUDE.md#public-sample-invoices-on-lyzr-10-dec-2026-lyzr-studio-agent-claude-sonnet-55)
 
 **Bill-photo baseline.** On 2 December 2026, Groq `qwen/qwen3.8-27b` read 40 generated invoice images. After re-scoring with the updated app checks, 25 drafts were accepted and correct, 15 needed review and zero had silent errors. The real shop bill benchmark is pending. [Bill-photo run details](docs/LIVE_CLAUDE.md#bill-photo-baseline-2-dec-2026-groq-qwenqwen38-27b-synthetic-photos)
 
@@ -653,20 +655,20 @@ The November 2026 research context includes deferred buyer deductions on late mi
 | 0 | Postgres RLS, persistence, compose, CI | ✅ done and tested live (RLS, restart survival, per-tenant audit chain) |
 | 5 | Labour Form A/B · e-MOA / e-AOA · Form 16 | ✅ done on synthetic samples · parsing is for labelled text, not arbitrary PDF layouts; legal text needs CA/CS review |
 | 6b | Next.js CA workbench · mock portal UI | ✅ 24 destinations across six groups, including the generated Clients matrix, GSTR-2B import and matching, Compliance, Cash and funding, and audit verification · standalone mock portal UI pending |
-| 8 | Tally Assistant | ✅ previously verified on real TallyPrime 7.2 (Education mode) · production AI assist uses rules; Claude has yet to run live |
+| 8 | Tally Assistant | ✅ previously verified on real TallyPrime 7.2 (Education mode) · production AI assist runs on Lyzr Studio agents (Claude Sonnet 5.5), with Groq and rules as fallbacks |
 | 9 | Books from your notebook (single entry to double entry) | ✅ verified with hand-computed cases, 30 simulated shops and a ledger-by-ledger real TallyPrime match |
 | 7 | Live GSP / ERI integration | 🟡 GSTR-1/3B draft saving is simulator-tested. The read-only GSTR-2B check pulled 24 detailed B2B invoices from the Sandbox.co.in test environment (Dec 2023 test data, 9 Dec 2026) and reconciled them with generated purchases; the 2B response is real, the purchase side is generated. Filing and ERI remain simulated or pending. [Sandbox instructions](docs/GSP.md) |
-| 10 | Owner view (EN/HI/KN, read-aloud) and impact model | ✅ built on generated data · native review and a pilot pending |
+| 10 | Owner view (EN/HI/KN, read-aloud) and impact model | ✅ built on generated data · owner screens back-translated (55/55 rows kept their meaning) · native review and a pilot pending |
 | | Real accounts | ✅ admin-created accounts, scrypt passwords, `SECURITY DEFINER` lookup, migration 0008 applied |
 | | Ask Kosh | ✅ trilingual screen-grounded explanations with optional browser speech and rules fallback |
 
 **Known limitations — stated plainly**
 
 * Demo data is generated. The impact numbers are a model and still need a pilot. Discount rate defaults are illustrative.
-* Claude has yet to run live. The Groq evaluations cover synthetic text and generated bill images. The real shop bill benchmark is pending. [Run details](docs/LIVE_CLAUDE.md)
+* AI runs through Lyzr Studio agents (Claude Sonnet 5.5); the direct Anthropic API is not used. Bill evaluations cover 40 generated bills and 10 public sample invoices. The real shop bill benchmark is pending. [Run details](docs/LIVE_CLAUDE.md)
 * Filing in the demo is simulated. GSP draft saving is simulator-tested, and the separate read-only GSTR-2B check has a provider-format fixture. [GSP verification status](docs/GSP.md)
-* WhatsApp photo intake, Tally staging and operator-reviewed supplier template sends are tested with a fake Graph API and Postgres. The Meta test-number walkthrough and template delivery are pending. [WhatsApp setup](docs/WHATSAPP.md)
-* Statutory figures can differ between sources. Estimates carry “verify with your CA” guidance. Hindi and Kannada are first drafts awaiting [native review](docs/I18N_REVIEW.md). Free browser speech quality varies by device.
+* WhatsApp photo intake ran live on a Meta test number (one verified phone, unverified business, no billed messages). Supplier template delivery is still pending. A Twilio sandbox path exists as a fallback. [WhatsApp setup](docs/WHATSAPP.md)
+* Statutory figures can differ between sources. Estimates carry “verify with your CA” guidance. Hindi and Kannada were corrected after an AI-assisted read (16 meaning fixes) and the owner screens were back-translated; a [native-speaker review](docs/I18N_REVIEW.md) is still pending. Free browser speech quality varies by device, and Kannada read-aloud needs a device with a Kannada voice (the app says so when there is none).
 * Live audit requires an owner or CA account outside the shared demo workspace. TallyPrime was uninstalled after the earlier real-program checks. The live Tally tests (`tests/live`) require a local installation.
 * Production on Vercel uses Neon for admin-created accounts. [Password sign-in](docs/AUTH.md) has no password reset, MFA, or self-signup. Roadmap: enroll CA and owner accounts in TOTP with recovery codes and audited resets. Filing approval OTP is a separate control.
 * The HSN rate table is intentionally empty (returns `NOT_FOUND`) rather than guessing rates.
