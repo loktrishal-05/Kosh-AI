@@ -7,7 +7,7 @@ import { extractBillSummary, OWNER_APPROVAL, ownerBillFacts, ownerBillSpeech, ty
 import { LANGS, LISTEN, type Lang } from "../../lib/ownerText";
 import { WORKBENCH } from "../../lib/workbenchText";
 import { currentSession } from "../../lib/session";
-import { bestVoice, canSynthesize, speechLanguage, speechText, speechUtterance } from "../../lib/speech";
+import { bestVoice, canSynthesize, noVoiceFor, speechLanguage, speechText, speechUtterance } from "../../lib/speech";
 import { tallyApi, type Bill } from "../../lib/tallyApi";
 import { readTallyDrafts } from "../../lib/tallyDrafts";
 import { ViewState } from "../app/ViewState";
@@ -74,9 +74,11 @@ function OwnerApprovalContent({ lang, setLang }: { lang: Lang; setLang: (lang: L
     if (speaking) { stopSpeech(); return; }
     stopSpeech();
     try {
+      const voices = window.speechSynthesis?.getVoices?.() ?? [];
+      if (noVoiceFor(voices, lang)) { setSpeechFailed(true); return; }  // "Could not read this bill aloud on this device."
       const text = speechText(ownerBillSpeech(bill, lang));
       const u = speechUtterance(text, speechLanguage(lang));
-      const voice = bestVoice(window.speechSynthesis?.getVoices?.() ?? [], lang);
+      const voice = bestVoice(voices, lang);
       if (voice) u.voice = voice;
       utterance.current = u;
       u.onend = () => { if (utterance.current === u) setSpeaking(false); };

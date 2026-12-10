@@ -30,6 +30,7 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 - `ownerApproval` safeFootnote (Hindi, Kannada): restored the missing "or files a return". taxable, TOTAL\_MISMATCH, heldNote, askCaBtn, cannotApproveNote (Kannada): grammar and "held" instead of "reserved".
 - `workbenchText` statements, myBooks, noticeBooks (Kannada; statements also Hindi): financial statements and account books instead of spoken statements and reading books.
 - `noticeText` privacy (Kannada): the sentence said the notice does not upload itself; it now says the notice is not uploaded or saved.
+- `ownerText` late (new row, all languages): a past due date used to read "due in 0 days"; it now says how many days ago it was due. Please review this new wording.
 
 ## `ownerText.ts`
 
@@ -37,6 +38,7 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | --- | --- | --- | --- | --- | --- |
 | title | Your GST status | आपका GST हाल | ನಿಮ್ಮ GST ಸ್ಥಿತಿ | | |
 | due | Your GST return is due in {n} days ({d}). | आपका GST रिटर्न {n} दिन में भरना है ({d})। | ನಿಮ್ಮ GST ರಿಟರ್ನ್ ಅನ್ನು {n} ದಿನಗಳಲ್ಲಿ ಸಲ್ಲಿಸಬೇಕು ({d}). | | |
+| late | Your GST return was due on {d}, {n} days ago. Ask your CA to file it soon to limit the late fee. | आपका GST रिटर्न {d} को, यानी {n} दिन पहले भरना था। लेट फ़ीस कम रखने के लिए अपने CA से जल्दी भरवाएँ। | ನಿಮ್ಮ GST ರಿಟರ್ನ್ ಅನ್ನು {d} ರಂದು, ಅಂದರೆ {n} ದಿನಗಳ ಹಿಂದೆ ಸಲ್ಲಿಸಬೇಕಿತ್ತು. ವಿಳಂಬ ಶುಲ್ಕ ಕಡಿಮೆ ಮಾಡಲು ನಿಮ್ಮ CA ಅವರ ಮೂಲಕ ಬೇಗ ಸಲ್ಲಿಸಿ. | | |
 | ok | All good. There is nothing you need to do. | सब ठीक है। आपकी ओर से कुछ करना बाकी नहीं। | ಎಲ್ಲವೂ ಸರಿಯಾಗಿದೆ. ನೀವು ಏನೂ ಮಾಡಬೇಕಿಲ್ಲ. | | |
 | missing | {n} supplier bills are not in the government record. We have reminded the suppliers. Until they file, you may lose input credit. | {n} सप्लायर के बिल सरकारी रिकॉर्ड में नहीं दिख रहे। हमने सप्लायर को याद दिलाया है। जब तक वे रिटर्न नहीं भरते, आपका इनपुट क्रेडिट रुक सकता है। | {n} ಪೂರೈಕೆದಾರರ ಬಿಲ್‌ಗಳು ಸರ್ಕಾರದ ದಾಖಲೆಯಲ್ಲಿ ಕಾಣಿಸುತ್ತಿಲ್ಲ. ನಾವು ಪೂರೈಕೆದಾರರಿಗೆ ನೆನಪಿಸಿದ್ದೇವೆ. ಅವರು ರಿಟರ್ನ್ ಸಲ್ಲಿಸುವವರೆಗೆ ನಿಮ್ಮ ಇನ್‌ಪುಟ್ ಕ್ರೆಡಿಟ್ ತಡೆಯಾಗಬಹುದು. | | |
 | mismatch | {n} bills have a different amount or number. Your CA will check them. | {n} बिलों में रकम या नंबर मेल नहीं खा रहा। आपका CA इन्हें जाँचेगा। | {n} ಬಿಲ್‌ಗಳಲ್ಲಿ ಮೊತ್ತ ಅಥವಾ ಸಂಖ್ಯೆ ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ. ನಿಮ್ಮ CA ಅವುಗಳನ್ನು ಪರಿಶೀಲಿಸುತ್ತಾರೆ. | | |

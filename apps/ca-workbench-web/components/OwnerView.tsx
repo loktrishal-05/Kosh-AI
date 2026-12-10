@@ -6,7 +6,7 @@ import { LANGS, LISTEN, ownerCards, ownerTitle, type Lang } from "../lib/ownerTe
 import { OWNER_APPROVAL } from "../lib/ownerApproval";
 import { useAssistantFacts, useWorkbenchLanguage } from "../lib/assistantContext";
 import { ownerFacts } from "../lib/assistantFacts";
-import { speechLanguage, speechUtterance } from "../lib/speech";
+import { bestVoice, noVoiceFor, speechLanguage, speechUtterance } from "../lib/speech";
 import { WORKBENCH } from "../lib/workbenchText";
 import { ViewState } from "./app/ViewState";
 
@@ -19,15 +19,17 @@ function OwnerContent({ lang, setLang }: { lang: Lang; setLang: (lang: Lang) => 
   const t = WORKBENCH[lang], utterance = useRef<SpeechSynthesisUtterance | null>(null);
   const [idx, setIdx] = useState(Math.min(1, clients.length - 1)), [today] = useState(() => new Date());
   const [canSpeak, setCanSpeak] = useState(false), [speaking, setSpeaking] = useState("");
-  const [failed, setFailed] = useState<{ id: string; text: string } | null>(null);
+  const [failed, setFailed] = useState<{ id: string; text: string } | null>(null), [noVoice, setNoVoice] = useState(false);
   useEffect(() => { setCanSpeak("speechSynthesis" in window); return () => { utterance.current = null; if ("speechSynthesis" in window) window.speechSynthesis.cancel(); }; }, []);
   const c = clients[idx];
   useAssistantFacts(useMemo(() => ownerFacts(c, today), [c, today]));
-  function stop() { utterance.current = null; window.speechSynthesis?.cancel(); setSpeaking(""); setFailed(null); }
+  function stop() { utterance.current = null; window.speechSynthesis?.cancel(); setSpeaking(""); setFailed(null); setNoVoice(false); }
   function listen(id: string, text: string) {
     const wasSpeaking = speaking === id; stop(); if (wasSpeaking) return;
     try {
-      const u = speechUtterance(text, speechLanguage(lang)); utterance.current = u;
+      const voices = window.speechSynthesis.getVoices();
+      if (noVoiceFor(voices, lang)) { setNoVoice(true); return; }
+      const u = speechUtterance(text, speechLanguage(lang)), voice = bestVoice(voices, lang); if (voice) u.voice = voice; utterance.current = u;
       u.onend = () => { if (utterance.current === u) setSpeaking(""); };
       u.onerror = () => { if (utterance.current === u) { setSpeaking(""); setFailed({ id, text }); } };
       setSpeaking(id); window.speechSynthesis.speak(u);
@@ -52,7 +54,7 @@ function OwnerContent({ lang, setLang }: { lang: Lang; setLang: (lang: Lang) => 
       {canSpeak && <button type="button" className="owner-listen" aria-pressed={speaking === k.id} onClick={() => listen(k.id, k.text)}>{LISTEN[lang][speaking === k.id ? 1 : 0]}</button>}
     </li>)}</ul>
     {failed && <div className="panel empty" role="alert"><p>{t.speechError}</p><button type="button" onClick={() => listen(failed.id, failed.text)}>{t.retry}</button></div>}
-    {!canSpeak && <p className="footnote">{t.speechUnavailable}</p>}
+    {(!canSpeak || noVoice) && <p className="footnote" role="status">{t.speechUnavailable}</p>}
     <p className="footnote">{t.ownerNote}</p>
   </section>;
 }

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bestVoice, canSynthesize, recognitionConstructor, speechLanguage, speechText, startRecognition } from "./speech.ts";
+import { bestVoice, canSynthesize, noVoiceFor, recognitionConstructor, speechLanguage, speechText, startRecognition } from "./speech.ts";
 
 test("speech maps the workbench languages and prefers exact voices before language fallbacks", () => {
   assert.deepEqual([speechLanguage("en"), speechLanguage("hi"), speechLanguage("kn")], ["en-IN", "hi-IN", "kn-IN"]);
@@ -8,6 +8,10 @@ test("speech maps the workbench languages and prefers exact voices before langua
   assert.equal(bestVoice([fallback, other, exact], "hi"), exact);
   assert.equal(bestVoice([fallback, other], "hi"), fallback);
   assert.equal(bestVoice([fallback, other], "kn"), undefined);
+  // A Windows Chrome with a Hindi but no Kannada voice must say so instead of speaking Kannada with nothing.
+  assert.equal(noVoiceFor([fallback, other], "kn"), true);
+  assert.equal(noVoiceFor([fallback, other], "hi"), false);
+  assert.equal(noVoiceFor([], "kn"), false);
 });
 
 test("speech strips markup and emoji while keeping rupees and Indic text", () => {

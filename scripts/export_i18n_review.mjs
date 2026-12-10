@@ -39,6 +39,7 @@ const catalogs = {
 // Owner formatters interpolate their arguments directly. Pass named markers to show the templates.
 const ownerMarkers = {
   due: ["{n}", "{d}"],
+  late: ["{n}", "{d}"],
   missing: ["{n}"],
   mismatch: ["{n}"],
   cash: ["{p}"],
@@ -142,6 +143,7 @@ function renderPacket() {
     "- `ownerApproval` safeFootnote (Hindi, Kannada): restored the missing \"or files a return\". taxable, TOTAL\\_MISMATCH, heldNote, askCaBtn, cannotApproveNote (Kannada): grammar and \"held\" instead of \"reserved\".",
     "- `workbenchText` statements, myBooks, noticeBooks (Kannada; statements also Hindi): financial statements and account books instead of spoken statements and reading books.",
     "- `noticeText` privacy (Kannada): the sentence said the notice does not upload itself; it now says the notice is not uploaded or saved.",
+    "- `ownerText` late (new row, all languages): a past due date used to read \"due in 0 days\"; it now says how many days ago it was due. Please review this new wording.",
     "",
     ...reviewTables.flatMap(({ file, rows }) => [
       `## \`${file}\``,
