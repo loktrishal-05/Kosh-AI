@@ -145,6 +145,63 @@ def test_graph_never_sends_its_token_to_an_unrecognized_media_host():
             whatsapp_routes.Graph(cfg, client).image("4321")
 
 
+SID, TWILIO_TOKEN, SANDBOX = "AC" + "0" * 32, "twilio-test-token", "14155238886"
+MEDIA = f"https://api.twilio.com/2010-04-01/Accounts/{SID}/Messages/MM1/Media/ME1"
+
+
+def post_twilio(client, sid, *, token=TWILIO_TOKEN, **fields):
+    form = {"AccountSid": SID, "MessageSid": sid, "From": f"whatsapp:+{OWNER}", "To": f"whatsapp:+{SANDBOX}", "NumMedia": "0", **fields}
+    sig = whatsapp_routes.twilio_signature(token, "https://taxsetu-ai.vercel.app" + whatsapp_routes.TWILIO_PATH, form)
+    return client.post(whatsapp_routes.TWILIO_PATH, data=form, headers={"X-Twilio-Signature": sig})
+
+
+def test_twilio_sandbox_photo_and_numbered_reply_stage_one_batch(monkeypatch, live):
+    headers, _ = live
+    for name, value in {"TWILIO_ACCOUNT_SID": SID, "TWILIO_AUTH_TOKEN": TWILIO_TOKEN, "TAXSETU_TWILIO_NUMBER": "+" + SANDBOX}.items():
+        monkeypatch.setenv(name, value)
+    sent = []
+
+    def reply(req):
+        assert req.url.host == "api.twilio.com" and req.headers["authorization"].startswith("Basic ")
+        if req.method == "GET":
+            assert str(req.url) == MEDIA
+            return httpx.Response(200, content=PHOTO, headers={"content-type": "image/png"})
+        assert req.url.path.endswith(f"/Accounts/{SID}/Messages.json")
+        form = dict(httpx.QueryParams(req.content.decode()))
+        assert form["To"] == f"whatsapp:+{OWNER}" and form["From"] == f"whatsapp:+{SANDBOX}"
+        sent.append(form["Body"])
+        return httpx.Response(201, json={"sid": "SMreply"})
+
+    monkeypatch.setattr(tally_routes, "get_llm", lambda: SimpleNamespace(extract_bill=lambda text, image, mime: BILL))
+    twilio_type = whatsapp_routes.Twilio
+    fake = httpx.Client(transport=httpx.MockTransport(reply))
+    monkeypatch.setattr(whatsapp_routes, "Twilio", lambda config, _, sid: twilio_type(config, fake, sid))
+    client = TestClient(create_app(SECRET, WA_SECRET))
+
+    assert post_twilio(client, "MM1", token="wrong", NumMedia="1", MediaUrl0=MEDIA).status_code == 401
+    assert post_twilio(client, "SM0", Body="1").status_code == 200 and "no open bill card" in sent[-1]
+    assert post_twilio(client, "MM1", NumMedia="1", MediaUrl0=MEDIA).status_code == 200
+    assert "Example Traders" in sent[-1] and "Reply 1 to Approve" in sent[-1]
+    assert post_twilio(client, "MM1", NumMedia="1", MediaUrl0=MEDIA).status_code == 200 and len(sent) == 2  # replay
+    assert post_twilio(client, "SM1", Body="1").status_code == 200 and "staged in Tally Approvals" in sent[-1]
+    assert post_twilio(client, "SM2", Body="1").status_code == 200 and "no open bill card" in sent[-1]
+    batches = client.get("/api/v1/tally/batches", headers=headers).json()["batches"]
+    assert len(batches) == 1 and batches[0]["status"] == "PENDING_APPROVAL"
+
+
+def test_twilio_signature_matches_the_documented_example():
+    form = {"Digits": "1234", "To": "+18005551212", "From": "+14158675310", "Caller": "+14158675310", "CallSid": "CA1234567890ABCDE"}
+    assert whatsapp_routes.twilio_signature("12345", "https://example.com/myapp.php?foo=1&bar=2", form) == "L/OH5YylLD5NRKLltdqwSvS0BnU="
+
+
+def test_twilio_media_must_come_from_the_configured_account():
+    cfg = whatsapp_routes.Config(TWILIO_TOKEN, SANDBOX, OWNER, str(uuid.uuid4()), "Demo Company", "29", "v23.0")
+    twilio = whatsapp_routes.Twilio(cfg, httpx.Client(transport=httpx.MockTransport(lambda req: pytest.fail("no fetch"))), SID)
+    for url in (MEDIA.replace(SID, "AC" + "1" * 32), "https://evil.example/2010-04-01/Accounts/" + SID + "/Messages/MM1", None):
+        with pytest.raises(HTTPException, match="JPG or PNG"):
+            twilio.image(url)
+
+
 @pytest.fixture
 def supplier_live(monkeypatch, live):
     headers, tenant = live
