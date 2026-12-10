@@ -399,3 +399,37 @@ def test_the_on_server_model_suggests_ledgers_without_any_key_and_cannot_read_bi
     assert "Office Expenses" in [l["ledger"] for l in tea["lines"]] and "NEEDS_REVIEW" in tea["flags"] and any(f.startswith("AI_SUGGESTED") for f in tea["flags"])
     bill = client.post("/api/v1/tally/invoice", headers=tok(t), json={"text": "Gupta Traders invoice GT/77"})
     assert bill.status_code == 503                                          # only Claude can read a bill; the local model never pretends to
+
+
+def test_paid_bill_reads_are_limited_per_tenant_per_hour(client, monkeypatch):
+    monkeypatch.setattr(TR, "BILL_READS_PER_HOUR", 2)
+    llm = use_llm(monkeypatch, FakeLlm(bill=BILL))
+    t, body = str(uuid.uuid4()), {"text": "bill", "state_code": "29"}
+    for _ in range(2):
+        assert client.post("/api/v1/tally/invoice", headers=tok(t), json=body).status_code == 200
+    denied = client.post("/api/v1/tally/invoice", headers=tok(t), json=body)
+    assert denied.status_code == 429 and int(denied.headers["Retry-After"]) > 0
+    assert llm.calls.count("bill") == 2                                                          # refused before the provider is called
+    assert client.post("/api/v1/tally/invoice", headers=tok(str(uuid.uuid4())), json=body).status_code == 200   # other tenants keep their own budget
+
+
+def test_paid_entry_and_statement_help_share_one_hourly_budget(client, monkeypatch):
+    monkeypatch.setattr(TR, "ASSIST_CALLS_PER_HOUR", 2)
+    use_llm(monkeypatch, FakeLlm(entry={"amount": "25000", "direction": "paid", "party": "Sharma", "head": "Rent Paid"}))
+    t, text = str(uuid.uuid4()), {"text": "paid sharma twenty five thousand for rent", "today": "2026-11-09"}
+    assert client.post("/api/v1/tally/entry", headers=tok(t), json=text).status_code == 200
+    assert client.post("/api/v1/tally/bank-statement", headers=tok(t), json={"csv": CSV}).status_code == 200
+    denied = client.post("/api/v1/tally/entry", headers=tok(t), json=text)
+    assert denied.status_code == 429 and int(denied.headers["Retry-After"]) > 0
+
+
+def test_rules_only_and_on_server_model_are_never_limited(client, monkeypatch):
+    monkeypatch.setattr(TR, "ASSIST_CALLS_PER_HOUR", 1)
+    t, text = str(uuid.uuid4()), {"text": "paid sharma rent 1000", "today": "2026-11-09"}
+    for _ in range(3):
+        assert client.post("/api/v1/tally/entry", headers=tok(t), json=text).status_code == 200      # no AI configured
+    local = FakeLlm(suggestions={})
+    local.provider = "local"
+    use_llm(monkeypatch, local)
+    for _ in range(3):
+        assert client.post("/api/v1/tally/bank-statement", headers=tok(t), json={"csv": CSV}).status_code == 200

@@ -348,7 +348,7 @@ erDiagram
 | Edit-after-approval swap | Edit re-hashes the draft and voids the OTP; portal re-checks HMAC over the hash | adversarial suite |
 | Cross-tenant read / write | RLS + same error for missing vs foreign drafts. Demo credentials sign into a fixed demo tenant and must be disabled in the isolated pilot. | `test_rls_isolation`, `test_the_demo_session_cannot_read_or_write_another_tenants_book` |
 | Browser content injection | Enforced workbench CSP restricts resource origins. Inline scripts and styles remain allowed for hydration and styling. | `lib/securityHeaders.test.ts` |
-| Paid model request bursts | Tenant-scoped hourly budgets: 30 Ask Kosh model calls and 20 signed WhatsApp photo attempts. Apply migration 0011 for shared counters across gateway instances. | Assistant and WhatsApp API tests |
+| Paid model request bursts | Tenant-scoped hourly budgets: 30 Ask Kosh model calls, 20 signed WhatsApp photo attempts, 30 workbench bill-photo reads and 60 AI-assisted typed entries or bank statements. Apply migration 0011 for shared counters across gateway instances. | Assistant, WhatsApp and Tally API tests |
 | Audit tampering | SHA-256 hash chain, `verify()`; append-only grants | adversarial suite |
 | Duplicate bill / duplicate EWB | Composite dedup hash checked before posting or generating | agents tests |
 | Supplier-chasing loop | The engine and mock tool cap drafts. Live rehearsal sends require a private CA/owner session, an opted-in test contact and a Postgres-enforced three-attempt limit with 48-hour spacing. | Agent and WhatsApp API tests |

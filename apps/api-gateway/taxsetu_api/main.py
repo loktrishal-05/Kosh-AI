@@ -360,7 +360,7 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
 
     from . import supplier_reminders, whatsapp_routes
     tally = tally_store.MemoryTally() if drafts is None else tally_store.PgTally(drafts.pg)
-    tally_routes.mount(app, secret=secret, gate=gate, who=who, need=need, tally=tally)
+    tally_routes.mount(app, secret=secret, gate=gate, who=who, need=need, tally=tally, budget=request_budget)
     whatsapp_routes.mount(app, wa_secret, tally, request_budget)
     supplier_reminders.mount(app, need, drafts.pg if drafts is not None else None)
     books_routes.mount(app, gate=gate, need=need, books=books_store.MemoryBooks() if drafts is None else books_store.PgBooks(drafts.pg))
