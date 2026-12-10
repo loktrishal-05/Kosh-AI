@@ -363,6 +363,19 @@ def test_a_cgst_half_rate_is_doubled_only_when_the_printed_total_proves_it(clien
     use_llm(monkeypatch, FakeLlm(bill={**BILL, "rate": "9", "total_amount": "10,900.00"}))     # total says 9% really was printed: not a slab, ask
     r = client.post("/api/v1/tally/invoice", headers=tok(str(uuid.uuid4())), json={"text": "bill", "state_code": "29"}).json()
     assert r["draft"] is None and r["questions"]
+
+
+@pytest.mark.parametrize("total,ok", [("11,800.00", True), ("10,000.00", False), ("11,111.00", False), ("", False)])
+def test_a_missing_rate_is_taken_only_from_a_single_slab_the_printed_total_proves(client, monkeypatch, total, ok):
+    # Bills that print only CGST and SGST make a careful reader leave the total rate empty. A slab is used only if the
+    # printed total proves exactly one non-zero slab; a zero-GST total, a non-slab total or no total still asks a person.
+    use_llm(monkeypatch, FakeLlm(bill={**BILL, "rate": "", "total_amount": total}))
+    r = client.post("/api/v1/tally/invoice", headers=tok(str(uuid.uuid4())), json={"text": "bill", "state_code": "29"}).json()
+    if ok:
+        assert "RATE_FROM_CGST_SGST" in r["flags"] and not r["questions"]
+        assert {l["amount"] for l in r["draft"]["lines"] if l["ledger"] == "Input CGST"} == {"900.00"}
+    else:
+        assert r["draft"] is None and r["questions"]
     use_llm(monkeypatch, FakeLlm(bill={**BILL, "rate": "9", "total_amount": ""}))              # no total to prove it: ask
     r = client.post("/api/v1/tally/invoice", headers=tok(str(uuid.uuid4())), json={"text": "bill", "state_code": "29"}).json()
     assert r["draft"] is None and r["questions"]

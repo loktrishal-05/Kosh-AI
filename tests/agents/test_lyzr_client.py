@@ -15,7 +15,8 @@ def test_lyzr_adapter_uploads_bill_image_and_routes_to_invoice_agent(monkeypatch
     def handler(req):
         seen.append({"url": str(req.url), "auth": req.headers.get("x-api-key"), "content": req.content})
         if req.url.path.endswith("/v3/assets/upload"):
-            return httpx.Response(200, json={"asset_id": "asset-99"})
+            assert b'name="files"' in req.content          # Lyzr rejects any other field name with 422
+            return httpx.Response(200, json={"results": [{"success": True, "asset_id": "asset-99", "type": "image"}]})
         payload = {**{k: "val" for k in BILL_KEYS}, "supplier_name": "Rao Traders", "taxable": "10000", "rate": "18", "total_amount": "11800"}
         return httpx.Response(200, json={"status": "success", "agent_response": f"```json\n{json.dumps(payload)}\n```"})
 

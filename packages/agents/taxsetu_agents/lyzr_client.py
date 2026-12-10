@@ -74,11 +74,14 @@ class LyzrMessages:
         r = httpx.post(
             f"{self.base_url}/v3/assets/upload",
             headers={"x-api-key": self.key},
-            files={"file": (f"bill.{ext}", raw, media_type)},
+            files={"files": (f"bill.{ext}", raw, media_type)},
             timeout=self.timeout,
         )
         r.raise_for_status()
         data = r.json()
+        results = data.get("results") if isinstance(data, dict) else None
+        if isinstance(results, list) and results and isinstance(results[0], dict):
+            data = results[0]                    # live API: {"results": [{"success": true, "asset_id": ...}]}
         asset_id = data.get("asset_id") or data.get("id") or ""
         if not asset_id:
             raise ValueError("Lyzr asset upload returned no asset_id")

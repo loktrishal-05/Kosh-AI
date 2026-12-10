@@ -1,6 +1,6 @@
 # Kosh AI demo script
 
-GAVS Tech4Bharat · MSME Finance and Compliance · problem 3.1 (Agentic AI) · Prototype deadline 13 December 2026, 11:59 p.m. IST · On-site final 27 December 2026.
+GAVS Tech4Bharat · MSME Finance and Compliance · problem 3.1 (Agentic AI) · Prototype deadline 15 December 2026, 11:59 p.m. IST · On-site final 27 December 2026.
 
 ## The one story
 

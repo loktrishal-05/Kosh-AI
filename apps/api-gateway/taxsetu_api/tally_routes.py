@@ -84,15 +84,22 @@ def bill_to_draft(raw: dict, ctx) -> dict:
     questions = []
     clean = lambda s, n: "".join(ch for ch in str(s or "") if ch.isprintable())[:n].strip()
     supplier, inv_no = clean(raw.get("supplier_name"), 60), clean(raw.get("invoice_no"), 16)
+    printed = clean(raw.get("total_amount"), 20).replace(",", "")
+    rate_flags = []
     try:
         taxable = d(clean(raw.get("taxable"), 20).replace(",", ""))
-        rate = d(clean(raw.get("rate"), 8).replace("%", ""))
+        rate_text = clean(raw.get("rate"), 8).replace("%", "")
+        if not rate_text and taxable.is_finite() and taxable > 0:
+            # A bill that prints only CGST and SGST has no total rate to copy, so a careful reader leaves it empty.
+            # Use a slab only when the printed total proves exactly one non-zero slab; the model still computes nothing.
+            proved = [s for s in GST_SLABS if s > 0 and abs(d(printed) - r2(taxable + taxable * s / 100)) <= 1]
+            if len(proved) == 1:
+                rate_text, rate_flags = str(proved[0]), ["RATE_FROM_CGST_SGST"]
+        rate = d(rate_text)
         if not taxable.is_finite() or taxable <= 0 or not rate.is_finite():
             raise ValueError("unreadable")
     except (InvalidOperation, ValueError, TypeError):
         return {"extracted": raw, "draft": None, "flags": [], "questions": ["I could not read the taxable amount and GST rate on this bill. Please type them in."]}
-    printed = clean(raw.get("total_amount"), 20).replace(",", "")
-    rate_flags = []
     # Intra-state bills print CGST and SGST separately, and a reader often copies the CGST rate (9 for an 18% bill).
     # Use the doubled rate only when it is a slab and the printed total proves it; the model still computes nothing.
     if rate not in GST_SLABS and rate * 2 in GST_SLABS:
