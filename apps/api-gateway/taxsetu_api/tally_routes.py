@@ -22,6 +22,8 @@ from . import auth
 
 GST_SLABS = {Decimal(x) for x in ("0", "0.25", "1", "1.5", "3", "5", "12", "18", "28")}
 MAX_BILL_BYTES = 5_000_000
+BILL_READS_PER_HOUR = 30            # per tenant: paid bill-photo reads from the workbench (WhatsApp photos have their own budget)
+ASSIST_CALLS_PER_HOUR = 60          # per tenant: paid model help on typed entries and bank statements
 NOT_A_COUNTER_LEDGER = ("Input ", "Output ", "TDS Payable")
 
 
@@ -34,6 +36,11 @@ def get_llm():
         return llm
     from taxsetu_agents.local_model import local_llm_from_env
     return local_llm_from_env()
+
+
+def _paid(llm) -> bool:
+    """A hosted model costs money per call; the small on-server model does not."""
+    return llm is not None and getattr(llm, "provider", "") != "local"
 
 
 def ai_status(llm, **extra) -> dict:
@@ -281,7 +288,7 @@ def read_bill(text: str, image: bytes | None, media_type: str, ctx: BookContext)
     return {**bill_to_draft(raw, ctx), "ai": ai_status(llm)}
 
 
-def mount(app, *, secret: bytes, gate, tally, who, need) -> None:
+def mount(app, *, secret: bytes, gate, tally, who, need, budget) -> None:
     audit = gate.audit
 
     # ---- sandbox: anonymous, stateless -----------------------------------------------------------------------
@@ -322,11 +329,17 @@ def mount(app, *, secret: bytes, gate, tally, who, need) -> None:
 
     @app.post("/api/v1/tally/entry", tags=["tally"])
     def entry(b: TextIn, c: dict = Depends(need(*DRAFTERS))):
-        return _entry(b.text, b.today, _ctx(tally, c["tenant_id"], "", b.state_code, b.bank_ledger, b.cash_ledger), llm=get_llm())
+        llm = get_llm()
+        if _paid(llm):
+            budget.charge(c["tenant_id"], "tally_assist", ASSIST_CALLS_PER_HOUR)
+        return _entry(b.text, b.today, _ctx(tally, c["tenant_id"], "", b.state_code, b.bank_ledger, b.cash_ledger), llm=llm)
 
     @app.post("/api/v1/tally/bank-statement", tags=["tally"])
     def statement(b: CsvIn, c: dict = Depends(need(*DRAFTERS))):
-        return _statement(b.csv, _ctx(tally, c["tenant_id"], "", b.state_code, b.bank_ledger, b.cash_ledger), llm=get_llm())
+        llm = get_llm()
+        if _paid(llm):
+            budget.charge(c["tenant_id"], "tally_assist", ASSIST_CALLS_PER_HOUR)
+        return _statement(b.csv, _ctx(tally, c["tenant_id"], "", b.state_code, b.bank_ledger, b.cash_ledger), llm=llm)
 
     @app.post("/api/v1/tally/invoice", tags=["tally"])
     def invoice(b: InvoiceIn, c: dict = Depends(need(*DRAFTERS))):
@@ -335,6 +348,8 @@ def mount(app, *, secret: bytes, gate, tally, who, need) -> None:
             image = base64.b64decode(b.image_base64, validate=True) if b.image_base64 else None
         except (ValueError, binascii.Error):
             raise HTTPException(422, "the photo could not be decoded")
+        if _paid(get_llm()):
+            budget.charge(c["tenant_id"], "bill_reader", BILL_READS_PER_HOUR)
         return read_bill(b.text, image, b.media_type, _ctx(tally, c["tenant_id"], "", b.state_code, b.bank_ledger, b.cash_ledger))
 
     def stage(c: dict, kind: str, company: str, xml: str, summary: dict, batch_id: str | None = None, *, conn=None) -> dict:
