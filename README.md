@@ -32,7 +32,7 @@ Kosh AI is the prototype for problem 3.1 in the MSME Finance and Compliance them
 | Follow the demo | Watch the [captioned video walkthrough](docs/assets/offline-demo.mp4) or follow the [timed demo script](docs/DEMO_SCRIPT.md). The [web deck](apps/ca-workbench-web/public/deck/slides.html) provides supporting slides. |
 | Inspect the evidence | See the [submission notes](docs/PROTOTYPE_SUBMISSION.md), [AI evaluation](docs/LIVE_CLAUDE.md), and [verified application CI run](https://github.com/loktrishal-05/Kosh-AI/actions/runs/47639170441). |
 
-The verified application build passed 1,096 Python tests and 180 workbench tests. The hosted application passed all 46 production smoke checks and all nine browser scenarios. The public demo uses reminder drafts and simulated filing. Integration tests cover the [private WhatsApp test-send path](docs/WHATSAPP.md). A live Meta test delivery still needs verification.
+On 10 December, `main` passed 1,109 Python tests (5 skipped) and 180 workbench tests. The hosted application passed all 46 production smoke checks and all nine browser scenarios. The public demo uses reminder drafts and simulated filing. Integration tests cover the [private WhatsApp test-send path](docs/WHATSAPP.md). A live Meta test delivery still needs verification.
 
 ## Workbench features and routes
 
