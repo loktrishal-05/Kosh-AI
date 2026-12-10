@@ -13,6 +13,8 @@ import httpx
 
 DEFAULT_BASE = "https://agent-prod.studio.lyzr.ai"
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
+# Agents quote a screen label inside the answer without escaping it: {"answer": "... "GST to pay" ..."}.
+_LOOSE_ANSWER = re.compile(r'\{\s*"answer"\s*:\s*"(.*)"\s*\}', re.DOTALL)
 
 
 def _strip_fence(text: str) -> str:
@@ -134,6 +136,13 @@ class LyzrMessages:
                 text = _strip_fence(raw_text)
                 if schema.get("required") == ["answer"] and text and not text.startswith("{"):
                     text = json.dumps({"answer": text})
+                try:
+                    json.loads(text)
+                except ValueError:
+                    loose = _LOOSE_ANSWER.fullmatch(text) if schema.get("required") == ["answer"] else None
+                    if not loose:
+                        raise
+                    text = json.dumps({"answer": loose.group(1)}, ensure_ascii=False)
                 if not isinstance(json.loads(text), dict):
                     raise ValueError("Lyzr returned a non-object response")
             else:

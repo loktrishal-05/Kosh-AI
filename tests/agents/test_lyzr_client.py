@@ -1,6 +1,8 @@
 import json
+from types import SimpleNamespace
 
 import httpx
+import pytest
 
 from taxsetu_agents import ExplainerHandoffAgent, grok_client, lyzr_client
 from taxsetu_agents.claude_llm import BILL_KEYS, ClaudeLlm, llm_from_env
@@ -53,6 +55,17 @@ def test_lyzr_explainer_routes_to_explainer_agent_and_grounded_still_gates_numbe
     res = ExplainerHandoffAgent(mesh(gate.agent_tools.stage), llm).run("T", "91", "en", gstin, "102026", "Co", "GSTR3B", {"out": "100.00", "itc": "40.00", "net": "60.00"}, [])
     assert agents_called == ["exp-agent", "exp-agent"]
     assert res["llm_rejected"] and "9,999" not in res["summary_text"] and "60.00" in res["summary_text"]
+
+
+def test_an_answer_with_unescaped_quotes_stays_on_lyzr(monkeypatch):
+    # The live explainer agent quotes the screen label without escaping it, which is not valid JSON.
+    loose = '{"answer": "स्क्रीन पर "GST to pay this month" के आगे 18450 INR है।"}'
+    monkeypatch.setattr(lyzr_client.httpx, "post", lambda url, **kw: httpx.Client(transport=httpx.MockTransport(
+        lambda req: httpx.Response(200, json={"response": loose}))).post(url, **kw))
+    fallback = SimpleNamespace(messages=SimpleNamespace(create=lambda **kw: pytest.fail("fell back")))
+    client = lyzr_client.lyzr_client(api_key="k", invoice_agent_id="inv", explainer_agent_id="exp", fallback=fallback)
+    out = ClaudeLlm(client=client, model="lyzr", provider="lyzr").answer("कितना?", {"items": [{"label": "GST to pay this month", "value": "18450"}]}, "hi")
+    assert out == 'स्क्रीन पर "GST to pay this month" के आगे 18450 INR है।'
 
 
 def test_llm_from_env_prefers_lyzr_ahead_of_grok_and_falls_back_cleanly(monkeypatch):
