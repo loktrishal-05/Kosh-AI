@@ -100,10 +100,12 @@ export function plainLabel(key: string): string {
     .replace(/\bprepaid expenses\b/gi, "costs paid early").replace(/\bincome received in advance\b/gi, "income received before earning it")
     .replace(/\bstock-in-trade\b/gi, "unsold goods at purchase cost").replace(/\bsuspense a\/c\b/gi, "temporary category needing your check");
 }
+const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 export function statementRows(statements: Statements, entity: EntityType) {
   const keys = entity === "business" ? ["trading", "profit_loss", ...(statements.gst ? ["gst"] : []), "balance_sheet"] : entity === "nonprofit" ? ["receipts_payments", "income_expenditure", "balance_sheet"] : ["income_expense", "net_worth", "balance_sheet"];
   function flatten(value: Record<string, StatementValue>, prefix = ""): { label: string; amount: string }[] {
-    return Object.entries(value).flatMap(([key, v]) => typeof v === "boolean" ? [] : typeof v === "string" ? (isAmount(v) ? [{ label: prefix + plainLabel(key), amount: v }] : []) : flatten(v, prefix + plainLabel(key) + " / "));
+    return Object.entries(value).flatMap(([key, v]) => typeof v === "boolean" ? [] : typeof v === "string" ? (isAmount(v) ? [{ label: sentence(prefix + plainLabel(key)), amount: v }] : []) : flatten(v, prefix + plainLabel(key) + " / "));
   }
   return keys.map(key => ({ key, title: statementInfo[key][0], caption: statementInfo[key][1], rows: flatten(statements[key] || {}) }));
 }

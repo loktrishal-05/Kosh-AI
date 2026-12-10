@@ -86,7 +86,7 @@ export function ApprovalPanel({ token }: { token: string }) {
       <button disabled={busy || loading} onClick={() => run(() => refresh(true))}>Refresh batch list</button>
       {!!history?.length && <ul>{history.map(item => <li key={item.batch_id}>
         <button disabled={busy} onClick={() => run(async () => selectBatch(await tallyApi.batch(item.batch_id, token)))}>
-          {item.company} &middot; {item.summary.count} items &middot; {batchStatus(item)} &middot; {item.batch_id.slice(0, 8)}
+          {item.company} &middot; {item.summary.count} {item.summary.count === 1 ? "item" : "items"} &middot; {batchStatus(item)} &middot; {item.batch_id.slice(0, 8)}
         </button>
       </li>)}</ul>}
       {history?.length === 0 && <p>No batches found. Stage entries or setup to begin.</p>}

@@ -72,3 +72,8 @@ test("a text label among the amounts (the individual balance sheet has one) is s
   assert.equal(money(undefined as never), "");
   assert.equal(money("-1500.50"), "-₹1,500.50");
 });
+
+test("statement row labels read as sentences, not raw keys", () => {
+  const [trading] = statementRows({ trading: { net_sales: "770000.00", opening_stock: "60000.00" } }, "business");
+  assert.deepEqual(trading.rows.map(r => r.label), ["Net sales", "Opening stock"]);
+});

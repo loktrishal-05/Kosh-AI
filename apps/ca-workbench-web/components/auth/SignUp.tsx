@@ -21,7 +21,12 @@ export function SignUp() {
       <ul className="auth-benefits">{[[t.benefitBills, t.benefitBillsBody], [t.benefitChecks, t.benefitChecksBody], [t.benefitHuman, t.benefitHumanBody]].map(([title, body]) => <li key={title}><h2>{title}</h2><p>{body}</p></li>)}</ul>
     </section>
     <section className="auth-card" aria-labelledby="access-title">
-      <h2 id="access-title">{t.requestAccess}</h2><p className="auth-hint">{t.signupFormBody}</p>
+      <h2 id="access-title">{t.requestAccess}</h2>
+      {!wired ? <>
+        <p className="auth-hint">{t.unwiredBody}</p>
+        <Link className="auth-primary" href="/signin">{t.tryDemo}</Link>
+        <p className="auth-switch"><a href="https://github.com/loktrishal-05/Kosh-AI/issues" rel="noopener noreferrer">{t.requestOnGitHub}</a></p>
+      </> : <><p className="auth-hint">{t.signupFormBody}</p>
       <form onInvalid={e => {
         const field = e.target as HTMLInputElement;
         setErrors(previous => ({ ...previous, [field.name]: field.name === "consent" ? "consentRequired" : field.validity.typeMismatch ? "emailInvalid" : "required" }));
@@ -40,10 +45,9 @@ export function SignUp() {
         <label htmlFor="access-note">{t.note}</label><textarea id="access-note" name="note" rows={3} maxLength={1000} />
         <label className="auth-checkbox" htmlFor="access-consent"><input id="access-consent" name="consent" type="checkbox" required aria-invalid={!!errors.consent} aria-describedby={errors.consent ? "access-consent-error" : undefined} /><span>{t.consent}</span></label>{fieldError("consent")}
         <p className="auth-hint" id="access-email-hint">{t.emailHint}</p>
-        {!wired && <p className="auth-notice" role="alert">{t.unwired}</p>}
         <button className="auth-primary" type="submit" aria-describedby="access-email-hint">{t.openDraft}</button>
         {status && (wired || status !== "unwired") && <p className={status === "draftReady" ? "auth-status" : "auth-error"} role={status === "draftReady" ? "status" : "alert"}>{t[status]}</p>}
-      </form>
+      </form></>}
       <p className="auth-switch">{t.alreadyMember} <Link href="/signin">{t.signIn}</Link></p>
     </section>
   </AuthPage>;

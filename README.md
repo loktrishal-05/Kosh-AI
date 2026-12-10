@@ -20,7 +20,7 @@ Multi-client workbench for the CA · trilingual explanations for the owner · hu
 > Section 194C or Circular 64/38 to stay compliant. The prototype prepares bills, reconciliations and reply drafts for review.
 > Filing is simulated and stays behind a person’s OTP approval.
 
-![Sandbox storyline](docs/assets/storyline-1-ingestion.jpg)
+![Kosh AI landing page](docs/assets/landing.jpg)
 
 ## Tech4Bharat submission
 
@@ -32,7 +32,7 @@ Kosh AI is the prototype for problem 3.1 in the MSME Finance and Compliance them
 | Follow the demo | Watch the [captioned video walkthrough](docs/assets/offline-demo.mp4) or follow the [timed demo script](docs/DEMO_SCRIPT.md). The [web deck](apps/ca-workbench-web/public/deck/slides.html) provides supporting slides. |
 | Inspect the evidence | See the [submission notes](docs/PROTOTYPE_SUBMISSION.md), [AI evaluation](docs/LIVE_CLAUDE.md), and [verified application CI run](https://github.com/loktrishal-05/Kosh-AI/actions/runs/47639170441). |
 
-On 10 December, `main` passed 1,111 Python tests (5 skipped) and 180 workbench tests. The hosted application passed all 46 production smoke checks and all nine browser scenarios. The public demo uses reminder drafts and simulated filing. On 10 December a bill photo sent from a phone to the Meta WhatsApp test number came back as the checked card, and **Approve** staged exactly one batch for review ([live run](docs/WHATSAPP.md#live-phone-run-10-dec-2026)). Integration tests cover the WhatsApp path with a fake Graph API and Postgres.
+On 10 December, `main` passed 1,111 Python tests (5 skipped) and 177 workbench tests. The hosted application passed all 46 production smoke checks and all nine browser scenarios. The public demo uses reminder drafts and simulated filing. On 10 December a bill photo sent from a phone to the Meta WhatsApp test number came back as the checked card, and **Approve** staged exactly one batch for review ([live run](docs/WHATSAPP.md#live-phone-run-10-dec-2026)). Integration tests cover the WhatsApp path with a fake Graph API and Postgres.
 
 ## Workbench features and routes
 
@@ -76,6 +76,7 @@ The sidebar has **24 destinations in six groups**.
 16. [Books from your notebook](#books-from-your-notebook)
 17. [Hackathon fit: Tech4Bharat problem 3.1](#hackathon-fit-tech4bharat-problem-31)
 18. [Status, limits and roadmap](#status-limits-and-roadmap)
+19. [Contributing and license](#contributing-and-license)
 
 ---
 
@@ -361,17 +362,18 @@ erDiagram
 
 ## Screenshots
 
-These are real captures of the running application (`GET /` → "Run the end-to-end storyline"). One click executes all five agents,
-the MCP mesh and the approval gate on fake data and renders the result.
+Captured from the running workbench on 10 December 2026 with the shared demo account (generated data).
 
 | | |
 |---|---|
-| **Agent 1–2 · bill to split payment, 2B reconciliation** | ![Agent 1 ingestion](docs/assets/storyline-1-ingestion.jpg) |
-| **Agent 3–5 · MOV-07 defence (₹72,000 → ₹1,000), ITR-4, Hindi voice summary** | ![Agents 3-5](docs/assets/storyline-2-defence-itr-handoff.jpg) |
-| **Human gate · wrong OTP refused, correct OTP files, audit chain intact** | ![Human gate](docs/assets/storyline-3-human-gate.jpg) |
-| **OpenAPI explorer (`/docs`)** | ![API docs](docs/assets/api-docs.jpg) |
-| **CA workbench · exception matrix: 80 clients, four batch filters, priority-sorted** | ![Exception matrix](docs/assets/workbench-matrix.jpg) |
-| **CA workbench · client GSTR-2B diff: typos, tax mismatches and missing records flagged with text, not colour alone** | ![2B diff](docs/assets/workbench-2b-diff.jpg) |
+| **Clients: 80 clients ranked by deadline and exceptions** | ![Clients](docs/assets/workbench-clients.jpg) |
+| **One client: purchase register against GSTR-2B, with each mismatch named in words** | ![Client GSTR-2B match](docs/assets/workbench-client-2b.jpg) |
+| **Owner on a phone: GST status in English, Hindi or Kannada, and bill approval** | ![Owner view on a phone](docs/assets/owner-phone.jpg) |
+| **Deadline calendar with the late fee and interest calculator** | ![Deadline calendar](docs/assets/deadline-calendar.jpg) |
+| **13-week cash forecast** | ![Cash forecast](docs/assets/cash-forecast.jpg) |
+| **Tally approvals: nothing reaches Tally until a person approves the batch** | ![Tally approvals](docs/assets/tally-approvals.jpg) |
+| **Audit trail with a hash chain you can verify** | ![Audit trail](docs/assets/audit-trail.jpg) |
+| **Human gate in the API sandbox: wrong OTP refused, correct OTP files to the mock portal, audit chain intact** | ![Human gate](docs/assets/storyline-3-human-gate.jpg) |
 
 ---
 
@@ -412,21 +414,20 @@ Kosh-AI/
 ├── packages/
 │   ├── deterministic-tax-engine/   Decimal-only statutory logic        (no LLM)
 │   ├── mcp-servers/                8 MCP servers + JSON-RPC core
-│   ├── agents/                     5 agents, graph runner, Llm protocol + stub
-│   ├── statutory-rag/              (reserved: pgvector + BM25 corpus)
-│   ├── schemas-cbdt-gstn/          (reserved: official JSON-schema validators)
-│   └── tally-xml-bridge/           (reserved: TallyPrime bridge)
+│   └── agents/                     5 agents, graph runner, LLM adapters (Anthropic, Lyzr, Groq) + rules fallback
 ├── apps/
 │   ├── api-gateway/                FastAPI edge, HITL gate, mock portal, audit, sandbox
 │   ├── ca-workbench-web/           Next.js workbench, compliance, cash, Books, Tally, Ask Kosh and Insights
-│   ├── tally-bridge/               Program for the customer PC: posts approved XML into TallyPrime (stdlib only)
-│   └── mock-gov-portals/           (planned) portal UIs
-├── infra/                          Postgres migrations 0001–0012 and Docker Compose
+│   └── tally-bridge/               Program for the customer PC: posts approved XML into TallyPrime (stdlib only)
+├── infra/                          Postgres migrations 0001–0013 and Docker Compose
 ├── tests/                          unit · adversarial · e2e-demo · infra · mcp · agents
-├── docs/                           PLAN.md, screenshots
-├── index.py                        Vercel entrypoint
+├── ml/                             Optional on-server narration classifier (Colab notebook + ONNX export)
+├── scripts/                        Smoke tests, accuracy benchmarks, migrations, i18n export
+├── docs/                           Feature guides, design direction, demo script, screenshots
+├── index.py · requirements.txt     Vercel entrypoint for the API (Vercel's zero-config FastAPI looks for these at the root)
 ├── Dockerfile · render.yaml        Long-running deployment
-└── .github/workflows/test.yml      CI
+├── .github/                        CI workflows, issue and PR templates, Dependabot, CODEOWNERS
+└── LICENSE · CONTRIBUTING.md · CODE_OF_CONDUCT.md · SECURITY.md
 ```
 
 ---
@@ -468,7 +469,7 @@ default exists only for local development.
 **Open https://kosh-ai-app.vercel.app** (public: no Vercel account is needed; Vercel's own login only guards the long preview-style addresses). The workbench opens on a **sign-in page**. Click **Demo admin**: the username and password fill in on screen and the sign-in carries on by itself, landing on the workbench as "Demo Admin · OWNER (demo)"
 (you can also type `demo.admin` / `Demo@2026`). One session is shared across the workbench, and **Sign out** clears it.
 
-![Demo admin: the details fill in, then it signs in](docs/assets/signin-demo-filled.png)
+![Sign-in page with the one-click demo button](docs/assets/signin.jpg)
 
 The demo account is **off unless the API server has `TAXSETU_DEMO_LOGIN=1`** and can only reach the shared demo workspace.
 For real customers, leave `TAXSETU_DEMO_LOGIN` unset and provision username-and-password accounts through the [admin API](docs/AUTH.md).
@@ -477,10 +478,10 @@ For real customers, leave `TAXSETU_DEMO_LOGIN` unset and provision username-and-
 
 | Suite | What it proves |
 |-------|----------------|
-| Python · 1,102 tests collected | Statutory and accounting arithmetic, agents and MCP boundaries, simulated approval, API flows, Postgres isolation and audit integrity, and bridge validation |
-| Workbench · 180 tests | UI logic across the workbench, including money formatting, XML escaping, compliance and cash calculations, owner mobile bill approval, and Ask Kosh |
+| Python · 1,116 tests | Statutory and accounting arithmetic, agents and MCP boundaries, simulated approval, API flows, Postgres isolation and audit integrity, and bridge validation |
+| Workbench · 177 tests | UI logic across the workbench, including money formatting, XML escaping, compliance and cash calculations, owner mobile bill approval, and Ask Kosh |
 
-CI runs the database tests against a Postgres service container. The [production smoke script](scripts/demo_smoke.py) covers the hosted API and workbench. Mobile Lighthouse reports for `/welcome` and `/signin` are available on workbench PRs. The [local run history](docs/LANDING_QA.md) records the 3 December scores of 100 and the 5 December `/welcome` score of 74 on a slower host.
+CI runs the database tests against a Postgres service container. The [production smoke script](scripts/demo_smoke.py) covers the hosted API and workbench. Mobile Lighthouse reports for `/welcome` and `/signin` run on workbench PRs. On 10 December `/welcome` and `/owner` scored 100 for accessibility, best practices and SEO, and a headless sweep of all 31 routes at desktop and phone widths found no layout or accessibility failures ([QA record](docs/LANDING_QA.md)).
 
 ---
 
@@ -507,8 +508,8 @@ Small businesses pay accountants a lot to keep Tally correct. The Tally Assistan
 routine work in plain language: say what happened, upload a bank statement, approve the result. Research notes, sources and the
 work-package plan are in [`docs/TALLY.md`](docs/TALLY.md).
 
-![Plain-language entry](docs/assets/tally-assistant-entry.jpg)
-![Bank statement review](docs/assets/tally-assistant-bank.jpg)
+![Plain-language entry](docs/assets/tally-entry.jpg)
+![Bank statement review](docs/assets/tally-bank.jpg)
 
 ```mermaid
 flowchart LR
@@ -570,7 +571,7 @@ Edit Log edition. Run `python tally_bridge.py selftest` and then `--dry-run` on 
 fake Tally on localhost: two real tenants, stage, approve the exact hash, post, ack, audit chain, cross-tenant isolation, bridge
 revocation (33 checks). The workbench's Connected mode was also driven in a browser against a local stack.
 
-![Approval and delivery](docs/assets/tally-assistant-approval.jpg)
+![Approval and delivery](docs/assets/tally-approvals.jpg)
 
 The bank table scrolls sideways on phones. Connected mode uses [admin-created workbench accounts](docs/AUTH.md). Stock/inventory vouchers, JSON (TallyPrime 7+), e-invoice and multi-company are out of scope.
 
@@ -582,7 +583,7 @@ Many small shops, freelancers and clubs keep only a notebook or cash book: dated
 cannot show profit, what is owed, or what is owned. This module turns such a record into proper **double-entry books** and keeps them over time.
 Method, formulas, classification rules and limits are in [`docs/BOOKS.md`](docs/BOOKS.md).
 
-![Books at a glance](docs/assets/books-at-a-glance.jpg)
+![Books at a glance](docs/assets/books-summary.jpg)
 ![Statements](docs/assets/books-statements.jpg)
 
 | Who | What they get |
@@ -637,7 +638,7 @@ Entry for GAVS Tech4Bharat, theme MSME Finance and Compliance, problem 3.1 (*Mic
 | Can the owner understand the figures and draft | Plain-language cards, the explainer agent and grounded Ask Kosh |
 | What is it worth | `/impact`: a model built only from the brief's figures (15 to 20 hours a month, 1,500 to 3,000 rupees per filing); **a model, not a measured result** |
 
-A public landing page lives at `/welcome` (scroll-scrubbed ledger film, English/Hindi/Kannada, light theme; see [`DESIGN_DIRECTION.md`](DESIGN_DIRECTION.md) and [`docs/LANDING_QA.md`](docs/LANDING_QA.md)). The [presentation deck](apps/ca-workbench-web/public/deck/slides.html) has its screenshots and diagrams alongside it.
+A public landing page lives at `/welcome` (a short ledger film, English/Hindi/Kannada, light theme; see the [design direction](docs/DESIGN.md) and [`docs/LANDING_QA.md`](docs/LANDING_QA.md)). The [presentation deck](apps/ca-workbench-web/public/deck/slides.html) has its screenshots and diagrams alongside it.
 
 The November 2026 research context includes deferred buyer deductions on late micro and small supplier payments (Income-tax Act s.43B(h), MSMED Act s.15), missing input tax credit and short notice reply windows (GST DRC-01C), and overdue receivables. The Union Budget 2026–27 TReDS mandate for CPSE buyers is market context. See the [compliance rules and boundaries](docs/COMPLIANCE.md), [notice reply routes](docs/NOTICES.md) and [cash assumptions](docs/CASH.md).
 
@@ -651,7 +652,7 @@ The November 2026 research context includes deferred buyer deductions on late mi
 | 6a | API gateway, HITL gate, mock portal, audit chain | ✅ done |
 | 4 | Payments logic (split, trust score, ledgers, Tally XML) | ✅ core done · UI and UPI rails pending |
 | 2 | MCP mesh | ✅ done on mock backends · draft generators included |
-| 3 | Five agents | ✅ done · `ClaudeLlm` adapter written and tested with a fake client, **not yet run against the live API** · pgvector/BM25 RAG pending |
+| 3 | Five agents | ✅ done · runs live on Lyzr Studio agents (Claude Sonnet 5.5) for Ask Kosh and bill reading; the direct Anthropic adapter is tested with a fake client · pgvector/BM25 RAG pending |
 | 0 | Postgres RLS, persistence, compose, CI | ✅ done and tested live (RLS, restart survival, per-tenant audit chain) |
 | 5 | Labour Form A/B · e-MOA / e-AOA · Form 16 | ✅ done on synthetic samples · parsing is for labelled text, not arbitrary PDF layouts; legal text needs CA/CS review |
 | 6b | Next.js CA workbench · mock portal UI | ✅ 24 destinations across six groups, including the generated Clients matrix, GSTR-2B import and matching, Compliance, Cash and funding, and audit verification · standalone mock portal UI pending |
@@ -674,6 +675,14 @@ The November 2026 research context includes deferred buyer deductions on late mi
 * The HSN rate table is intentionally empty (returns `NOT_FOUND`) rather than guessing rates.
 * The report's settlement example is internally inconsistent (₹2,370 of deductions against a quoted ₹97,820 credit); the engine follows the arithmetic (₹97,630).
 * The §17(5) blocked-credit check is a heuristic until a CA signs off the full HSN list.
+
+---
+
+## Contributing and license
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and follow the [code of conduct](CODE_OF_CONDUCT.md). Report security problems privately as described in [SECURITY.md](SECURITY.md). Kosh AI is released under the [MIT License](LICENSE).
+
+Built by team a1pha for GAVS Tech4Bharat 2026: Harshavardhan K, Sanjjith B, Loktrishal Kanuparthy and Cholan Kinnera.
 
 ---
 

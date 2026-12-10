@@ -1,42 +1,36 @@
-# Kosh AI CA Workbench
+# Kosh AI workbench (Next.js)
 
-A standalone Next.js 15 / React 19 exception matrix for Demo CA Associates and 80 deterministic MSME clients. Plain CSS supports system light/dark themes and horizontally scrollable tables on small screens.
+The web front end of Kosh AI: the public landing page, sign-in, the CA's client workbench and the owner's mobile view. Next.js 15, React 19, plain CSS, no UI library.
 
 Requires Node 24+.
 
 ```sh
-npm install
-npm run dev
-npm test
-npm run typecheck
+npm ci
+npm run dev        # http://localhost:3000
+npm test           # node:test, no test dependency
+npm run typecheck  # strict TypeScript
 npm run build
-npm start
 ```
 
-Open http://localhost:3000. Search, batch filters and sortable columns operate locally. In Ready to File, Request client OTP queues only visible, previously unrequested ready clients. Counts follow the search. State resets on refresh or route navigation; nothing is persisted or transmitted.
+Browser requests go to same-origin `/api/...`. Next.js rewrites them to the gateway set in the server-side `TAXSETU_API` variable (default `https://taxsetu-ai.vercel.app`). Rebuild after changing it. For local work, point it at a gateway started from the repository root (see the main [README](../../README.md#quickstart)).
 
-**Safety:** this console cannot file, submit or sign a return. Clients approve and file themselves using their own OTP. The OTP action is simulated and sends nothing.
+## Layout
 
-All clients, GSTIN-shaped identifiers (unvalidated checksum), invoices, adjustment flags, cash coverage and liabilities are fictional. October 2026 activity and a fixed 18 November demo clock keep hydration and priority ordering deterministic. QRMP deadlines are illustrative. Exceptions count non-exact invoices, Rule 37 and RCM flags, and one invoice-linked cash alert separately. Net GST liability is a mock figure, not a tax computation.
+| Path | What lives there |
+|------|------------------|
+| `app/` | One folder per route. Pages are thin; they render a component. |
+| `components/` | Screens and shared UI: `app/` (shell, navigation, command palette), `landing/`, `auth/`, `owner/`, `books/`, `tally/`, `assistant/`. |
+| `lib/` | Logic with no React in it: money in integer paise, GST deadlines, late fees, cash forecast, importers, API clients, and every translated string (`*Text.ts`). Each has a `*.test.ts` beside it. |
+| `public/media/` | Hero film (`hero-film.mp4`, H.264, 1.7 MB) and its poster, plus the sign-in backdrops. |
+| `public/deck/` | The presentation deck (`slides.html`) and its screenshots. |
 
-Tally XML is generated in the browser from register values and downloaded as a Blob. Each invoice has purchase and input GST debits and a balancing vendor credit. The XML shape and generic ledger names are **unverified against live TallyPrime**: validate mapping in a test company. No import is performed by this app. All monetary arithmetic uses integer paise; formatting supplies an exact decimal string to Intl.NumberFormat.
+## Routes
 
-`lib/api.ts` exposes the unused `NEXT_PUBLIC_API_BASE` placeholder for the client matrix. Tests use Node's built-in runner and strip-types in a single process for restricted sandboxes; no test dependency is required.
+`/welcome` is the public landing page and `/signin` the entry to the workbench. After sign-in, the sidebar groups 24 destinations: clients and GSTR-2B matching, compliance (calendar, notices, MSME 45-day payments), cash (forecast, invoice discounting), Books from a notebook, the Tally Assistant, and insights (owner view, impact model, audit trail). `/owner/approve` is the owner's phone screen for approving one bill.
 
-## Tally Assistant
+## Rules this code keeps
 
-Open `/tally` to set up suggested ledgers, describe transactions, review bank CSV rows (up to 500 KB), and collect a batch. Demo mode uses anonymous sandbox routes and downloads XML for Tally's Import Data > Vouchers. The sample statement has ten fictional rows. Setup XML is downloaded for the company name entered in step 1.
-
-Connected mode uses temporary admin sign-in with a tenant id and the server's admin key to mint an OWNER token. Only the token is kept in sessionStorage; the admin key is cleared immediately. Entries and setup are staged for explicit approval of their content hash. The local Python bridge in `apps/tally-bridge` collects approved batches; the browser never calls a Tally port. Batch status is checked every five seconds for up to ten minutes. Pairing codes are single use and expire in fifteen minutes.
-
-Browser requests use same-origin `/api/…` URLs. Set the server-side `TAXSETU_API` environment variable to the gateway origin (for example `http://localhost:8000`); it defaults to `https://taxsetu-ai.vercel.app`. Restart/rebuild Next.js after changing it. The connected gateway needs `TAXSETU_ADMIN_KEY` configured and an existing tenant. Live Tally XML imports remain unverified; review entries in a test company first.
-
-Verified locally: `npm test` (13 tests), `npm run typecheck` (strict), and `npm run build` (85 static pages). The new Tally Assistant has not been exercised in a browser or against a live gateway/TallyPrime in this offline worktree.
-
-## Books from your notebook
-
-Open `/books` to try business, club/charity or personal notebook examples, enter opening and year-end figures, import CSV and turn money-in/money-out lines into proper accounts. Results explain the journal, statements, ledgers, trial balance and independent checks; download the journal as CSV. Amounts stay exact decimal strings with BigInt paise totals.
-
-Sign in on `/tally` to share this tab?s session. Saved books support adding lines, voiding with a reason, updating figures, closing and carrying balances into the next period. Owner/CA permissions are required for decisions. Closed books are read-only. Sending to Tally stages batches for separate approval in Tally Assistant; nothing is filed.
-
-The converter source is absent in this worktree. Report types follow `books_routes.py` and `test_single_entry_acceptance.py`: `statements`, `journal` (date/source/narration/lines/flags), `ledgers`, `trial_balance`, `crosscheck`, `counts`, `questions`, `warnings`, `errors`. The sample documentation under `docs/` is outside this UI-only change. Hand-computed sample expectations: business_textbook sales 770,000.00, purchases 381,500.00, gross profit 403,500.00, net profit 211,000.00, assets 354,000.00; nonprofit_club income 100,000.00, expenditure 89,800.00, surplus 10,200.00, closing fund 102,200.00; individual_freelancer income 496,000.00, expenses 368,000.00, savings 128,000.00, net worth at cost 241,000.00 and at market 256,000.00. Kirana is a full year of shop transactions including credit customers, suppliers, a loan, an asset and bad debt.
+* **Nothing files or pays.** Every action that would change the books or a return is staged for a person's approval in the gateway; the browser never talks to Tally or a government portal.
+* **Exact money.** Amounts are decimal strings or BigInt paise, never floats.
+* **Three languages.** English, Hindi and Kannada strings live in `lib/*Text.ts`. Tests check that each language has the same keys. Hindi and Kannada await native review (`docs/I18N_REVIEW.md`).
+* **Accessible by default.** Keyboard reachable, visible focus, 44 px targets, `prefers-reduced-motion` respected, and the hero film is skipped on Data Saver or 2G/3G connections.

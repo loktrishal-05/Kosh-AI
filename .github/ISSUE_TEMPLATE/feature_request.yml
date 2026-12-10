@@ -1,0 +1,12 @@
+name: Feature request
+description: Suggest something that would help a shop owner or a CA
+labels: [enhancement]
+body:
+  - type: textarea
+    id: who
+    attributes: { label: Who needs this and why, description: "For example: a kirana owner who files GSTR-3B quarterly." }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: What should happen }
+    validations: { required: true }

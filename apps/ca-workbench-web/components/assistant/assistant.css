@@ -1,3 +1,5 @@
+/* Keep the last line of every page clear of the floating launcher. */
+body:has(.ask-kosh-launch) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 .ask-kosh-launch {
   position: fixed;
   right: max(16px, env(safe-area-inset-right));
