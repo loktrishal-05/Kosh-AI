@@ -20,7 +20,7 @@ Multi-client workbench for the CA · trilingual explanations for the owner · hu
 > Section 194C or Circular 64/38 to stay compliant. The prototype prepares bills, reconciliations and reply drafts for review.
 > Filing is simulated and stays behind a person’s OTP approval.
 
-![Sandbox storyline](docs/assets/storyline-1-ingestion.jpg)
+![Kosh AI landing page](docs/assets/landing.jpg)
 
 ## Tech4Bharat submission
 
@@ -362,17 +362,18 @@ erDiagram
 
 ## Screenshots
 
-These are real captures of the running application (`GET /` → "Run the end-to-end storyline"). One click executes all five agents,
-the MCP mesh and the approval gate on fake data and renders the result.
+Captured from the running workbench on 10 December 2026 with the shared demo account (generated data).
 
 | | |
 |---|---|
-| **Agent 1–2 · bill to split payment, 2B reconciliation** | ![Agent 1 ingestion](docs/assets/storyline-1-ingestion.jpg) |
-| **Agent 3–5 · MOV-07 defence (₹72,000 → ₹1,000), ITR-4, Hindi voice summary** | ![Agents 3-5](docs/assets/storyline-2-defence-itr-handoff.jpg) |
-| **Human gate · wrong OTP refused, correct OTP files, audit chain intact** | ![Human gate](docs/assets/storyline-3-human-gate.jpg) |
-| **OpenAPI explorer (`/docs`)** | ![API docs](docs/assets/api-docs.jpg) |
-| **CA workbench · exception matrix: 80 clients, four batch filters, priority-sorted** | ![Exception matrix](docs/assets/workbench-matrix.jpg) |
-| **CA workbench · client GSTR-2B diff: typos, tax mismatches and missing records flagged with text, not colour alone** | ![2B diff](docs/assets/workbench-2b-diff.jpg) |
+| **Clients: 80 clients ranked by deadline and exceptions** | ![Clients](docs/assets/workbench-clients.jpg) |
+| **One client: purchase register against GSTR-2B, with each mismatch named in words** | ![Client GSTR-2B match](docs/assets/workbench-client-2b.jpg) |
+| **Owner on a phone: GST status in English, Hindi or Kannada, and bill approval** | ![Owner view on a phone](docs/assets/owner-phone.jpg) |
+| **Deadline calendar with the late fee and interest calculator** | ![Deadline calendar](docs/assets/deadline-calendar.jpg) |
+| **13-week cash forecast** | ![Cash forecast](docs/assets/cash-forecast.jpg) |
+| **Tally approvals: nothing reaches Tally until a person approves the batch** | ![Tally approvals](docs/assets/tally-approvals.jpg) |
+| **Audit trail with a hash chain you can verify** | ![Audit trail](docs/assets/audit-trail.jpg) |
+| **Human gate in the API sandbox: wrong OTP refused, correct OTP files to the mock portal, audit chain intact** | ![Human gate](docs/assets/storyline-3-human-gate.jpg) |
 
 ---
 
@@ -468,7 +469,7 @@ default exists only for local development.
 **Open https://kosh-ai-app.vercel.app** (public: no Vercel account is needed; Vercel's own login only guards the long preview-style addresses). The workbench opens on a **sign-in page**. Click **Demo admin**: the username and password fill in on screen and the sign-in carries on by itself, landing on the workbench as "Demo Admin · OWNER (demo)"
 (you can also type `demo.admin` / `Demo@2026`). One session is shared across the workbench, and **Sign out** clears it.
 
-![Demo admin: the details fill in, then it signs in](docs/assets/signin-demo-filled.png)
+![Sign-in page with the one-click demo button](docs/assets/signin.jpg)
 
 The demo account is **off unless the API server has `TAXSETU_DEMO_LOGIN=1`** and can only reach the shared demo workspace.
 For real customers, leave `TAXSETU_DEMO_LOGIN` unset and provision username-and-password accounts through the [admin API](docs/AUTH.md).
@@ -480,7 +481,7 @@ For real customers, leave `TAXSETU_DEMO_LOGIN` unset and provision username-and-
 | Python · 1,115 tests | Statutory and accounting arithmetic, agents and MCP boundaries, simulated approval, API flows, Postgres isolation and audit integrity, and bridge validation |
 | Workbench · 176 tests | UI logic across the workbench, including money formatting, XML escaping, compliance and cash calculations, owner mobile bill approval, and Ask Kosh |
 
-CI runs the database tests against a Postgres service container. The [production smoke script](scripts/demo_smoke.py) covers the hosted API and workbench. Mobile Lighthouse reports for `/welcome` and `/signin` are available on workbench PRs. The [local run history](docs/LANDING_QA.md) records the 3 December scores of 100 and the 5 December `/welcome` score of 74 on a slower host.
+CI runs the database tests against a Postgres service container. The [production smoke script](scripts/demo_smoke.py) covers the hosted API and workbench. Mobile Lighthouse reports for `/welcome` and `/signin` run on workbench PRs. On 10 December `/welcome` and `/owner` scored 100 for accessibility, best practices and SEO, and a headless sweep of all 31 routes at desktop and phone widths found no layout or accessibility failures ([QA record](docs/LANDING_QA.md)).
 
 ---
 
@@ -507,8 +508,8 @@ Small businesses pay accountants a lot to keep Tally correct. The Tally Assistan
 routine work in plain language: say what happened, upload a bank statement, approve the result. Research notes, sources and the
 work-package plan are in [`docs/TALLY.md`](docs/TALLY.md).
 
-![Plain-language entry](docs/assets/tally-assistant-entry.jpg)
-![Bank statement review](docs/assets/tally-assistant-bank.jpg)
+![Plain-language entry](docs/assets/tally-entry.jpg)
+![Bank statement review](docs/assets/tally-bank.jpg)
 
 ```mermaid
 flowchart LR
@@ -570,7 +571,7 @@ Edit Log edition. Run `python tally_bridge.py selftest` and then `--dry-run` on 
 fake Tally on localhost: two real tenants, stage, approve the exact hash, post, ack, audit chain, cross-tenant isolation, bridge
 revocation (33 checks). The workbench's Connected mode was also driven in a browser against a local stack.
 
-![Approval and delivery](docs/assets/tally-assistant-approval.jpg)
+![Approval and delivery](docs/assets/tally-approvals.jpg)
 
 The bank table scrolls sideways on phones. Connected mode uses [admin-created workbench accounts](docs/AUTH.md). Stock/inventory vouchers, JSON (TallyPrime 7+), e-invoice and multi-company are out of scope.
 
@@ -582,7 +583,7 @@ Many small shops, freelancers and clubs keep only a notebook or cash book: dated
 cannot show profit, what is owed, or what is owned. This module turns such a record into proper **double-entry books** and keeps them over time.
 Method, formulas, classification rules and limits are in [`docs/BOOKS.md`](docs/BOOKS.md).
 
-![Books at a glance](docs/assets/books-at-a-glance.jpg)
+![Books at a glance](docs/assets/books-summary.jpg)
 ![Statements](docs/assets/books-statements.jpg)
 
 | Who | What they get |
