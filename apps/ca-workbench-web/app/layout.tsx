@@ -10,7 +10,7 @@ const text = Instrument_Sans({ subsets: ["latin"], variable: "--f-text", display
 const hi = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--f-hi", display: "swap" });
 const kn = Noto_Sans_Kannada({ subsets: ["kannada"], variable: "--f-kn", display: "swap" });
 
-export const metadata: Metadata = { title: "CA Workbench · Kosh AI", description: "Multi-client compliance exception console — sandbox" };
+export const metadata: Metadata = { title: { default: "Kosh AI", template: "%s · Kosh AI" }, description: "Kosh AI reads a small business's bills, does the GST, TDS and e-way bill arithmetic, and explains it in English, Hindi or Kannada. A person approves before anything is filed." };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="en"><body className={`${display.variable} ${text.variable} ${hi.variable} ${kn.variable}`}>

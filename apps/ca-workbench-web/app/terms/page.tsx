@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LegalDocument, type LegalSection } from "../../components/LegalDocument";
 
 export const metadata: Metadata = {
-  title: "Terms · Kosh AI",
+  title: "Terms",
   description: "Plain-English terms of use for Kosh AI covering simulated filing, human review, AI limits, and acceptable use.",
 };
 

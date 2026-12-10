@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LegalDocument, type LegalSection } from "../../components/LegalDocument";
 
 export const metadata: Metadata = {
-  title: "Privacy · Kosh AI",
+  title: "Privacy",
   description: "Plain-English privacy notice for Kosh AI covering demo data, browser storage, Postgres tenant isolation, AI processing, and DPDP Act 2023 requests.",
 };
 
