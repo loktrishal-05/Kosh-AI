@@ -1,6 +1,18 @@
 # WhatsApp bill-photo demo
 
-The Cloud API path and Postgres staging are covered by fake Graph API tests. The phone walkthrough and recording are pending a Meta test number, token and verified recipient. The default webhook mode counts signed deliveries without sending a message.
+The Cloud API path and Postgres staging are covered by fake Graph API tests, and the bill-photo flow has run live on a phone (below). The default webhook mode counts signed deliveries without sending a message.
+
+## Live phone run (10 Dec 2026)
+
+Meta app "Kosh AI" (WhatsApp use case) on an unverified, free test portfolio, with Meta's test sender number and one verified teammate phone as owner. The gateway ran from a local checkout against Postgres with all migrations applied (row-level security on, `taxsetu_app` role), behind a temporary public tunnel, with the bill reader on the Lyzr Studio invoice agent.
+
+- Meta's webhook handshake and every signed delivery returned 200; an unsigned request returned 401.
+- The teammate sent the generated bill `S002.png` (handwritten, Mysore Provisions, Kerala GSTIN) as a WhatsApp photo and received the checked card.
+- Tapping **Approve** staged exactly one voucher batch, `PENDING_APPROVAL`, for the demo tenant: invoice MP-2408, taxable 4,316.25, **IGST** 517.95 at 12% (the supplier is in another state), total 4,834.20, all matching the printed bill. Nothing was posted or filed.
+- No messages were billed: replies were inside the 24-hour customer window on a test number, and no payment method is on the account.
+- Business profile on the test number: picture (`docs/assets/whatsapp-profile.png`), about, description, category and website. Meta keeps the display name "Test Number" until a real number passes display-name review.
+
+The production gateway still needs migrations `0010`–`0012` on Neon and the variables in step 3 before the same run works on the hosted site.
 
 1. Apply `infra/migrations/0010_whatsapp_events.sql` and `infra/migrations/0011_request_budgets.sql` to the database used by the gateway. Use a demo tenant and a Tally company intended for the rehearsal.
 2. Create or select the WhatsApp test phone number in the Meta app. Add a teammate's number to the test recipients and complete Meta's verification on that phone. Use a generated invoice photo for the rehearsal. [Meta Cloud API setup](https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started)
