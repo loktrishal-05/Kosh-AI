@@ -19,6 +19,18 @@ Edit the last two columns and send back the edited file. Mark **OK** or **change
 
 None. All entries passed the non-empty text, placeholder and script checks.
 
+## Corrections made before native review
+
+On 10 December 2026 an AI-assisted read of every row corrected these meaning errors. It is not a native-speaker sign-off; please check the corrected rows too.
+
+- `landingText` steps.7 (Kannada, Hindi): the step read as an instruction to the user ("save, do not file"); it now says Kosh AI saves and never files.
+- `assistantText` net\_gst\_payable (Hindi): "कुल" (total) replaced by "शुद्ध" (net).
+- `importText` taxable, mapHelp, issue\_amount (Kannada): "ತೆರಿಗೆ ಮೌಲ್ಯ" (tax value) replaced by "ತೆರಿಗೆಗೆ ಒಳಪಡುವ ಮೌಲ್ಯ" (taxable value). home (Hindi): "किताबें" (books to read) replaced by "बही".
+- `cashText` net (Kannada): "ನಿವ್ವಳ ಆದಾಯ" (net income) replaced by the net cash received.
+- `ownerApproval` safeFootnote (Hindi, Kannada): restored the missing "or files a return". taxable, TOTAL\_MISMATCH, heldNote, askCaBtn, cannotApproveNote (Kannada): grammar and "held" instead of "reserved".
+- `workbenchText` statements, myBooks, noticeBooks (Kannada; statements also Hindi): financial statements and account books instead of spoken statements and reading books.
+- `noticeText` privacy (Kannada): the sentence said the notice does not upload itself; it now says the notice is not uploaded or saved.
+
 ## `ownerText.ts`
 
 | key | English | Hindi | Kannada | Reviewer verdict (OK / change) | Suggested wording |
@@ -63,23 +75,23 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | gstin | Supplier GSTIN | सप्लायर GSTIN | ಪೂರೈಕೆದಾರರ GSTIN | | |
 | invoiceNo | Bill number | बिल नंबर | ಬಿಲ್ ಸಂಖ್ಯೆ | | |
 | date | Bill date | बिल की तारीख़ | ಬಿಲ್ ದಿನಾಂಕ | | |
-| taxable | Amount before GST | GST से पहले की रकम | GST ಮೊದಲು ಮೊತ್ತ | | |
+| taxable | Amount before GST | GST से पहले की रकम | GST ಸೇರಿಸುವ ಮೊದಲಿನ ಮೊತ್ತ | | |
 | gst | GST tax | GST टैक्स | GST ತೆರಿಗೆ | | |
 | total | Total bill | कुल बिल | ಒಟ್ಟು ಬಿಲ್ | | |
 | notRead | Not read | पढ़ा नहीं गया | ಓದಲಾಗಲಿಲ್ಲ | | |
 | warningsTitle | Checks &amp; questions | जाँच और सवाल | ಪರಿಶೀಲನೆಗಳು ಮತ್ತು ಪ್ರಶ್ನೆಗಳು | | |
 | approveBtn | Approve | मंज़ूर करें | ಅನುಮೋದಿಸಿ | | |
 | approvingBtn | Approving… | मंज़ूरी हो रही है… | ಅನುಮೋದಿಸಲಾಗುತ್ತಿದೆ… | | |
-| askCaBtn | Ask my CA | मेरे CA से पूछें | ನನ್ನ CA ಕೇಳಿ | | |
+| askCaBtn | Ask my CA | मेरे CA से पूछें | ನನ್ನ CA ಅವರನ್ನು ಕೇಳಿ | | |
 | askingCaBtn | Sending to CA… | CA को भेज रहे हैं… | CA ಗೆ ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ… | | |
 | approvedNote | Approved with SHA-256 lock {hash} (Batch {batch}). Ready for Tally. | SHA-256 लॉक {hash} के साथ मंज़ूर (बैच {batch})। Tally के लिए तैयार। | SHA-256 ಲಾಕ್ {hash} ನೊಂದಿಗೆ ಅನುಮೋದಿಸಲಾಗಿದೆ (ಬ್ಯಾಚ್ {batch}). Tally ಗೆ ಸಿದ್ಧ. | | |
-| heldNote | Held for your CA without approving (Batch {batch}, lock {hash}). | बिना मंज़ूरी के CA के लिए रोका गया (बैच {batch}, लॉक {hash})। | ಅನುಮೋದಿಸದೆ ನಿಮ್ಮ CA ಗಾಗಿ ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ (ಬ್ಯಾಚ್ {batch}, ಲಾಕ್ {hash}). | | |
+| heldNote | Held for your CA without approving (Batch {batch}, lock {hash}). | बिना मंज़ूरी के CA के लिए रोका गया (बैच {batch}, लॉक {hash})। | ಅನುಮೋದಿಸದೆ ನಿಮ್ಮ CA ಗಾಗಿ ತಡೆಹಿಡಿಯಲಾಗಿದೆ (ಬ್ಯಾಚ್ {batch}, ಲಾಕ್ {hash}). | | |
 | heldLocalNote | Flagged for your CA to review. Nothing was approved or posted. | CA की जाँच के लिए चिह्नित। कुछ भी मंज़ूर या दर्ज नहीं हुआ। | ನಿಮ್ಮ CA ಪರಿಶೀಲನೆಗಾಗಿ ಗುರುತಿಸಲಾಗಿದೆ. ಯಾವುದನ್ನೂ ಅನುಮೋದಿಸಿಲ್ಲ ಅಥವಾ ದಾಖಲಿಸಿಲ್ಲ. | | |
-| cannotApproveNote | Approve is locked until the required bill details are read. Tap Ask my CA instead. | ज़रूरी बिल विवरण पढ़े बिना मंज़ूरी बंद है। इसके बजाय मेरे CA से पूछें दबाएँ। | ಅಗತ್ಯ ಬಿಲ್ ವಿವರಗಳು ಸಿಗುವವರೆಗೆ ಅನುಮೋದನೆ ಲಾಕ್ ಆಗಿದೆ. ಬದಲಿಗೆ ನನ್ನ CA ಕೇಳಿ ಒತ್ತಿರಿ. | | |
+| cannotApproveNote | Approve is locked until the required bill details are read. Tap Ask my CA instead. | ज़रूरी बिल विवरण पढ़े बिना मंज़ूरी बंद है। इसके बजाय मेरे CA से पूछें दबाएँ। | ಅಗತ್ಯ ಬಿಲ್ ವಿವರಗಳು ಸಿಗುವವರೆಗೆ ಅನುಮೋದನೆ ಲಾಕ್ ಆಗಿದೆ. ಬದಲಿಗೆ ನನ್ನ CA ಅವರನ್ನು ಕೇಳಿ ಒತ್ತಿರಿ. | | |
 | speechError | Could not read this bill aloud on this device. | इस डिवाइस पर यह बिल पढ़कर सुनाया नहीं जा सका। | ಈ ಸಾಧನದಲ್ಲಿ ಈ ಬಿಲ್ ಅನ್ನು ಓದಿ ಹೇಳಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. | | |
 | retry | Try again | फिर कोशिश करें | ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ | | |
 | speechUnavailable | Read-aloud is not available on this device. | इस डिवाइस पर बोलकर सुनाने की सुविधा उपलब्ध नहीं है। | ಈ ಸಾಧನದಲ್ಲಿ ಓದಿ ಹೇಳುವ ಸೌಲಭ್ಯ ಲಭ್ಯವಿಲ್ಲ. | | |
-| safeFootnote | Kosh AI prepares drafts only. Nothing posts to Tally or files a return without your approval. | Kosh AI केवल मसौदा तैयार करता है। आपकी मंज़ूरी के बिना कुछ भी Tally में नहीं जाता। | Kosh AI ಕರಡುಗಳನ್ನು ಮಾತ್ರ ಸಿದ್ಧಪಡಿಸುತ್ತದೆ. ನಿಮ್ಮ ಅನುಮೋದನೆಯಿಲ್ಲದೆ Tally ಗೆ ಏನೂ ಹೋಗುವುದಿಲ್ಲ. | | |
+| safeFootnote | Kosh AI prepares drafts only. Nothing posts to Tally or files a return without your approval. | Kosh AI केवल मसौदा तैयार करता है। आपकी मंज़ूरी के बिना न कुछ Tally में जाता है, न कोई रिटर्न फाइल होता है। | Kosh AI ಕರಡುಗಳನ್ನು ಮಾತ್ರ ಸಿದ್ಧಪಡಿಸುತ್ತದೆ. ನಿಮ್ಮ ಅನುಮೋದನೆಯಿಲ್ಲದೆ Tally ಗೆ ಏನೂ ಹೋಗುವುದಿಲ್ಲ, ಯಾವುದೇ ರಿಟರ್ನ್ ಸಲ್ಲಿಕೆಯಾಗುವುದಿಲ್ಲ. | | |
 | invalidFile | Choose a JPG, PNG or WebP photo up to 5 MB. | अधिकतम 5 MB की JPG, PNG या WebP फ़ोटो चुनें। | ಗರಿಷ್ಠ 5 MB ವರೆಗಿನ JPG, PNG ಅಥವಾ WebP ಫೋಟೋ ಆಯ್ಕೆ ಮಾಡಿ. | | |
 | gstRateSuffix | {rate}% GST | {rate}% GST दर | {rate}% GST ದರ | | |
 
@@ -138,7 +150,7 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | steps.4 | Check the rest | बाकी जाँच | ಉಳಿದ ಪರಿಶೀಲನೆ | | |
 | steps.5 | Explain simply | सरल भाषा में समझाना | ಸರಳವಾಗಿ ವಿವರಿಸುವುದು | | |
 | steps.6 | Human approves | इंसान मंज़ूर करता है | ಮನುಷ್ಯ ಒಪ್ಪುತ್ತಾರೆ | | |
-| steps.7 | Save, never file | सहेजें, फाइल नहीं | ಉಳಿಸಿ, ಸಲ್ಲಿಸಬೇಡಿ | | |
+| steps.7 | Save, never file | सहेजता है, फाइल कभी नहीं करता | ಉಳಿಸುತ್ತದೆ, ಎಂದಿಗೂ ಸಲ್ಲಿಸುವುದಿಲ್ಲ | | |
 | proofKicker | PROOF, NOT PROMISES | वादे नहीं, प्रमाण | ಭರವಸೆಯಲ್ಲ, ಪುರಾವೆ | | |
 | proofTitle | What we can actually show | जो हम सच में दिखा सकते हैं | ನಾವು ನಿಜವಾಗಿ ತೋರಿಸಬಹುದಾದದ್ದು | | |
 | proof.0 | automated Python tests | स्वचालित Python टेस्ट | ಸ್ವಯಂಚಾಲಿತ Python ಪರೀಕ್ಷೆಗಳು | | |
@@ -258,11 +270,11 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | vendorRisk | Vendor risk | आपूर्तिकर्ता जोखिम | ಪೂರೈಕೆದಾರ ಅಪಾಯ | | |
 | notebook | Notebook | नोटबुक | ನೋಟ್‌ಬುಕ್ | | |
 | summary | Summary | सारांश | ಸಾರಾಂಶ | | |
-| statements | Statements | विवरण | ಹೇಳಿಕೆಗಳು | | |
+| statements | Statements | वित्तीय विवरण | ಹಣಕಾಸು ವರದಿಗಳು | | |
 | ledgers | Ledgers and trial balance | खाता बही और तलपट | ಖಾತೆಬಹಿ ಮತ್ತು ತಾಳೆಪಟ್ಟಿ | | |
 | journal | Journal | रोज़नामचा | ಜರ್ನಲ್ | | |
 | checks | Checks | जाँच | ಪರಿಶೀಲನೆಗಳು | | |
-| myBooks | My books | मेरी बही | ನನ್ನ ಪುಸ್ತಕಗಳು | | |
+| myBooks | My books | मेरी बही | ನನ್ನ ಲೆಕ್ಕಪುಸ್ತಕಗಳು | | |
 | tallyEntry | Voucher entry | वाउचर प्रविष्टि | ವೌಚರ್ ನಮೂದು | | |
 | bankImport | Bank import | बैंक आयात | ಬ್ಯಾಂಕ್ ಆಮದು | | |
 | approvals | Approvals | स्वीकृतियाँ | ಅನುಮೋದನೆಗಳು | | |
@@ -274,7 +286,7 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | signOut | Sign out | साइन आउट | ಸೈನ್ ಔಟ್ | | |
 | demoTag | demo | डेमो | ಡೆಮೊ | | |
 | noticeSandbox | Sandbox data. This console cannot file returns. | सैंडबॉक्स डेटा। यह कंसोल रिटर्न दाखिल नहीं कर सकता। | ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್ ಡೇಟಾ. ಈ ಕನ್ಸೋಲ್ ರಿಟರ್ನ್ ಸಲ್ಲಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. | | |
-| noticeBooks | Nothing is filed or sent automatically. Choose when to save your books. | कुछ भी अपने-आप दाखिल या भेजा नहीं जाता। अपनी बही कब सहेजनी है, यह आप तय करें। | ಯಾವುದೂ ತಾನಾಗಿ ಸಲ್ಲಿಕೆಯಾಗುವುದಿಲ್ಲ ಅಥವಾ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ. ನಿಮ್ಮ ಪುಸ್ತಕಗಳನ್ನು ಯಾವಾಗ ಉಳಿಸಬೇಕೆಂದು ನೀವು ಆರಿಸಿ. | | |
+| noticeBooks | Nothing is filed or sent automatically. Choose when to save your books. | कुछ भी अपने-आप दाखिल या भेजा नहीं जाता। अपनी बही कब सहेजनी है, यह आप तय करें। | ಯಾವುದೂ ತಾನಾಗಿ ಸಲ್ಲಿಕೆಯಾಗುವುದಿಲ್ಲ ಅಥವಾ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ. ನಿಮ್ಮ ಲೆಕ್ಕಪುಸ್ತಕಗಳನ್ನು ಯಾವಾಗ ಉಳಿಸಬೇಕೆಂದು ನೀವು ಆರಿಸಿ. | | |
 | noticeTally | Nothing reaches your Tally until you approve it. Kosh AI cannot file returns. | आपकी मंज़ूरी के बिना कुछ भी आपके Tally तक नहीं पहुँचता। Kosh AI रिटर्न दाखिल नहीं कर सकता। | ನಿಮ್ಮ ಅನುಮೋದನೆ ಇಲ್ಲದೆ ಯಾವುದೂ ನಿಮ್ಮ Tally ಗೆ ತಲುಪುವುದಿಲ್ಲ. Kosh AI ರಿಟರ್ನ್ ಸಲ್ಲಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. | | |
 | brandNote | CA Workbench | सीए वर्कबेंच | ಸಿಎ ವರ್ಕ್‌ಬೆಂಚ್ | | |
 | client | Client record | ग्राहक रिकॉर्ड | ಗ್ರಾಹಕರ ದಾಖಲೆ | | |
@@ -373,7 +385,7 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | labels.cash\_coverage | Cash ledger coverage | नकद खाते से चुकाया जा सकने वाला हिस्सा | ನಗದು ಖಾತೆಯಿಂದ ಪಾವತಿಸಬಹುದಾದ ಭಾಗ | | |
 | labels.client\_name | Client name | ग्राहक का नाम | ಗ್ರಾಹಕರ ಹೆಸರು | | |
 | labels.gstin | GSTIN number | GSTIN नंबर | GSTIN ಸಂಖ್ಯೆ | | |
-| labels.net\_gst\_payable | Net GST payable | कुल देय GST | ನಿವ್ವಳ GST ಬಾಕಿ | | |
+| labels.net\_gst\_payable | Net GST payable | शुद्ध देय GST | ನಿವ್ವಳ GST ಬಾಕಿ | | |
 | labels.exceptions | Open exceptions | खुली समस्याएँ | ಬಗೆಹರಿಯದ ಸಮಸ್ಯೆಗಳು | | |
 | labels.ready\_to\_file | Ready to file | रिटर्न भरने के लिए तैयार | ರಿಟರ್ನ್ ಸಲ್ಲಿಸಲು ಸಿದ್ಧ | | |
 | labels.exact | Exact matches | पूरी तरह मेल खाते बिल | ಸರಿಯಾಗಿ ಹೊಂದಿದ ಬಿಲ್‌ಗಳು | | |
@@ -580,7 +592,7 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | title | GST notice assistant | GST नोटिस सहायक | GST ನೋಟಿಸ್ ಸಹಾಯಕ | | |
 | intro | Identify the form, check your reply deadline and prepare a response. | फ़ॉर्म पहचानें, जवाब की अंतिम तारीख जाँचें और जवाब तैयार करें। | ಫಾರ್ಮ್ ಗುರುತಿಸಿ, ಉತ್ತರದ ಗಡುವು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಪ್ರತಿಕ್ರಿಯೆ ಸಿದ್ಧಪಡಿಸಿ. | | |
 | paste | Paste a GST notice | GST नोटिस चिपकाएं | GST ನೋಟಿಸ್ ಅಂಟಿಸಿ | | |
-| privacy | Analysis runs in this browser. The pasted notice is never uploaded or saved. | विश्लेषण इसी ब्राउज़र में होता है। चिपकाया गया नोटिस अपलोड या सहेजा नहीं जाता। | ವಿಶ್ಲೇಷಣೆ ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ನಡೆಯುತ್ತದೆ. ಅಂಟಿಸಿದ ನೋಟಿಸ್ ಅಪ್‌ಲೋಡ್ ಅಥವಾ ಉಳಿಸುವುದಿಲ್ಲ. | | |
+| privacy | Analysis runs in this browser. The pasted notice is never uploaded or saved. | विश्लेषण इसी ब्राउज़र में होता है। चिपकाया गया नोटिस अपलोड या सहेजा नहीं जाता। | ವಿಶ್ಲೇಷಣೆ ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ನಡೆಯುತ್ತದೆ. ಅಂಟಿಸಿದ ನೋಟಿಸ್ ಅನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡುವುದಿಲ್ಲ ಅಥವಾ ಉಳಿಸುವುದಿಲ್ಲ. | | |
 | session | Checklist progress stays in this tab. If you turn on account saving in the tracker, your workspace stores tracked details such as notice references and deadlines. Asking a question in Ask Kosh sends summary facts, including the first listed amount, to Ask Kosh. | जाँच-सूची की प्रगति इसी टैब में रहती है। ट्रैकर में खाते में सहेजने का विकल्प चालू करने पर नोटिस के संदर्भ और अंतिम तारीख जैसी जानकारी आपके कार्यक्षेत्र में सहेजी जाती है। Ask Kosh में सवाल पूछने पर पहली राशि समेत सारांश की जानकारी भेजी जाती है। | ಪರಿಶೀಲನಾ ಪಟ್ಟಿಯ ಪ್ರಗತಿ ಈ ಟ್ಯಾಬ್‌ನಲ್ಲೇ ಇರುತ್ತದೆ. ಟ್ರ್ಯಾಕರ್‌ನಲ್ಲಿ ಖಾತೆಗೆ ಉಳಿಸುವ ಆಯ್ಕೆಯನ್ನು ಆನ್ ಮಾಡಿದರೆ, ನೋಟಿಸ್ ಉಲ್ಲೇಖಗಳು ಮತ್ತು ಗಡುವುಗಳಂತಹ ವಿವರಗಳು ನಿಮ್ಮ ಕಾರ್ಯಸ್ಥಳದಲ್ಲಿ ಉಳಿಯುತ್ತವೆ. Ask Kosh ನಲ್ಲಿ ಪ್ರಶ್ನಿಸಿದಾಗ ಮೊದಲ ಮೊತ್ತ ಸೇರಿ ಸಾರಾಂಶವನ್ನು ಕಳುಹಿಸಲಾಗುತ್ತದೆ. | | |
 | limit | {count} / {max} characters | {count} / {max} अक्षर | {count} / {max} ಅಕ್ಷರಗಳು | | |
 | examples | Load a synthetic example | काल्पनिक उदाहरण खोलें | ಕಾಲ್ಪನಿಕ ಉದಾಹರಣೆ ತೆರೆಯಿರಿ | | |
@@ -725,7 +737,7 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | discount | Discount | डिस्काउंट | ಡಿಸ್ಕೌಂಟ್ | | |
 | fees | Fees | शुल्क | ಶುಲ್ಕಗಳು | | |
 | tax | GST on fees | शुल्क पर GST | ಶುಲ್ಕದ ಮೇಲೆ GST | | |
-| net | Net proceeds | शुद्ध प्राप्ति | ನಿವ್ವಳ ಆದಾಯ | | |
+| net | Net proceeds | शुद्ध प्राप्ति | ಕೈಗೆ ಸಿಗುವ ನಿವ್ವಳ ಮೊತ್ತ | | |
 | effective | Effective annualised cost | प्रभावी वार्षिक लागत | ಪರಿಣಾಮಕಾರಿ ವಾರ್ಷಿಕ ವೆಚ್ಚ | | |
 | arrival | Cash arrival | नकदी मिलने की तारीख | ನಗದು ಬರುವ ದಿನಾಂಕ | | |
 | calc | Single-invoice calculator | एक इनवॉइस का कैलकुलेटर | ಒಂದು ಇನ್‌ವಾಯ್ಸ್‌ನ ಲೆಕ್ಕಯಂತ್ರ | | |
@@ -749,7 +761,7 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | --- | --- | --- | --- | --- | --- |
 | importTitle | Import your data | अपना डेटा आयात करें | ನಿಮ್ಮ ಡೇಟಾವನ್ನು ಆಮದು ಮಾಡಿ | | |
 | reconcileTitle | GSTR-2B match | GSTR-2B मिलान | GSTR-2B ಹೊಂದಾಣಿಕೆ | | |
-| home | Reconcile your own books: import GSTR-2B and your purchase register | अपनी किताबें मिलाएँ। GSTR-2B और खरीद रजिस्टर आयात करें। | ನಿಮ್ಮ ಲೆಕ್ಕಗಳನ್ನು ಹೊಂದಿಸಿ. GSTR-2B ಮತ್ತು ಖರೀದಿ ರಿಜಿಸ್ಟರ್ ಆಮದು ಮಾಡಿ. | | |
+| home | Reconcile your own books: import GSTR-2B and your purchase register | अपनी बही का मिलान करें। GSTR-2B और खरीद रजिस्टर आयात करें। | ನಿಮ್ಮ ಲೆಕ್ಕಗಳನ್ನು ಹೊಂದಿಸಿ. GSTR-2B ಮತ್ತು ಖರೀದಿ ರಿಜಿಸ್ಟರ್ ಆಮದು ಮಾಡಿ. | | |
 | intro | Compare a detailed GSTR-2B JSON with your purchase register. Export your register as CSV from Tally, Busy, Zoho or Excel. | विस्तृत GSTR-2B JSON की तुलना खरीद रजिस्टर से करें। Tally, Busy, Zoho या Excel से रजिस्टर CSV में निर्यात करें। | ವಿವರವಾದ GSTR-2B JSON ಅನ್ನು ನಿಮ್ಮ ಖರೀದಿ ರಿಜಿಸ್ಟರ್‌ಗೆ ಹೋಲಿಸಿ. Tally, Busy, Zoho ಅಥವಾ Excel ನಿಂದ CSV ಆಗಿ ರಫ್ತು ಮಾಡಿ. | | |
 | privacy | The files stay in this browser tab. Kosh AI receives normalized invoice rows, your GSTIN and the period for comparison. If you turn on account saving, your workspace stores reconciliation results, including invoice numbers, amounts and supplier names. | फ़ाइलें इसी ब्राउज़र टैब में रहती हैं। मिलान के लिए मानकीकृत बिलों की पंक्तियाँ, आपका GSTIN और अवधि Kosh AI को भेजी जाती हैं। खाते में सहेजने का विकल्प चालू करने पर मिलान के नतीजे, जिनमें बिल नंबर, रकम और आपूर्तिकर्ताओं के नाम शामिल हैं, आपके कार्यक्षेत्र में सहेजे जाते हैं। | ಫೈಲ್‌ಗಳು ಈ ಬ್ರೌಸರ್ ಟ್ಯಾಬ್‌ನಲ್ಲೇ ಇರುತ್ತವೆ. ಹೋಲಿಕೆಗಾಗಿ ಸಾಮಾನ್ಯೀಕರಿಸಿದ ಬಿಲ್ ಸಾಲುಗಳು, ನಿಮ್ಮ GSTIN ಮತ್ತು ಅವಧಿಯನ್ನು Kosh AI ಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ. ಖಾತೆಯಲ್ಲಿ ಉಳಿಸುವ ಆಯ್ಕೆಯನ್ನು ಆನ್ ಮಾಡಿದರೆ, ಬಿಲ್ ಸಂಖ್ಯೆಗಳು, ಮೊತ್ತಗಳು ಮತ್ತು ಪೂರೈಕೆದಾರರ ಹೆಸರುಗಳು ಸೇರಿದಂತೆ ಹೊಂದಾಣಿಕೆಯ ಫಲಿತಾಂಶಗಳು ನಿಮ್ಮ ಕಾರ್ಯಸ್ಥಳದಲ್ಲಿ ಉಳಿಯುತ್ತವೆ. | | |
 | period | Return period | रिटर्न अवधि | ರಿಟರ್ನ್ ಅವಧಿ | | |
@@ -767,14 +779,14 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | row | Row | पंक्ति | ಸಾಲು | | |
 | unavailableItc | GSTR-2B invoices marked ITC not available | GSTR-2B में ITC उपलब्ध नहीं वाले बिल | ITC ಲಭ್ಯವಿಲ್ಲ ಎಂದು ಗುರುತಿಸಿದ GSTR-2B ಬಿಲ್‌ಗಳು | | |
 | map | Map purchase register columns | खरीद रजिस्टर के कॉलम चुनें | ಖರೀದಿ ರಿಜಿಸ್ಟರ್ ಕಾಲಮ್‌ಗಳನ್ನು ಹೊಂದಿಸಿ | | |
-| mapHelp | Choose GSTIN, invoice, taxable value and either total tax or the available tax components. Map optional fields if present. | GSTIN, बिल और कर योग्य राशि चुनें। कुल कर या उपलब्ध कर घटक चुनें। वैकल्पिक कॉलम मौजूद हों तो चुनें। | GSTIN, ಬಿಲ್ ಮತ್ತು ತೆರಿಗೆ ಮೌಲ್ಯ ಆಯ್ಕೆ ಮಾಡಿ. ಒಟ್ಟು ತೆರಿಗೆ ಅಥವಾ ಲಭ್ಯವಿರುವ ತೆರಿಗೆ ಅಂಶಗಳನ್ನು ಆಯ್ಕೆ ಮಾಡಿ. ಐಚ್ಛಿಕ ಕಾಲಮ್ ಇದ್ದರೆ ಆಯ್ಕೆ ಮಾಡಿ. | | |
+| mapHelp | Choose GSTIN, invoice, taxable value and either total tax or the available tax components. Map optional fields if present. | GSTIN, बिल और कर योग्य राशि चुनें। कुल कर या उपलब्ध कर घटक चुनें। वैकल्पिक कॉलम मौजूद हों तो चुनें। | GSTIN, ಬಿಲ್ ಮತ್ತು ತೆರಿಗೆಗೆ ಒಳಪಡುವ ಮೌಲ್ಯ ಆಯ್ಕೆ ಮಾಡಿ. ಒಟ್ಟು ತೆರಿಗೆ ಅಥವಾ ಲಭ್ಯವಿರುವ ತೆರಿಗೆ ಅಂಶಗಳನ್ನು ಆಯ್ಕೆ ಮಾಡಿ. ಐಚ್ಛಿಕ ಕಾಲಮ್ ಇದ್ದರೆ ಆಯ್ಕೆ ಮಾಡಿ. | | |
 | omit | Choose a column | कॉलम चुनें | ಕಾಲಮ್ ಆಯ್ಕೆ ಮಾಡಿ | | |
 | apply | Apply mapping | मैपिंग लागू करें | ಹೊಂದಾಣಿಕೆ ಅನ್ವಯಿಸಿ | | |
 | supplierGstin | Supplier GSTIN | आपूर्तिकर्ता GSTIN | ಪೂರೈಕೆದಾರ GSTIN | | |
 | invoice | Invoice no. | बिल संख्या | ಬಿಲ್ ಸಂಖ್ಯೆ | | |
 | date | Invoice date | बिल की तारीख | ಬಿಲ್ ದಿನಾಂಕ | | |
 | name | Supplier name | आपूर्तिकर्ता का नाम | ಪೂರೈಕೆದಾರರ ಹೆಸರು | | |
-| taxable | Taxable value | कर योग्य राशि | ತೆರಿಗೆ ಮೌಲ್ಯ | | |
+| taxable | Taxable value | कर योग्य राशि | ತೆರಿಗೆಗೆ ಒಳಪಡುವ ಮೌಲ್ಯ | | |
 | cgst | CGST | CGST (केंद्रीय जीएसटी) | CGST (ಕೇಂದ್ರ ಜಿಎಸ್‌ಟಿ) | | |
 | sgst | SGST / UTGST | SGST / UTGST (राज्य जीएसटी) | SGST / UTGST (ರಾಜ್ಯ ಜಿಎಸ್‌ಟಿ) | | |
 | igst | IGST | IGST (एकीकृत जीएसटी) | IGST (ಸಂಯೋಜಿತ ಜಿಎಸ್‌ಟಿ) | | |
@@ -807,7 +819,7 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | network | Reconciliation is unavailable. Check your connection and try again. | मिलान अभी उपलब्ध नहीं है। कनेक्शन जाँचकर फिर कोशिश करें। | ಹೊಂದಾಣಿಕೆ ಲಭ್ಯವಿಲ್ಲ. ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. | | |
 | issue\_gstin | Invalid supplier GSTIN checksum. | आपूर्तिकर्ता GSTIN का चेकसम अमान्य है। | ಪೂರೈಕೆದಾರ GSTIN ಚೆಕ್‌ಸಮ್ ಅಮಾನ್ಯವಾಗಿದೆ. | | |
 | issue\_invoice | Missing or invalid invoice number. | बिल संख्या गायब या अमान्य है। | ಬಿಲ್ ಸಂಖ್ಯೆ ಇಲ್ಲ ಅಥವಾ ಅಮಾನ್ಯವಾಗಿದೆ. | | |
-| issue\_amount | Amounts are missing, invalid, negative or have zero taxable value. | राशि गायब, अमान्य, ऋणात्मक या कर योग्य राशि शून्य है। | ಮೊತ್ತ ಕಾಣೆಯಾಗಿದೆ, ಅಮಾನ್ಯವಾಗಿದೆ, ಋಣಾತ್ಮಕವಾಗಿದೆ ಅಥವಾ ತೆರಿಗೆ ಮೌಲ್ಯ ಶೂನ್ಯವಾಗಿದೆ. | | |
+| issue\_amount | Amounts are missing, invalid, negative or have zero taxable value. | राशि गायब, अमान्य, ऋणात्मक या कर योग्य राशि शून्य है। | ಮೊತ್ತ ಕಾಣೆಯಾಗಿದೆ, ಅಮಾನ್ಯವಾಗಿದೆ, ಋಣಾತ್ಮಕವಾಗಿದೆ ಅಥವಾ ತೆರಿಗೆಗೆ ಒಳಪಡುವ ಮೌಲ್ಯ ಶೂನ್ಯವಾಗಿದೆ. | | |
 | issue\_zeroTax | Tax is zero. The invoice is included. | कर शून्य है। बिल शामिल है। | ತೆರಿಗೆ ಶೂನ್ಯವಾಗಿದೆ. ಬಿಲ್ ಸೇರಿಸಲಾಗಿದೆ. | | |
 | issue\_duplicate | Duplicate GSTIN and invoice number. The first valid row is used. | GSTIN और बिल संख्या दोहराई गई हैं। पहली मान्य पंक्ति ली गई है। | GSTIN ಮತ್ತು ಬಿಲ್ ಸಂಖ್ಯೆ ಪುನರಾವರ್ತಿತವಾಗಿದೆ. ಮೊದಲ ಮಾನ್ಯ ಸಾಲನ್ನು ಬಳಸಲಾಗಿದೆ. | | |
 | issue\_date | The invoice date could not be read. | बिल की तारीख पढ़ी नहीं जा सकी। | ಬಿಲ್ ದಿನಾಂಕವನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. | | |

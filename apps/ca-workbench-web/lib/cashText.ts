@@ -65,7 +65,7 @@ const messages = {
   discount: ["Discount", "डिस्काउंट", "ಡಿಸ್ಕೌಂಟ್"],
   fees: ["Fees", "शुल्क", "ಶುಲ್ಕಗಳು"],
   tax: ["GST on fees", "शुल्क पर GST", "ಶುಲ್ಕದ ಮೇಲೆ GST"],
-  net: ["Net proceeds", "शुद्ध प्राप्ति", "ನಿವ್ವಳ ಆದಾಯ"],
+  net: ["Net proceeds", "शुद्ध प्राप्ति", "ಕೈಗೆ ಸಿಗುವ ನಿವ್ವಳ ಮೊತ್ತ"],
   effective: ["Effective annualised cost", "प्रभावी वार्षिक लागत", "ಪರಿಣಾಮಕಾರಿ ವಾರ್ಷಿಕ ವೆಚ್ಚ"],
   arrival: ["Cash arrival", "नकदी मिलने की तारीख", "ನಗದು ಬರುವ ದಿನಾಂಕ"],
   calc: ["Single-invoice calculator", "एक इनवॉइस का कैलकुलेटर", "ಒಂದು ಇನ್‌ವಾಯ್ಸ್‌ನ ಲೆಕ್ಕಯಂತ್ರ"],
