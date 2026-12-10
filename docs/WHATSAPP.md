@@ -12,6 +12,17 @@ The gateway verifies the webhook signature, checks the configured receiving phon
 
 Each incoming message ID is recorded in Postgres. A card can be acted on once and expires after 24 hours. The gateway clears expired draft and reply contents on the next eligible delivery and removes event IDs after eight days. A retry after an uncertain Meta response can re-deliver the same card, but its button still stages at most one batch.
 
+## Twilio sandbox (no Meta business account)
+
+Meta refuses business setup for recently created Facebook accounts. The Twilio WhatsApp sandbox carries the same photo flow without one. The sandbox has no reply buttons, so the card ends with **Reply 1 to Approve or 2 to ask your CA**, and the number answers the newest open card. Staging, expiry, replay protection and the photo budget are the same as for the Cloud API path.
+
+1. Create a free Twilio trial account. Under **Messaging → Try it out → Send a WhatsApp message**, send the shown `join <code>` text to the sandbox number from the owner's phone. The sandbox session lasts three days; send the join text again to renew it.
+2. In the sandbox settings, set **When a message comes in** to `https://taxsetu-ai.vercel.app/api/v1/webhooks/twilio-whatsapp`, method `POST`.
+3. In the gateway environment set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` (sensitive), `TAXSETU_TWILIO_NUMBER` (the sandbox number), `TAXSETU_WA_OWNER_PHONE`, `TAXSETU_WA_TENANT_ID`, `TAXSETU_WA_COMPANY`, `TAXSETU_WA_STATE_CODE` and `TAXSETU_WA_LIVE=1`. If the webhook URL differs from the one above, set `TAXSETU_TWILIO_WEBHOOK_URL` to it, because the signature covers the exact URL.
+4. Send a generated bill photo, reply `1`, and confirm one batch under **Tally → Approvals**.
+
+The gateway checks the `X-Twilio-Signature`, the account SID and the owner number, and fetches media only from the configured Twilio account. Trial accounts have a daily message cap.
+
 ## Supplier reminder rehearsal
 
 Reconciliation drafts reminders in the mock outbox for review. To send a reviewed reminder through the Cloud API, an owner or CA can call the rehearsal endpoint from their private tenant. The shared one-click demo account cannot send. The endpoint is off by default. It does not accept arbitrary recipients or message text, and the reconciliation agent has no access to it.
