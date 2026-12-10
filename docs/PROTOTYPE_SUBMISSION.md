@@ -22,4 +22,4 @@ Kosh AI reads supplier bill photos, checks the invoice fields and GST calculatio
 
 ## Submit as team lead
 
-The registered HackCulture dashboard showed the Prototype Development phase closing on 13 December 2026 at 11:59 p.m. IST when checked on 6 December. HackCulture allows the registered team leader to create and manage the entry. Submit the matching deck and evidence against the verified release commit, then retain the confirmation and commit SHA. [Official timeline](https://www.thegavshackathon.com/timeline) · [HackCulture event](https://hackculture.io/hackathons/tech4bharat-gavs-hackathon)
+The registered HackCulture dashboard showed the Prototype Development phase closing on 15 December 2026 at 11:59 p.m. IST when checked on 10 December (it read 13 December on 6 December). HackCulture allows the registered team leader to create and manage the entry. Submit the matching deck and evidence against the verified release commit, then retain the confirmation and commit SHA. [Official timeline](https://www.thegavshackathon.com/timeline) · [HackCulture event](https://hackculture.io/hackathons/tech4bharat-gavs-hackathon)

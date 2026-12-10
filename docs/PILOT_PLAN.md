@@ -1,6 +1,6 @@
 # Kosh AI Pilot Plan and Outreach
 
-The registered team dashboard lists the prototype deadline as 13 December 2026 at 11:59 p.m. IST. The pilot target is 13 December and the final is on 27 December. [Submission notes](PROTOTYPE_SUBMISSION.md)
+The registered team dashboard lists the prototype deadline as 15 December 2026 at 11:59 p.m. IST (checked 10 December). The pilot target is 13 December and the final is on 27 December. [Submission notes](PROTOTYPE_SUBMISSION.md)
 
 Reference documents: [README](../README.md), [demo script](DEMO_SCRIPT.md), [bill test kit](BILL_TEST_KIT.md), [live check notes](LIVE_CLAUDE.md), [single-entry books](BOOKS.md), [Hindi and Kannada review](I18N_REVIEW.md), and [business case](BUSINESS.md).
 

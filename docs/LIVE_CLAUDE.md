@@ -36,6 +36,26 @@ Run through the Grok/OpenAI-compatible adapter against Groq's endpoint (`XAI_BAS
 - 58 requests, about 23.7k input and 6.5k output tokens. Free-tier rate limits needed retry with backoff.
 - Synthetic cases written by us, one run, text only. No photos, no Claude, no real shopkeeper wording. It shows the pipeline works with a hosted model; it is not an accuracy claim for production. Claude has still not been run.
 
+## Bill photos on Lyzr (10 Dec 2026, Lyzr Studio agent, Claude Sonnet 5.5, synthetic photos)
+
+The same 40 generated bills as the Groq baseline below (`make_sample_bills.py --count 40 --seed 2026`), read by the private "Kosh Invoice Extractor" agent in Lyzr Studio through the gateway's own adapter (`lyzr_client.py`) with no fallback, so any Lyzr failure would count as a request error:
+
+    python scripts/bill_accuracy.py --dir bills_synthetic --provider lyzr --pause 1 --source "synthetic rendered photos (seed 2026)"
+
+The first live run found that the adapter sent the photo under the wrong form field: Lyzr's `/v3/assets/upload` requires `files` and answers `{"results": [{"asset_id": ...}]}`. Every photo had been rejected with HTTP 422 and silently answered by the Groq fallback. Both are fixed and covered by `tests/agents/test_lyzr_client.py`.
+
+| Measure | Lyzr, 10 Dec |
+|---|---|
+| **Accepted and correct** (no question, every voucher field right) | **100.0%** (40/40) |
+| Needs review | 0.0% |
+| **Silent errors** | **0.0%** |
+| Request errors | 0 |
+| Rate taken from the printed total by code | 30 bills |
+
+Field accuracy as read by the model: supplier name, GSTIN, invoice number, date, taxable value and printed total 100% each; rate 25%. The agent followed the prompt's "never compute" rule: on the 30 printed, thermal and hard bills that show only CGST and SGST it left the rate empty (or gave the CGST half) instead of adding them up. The first scoring sent those 20 empty-rate bills to review (50% accepted). `bill_to_draft` now fills an empty rate only when the printed total proves exactly **one** non-zero GST slab within Rs 1, and flags the draft `RATE_FROM_CGST_SGST` so the owner sees it; no total, a zero-GST total or a total matching no slab still asks a person (`test_a_missing_rate_is_taken_only_from_a_single_slab_the_printed_total_proves`). The same 40 readings were re-judged with `--rescore`, no new model calls. Each call took about 5 to 7 seconds; the smoke tests and this run together used about 5 of the 120 monthly Lyzr credits (119.97 to 115.02).
+
+These images are cleaner than phone photos of paper. Real shop bills: [bill test kit](BILL_TEST_KIT.md).
+
 ## Bill-photo baseline (2 Dec 2026, Groq `qwen/qwen3.8-27b`, synthetic photos)
 
 `scripts/bill_accuracy.py` on 40 rendered bill images from `scripts/make_sample_bills.py` (seed 2026: 10 printed, 10 thermal, 10 handwritten, 10 hard). Each photo goes through the production path: `extract_bill`, then `bill_to_draft`. The bills are synthetic and cleaner than phone photos of paper, so treat this as a baseline, not a real-world accuracy claim. Real pilot bills: see [the bill test kit](BILL_TEST_KIT.md).

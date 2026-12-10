@@ -30,7 +30,7 @@ VOUCHER_FIELDS = FIELDS[:-1]       # the printed total is only checked, it never
 REVIEW_FLAGS = {"TOTAL_MISMATCH", "TOTAL_UNREADABLE", "GSTIN_INVALID", "GSTIN_MISSING", "INVOICE_NO_MISSING", "INVALID_AMOUNT_OR_RATE"}
 MEDIA = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
 KINDS = {"printed", "thermal", "handwritten", "hard"}
-DEFAULT_MODELS = {"groq": "qwen/qwen3.8-27b", "claude": "claude-haiku-5-5", "grok": "grok-4"}
+DEFAULT_MODELS = {"groq": "qwen/qwen3.8-27b", "claude": "claude-haiku-5-5", "grok": "grok-4", "lyzr": "Lyzr Studio agent (Claude Sonnet 5.5)"}
 
 
 def _money(s: str):
@@ -74,8 +74,8 @@ def judge(truth: dict, raw: dict, ctx) -> dict:
                     invoice_no=draft["reference"], invoice_date=draft["date"])
         if draft["lines"]:
             used["taxable"] = draft["lines"][0]["amount"]  # purchase line precedes tax and supplier lines
-    if "RATE_FROM_CGST_SGST" in out.get("flags", []):
-        used["rate"] = str(norm("rate", raw.get("rate", "")) * 2)
+            tax = sum(Decimal(l["amount"]) for l in draft["lines"] if l["ledger"].startswith("Input "))
+            used["rate"] = str(round(100 * tax / Decimal(used["taxable"]), 2))   # the rate the voucher really uses
     flags = sorted(set(out.get("flags", [])) & REVIEW_FLAGS)
     review = out.get("draft") is None or bool(out.get("questions")) or bool(flags)
     wrong = [f for f in VOUCHER_FIELDS if norm(f, used.get(f, "")) != norm(f, truth.get(f, ""))]
@@ -164,6 +164,12 @@ def load_truth(folder: Path) -> list:
 def make_llm(provider: str, model: str):
     from taxsetu_agents.claude_llm import ClaudeLlm
 
+    if provider == "lyzr":            # the Lyzr Studio invoice agent; no fallback, so a Lyzr failure is counted, not hidden
+        from taxsetu_agents.lyzr_client import lyzr_client
+        client = lyzr_client(fallback=None)
+        if client is None or not client.messages.invoice_agent_id:
+            raise SystemExit("Put LYZR_API_KEY and LYZR_INVOICE_AGENT_ID in the .env at the repo root.")
+        return ClaudeLlm(client=client, model=model, provider="lyzr")
     if provider == "claude":
         import anthropic
         return ClaudeLlm(client=anthropic.Anthropic(max_retries=2, timeout=60.0), model=model)
