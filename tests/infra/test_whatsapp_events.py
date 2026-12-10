@@ -189,6 +189,11 @@ def test_twilio_sandbox_photo_and_numbered_reply_stage_one_batch(monkeypatch, li
     assert len(batches) == 1 and batches[0]["status"] == "PENDING_APPROVAL"
 
 
+def test_twilio_signature_matches_the_documented_example():
+    form = {"Digits": "1234", "To": "+18005551212", "From": "+14158675310", "Caller": "+14158675310", "CallSid": "CA1234567890ABCDE"}
+    assert whatsapp_routes.twilio_signature("12345", "https://example.com/myapp.php?foo=1&bar=2", form) == "L/OH5YylLD5NRKLltdqwSvS0BnU="
+
+
 def test_twilio_media_must_come_from_the_configured_account():
     cfg = whatsapp_routes.Config(TWILIO_TOKEN, SANDBOX, OWNER, str(uuid.uuid4()), "Demo Company", "29", "v23.0")
     twilio = whatsapp_routes.Twilio(cfg, httpx.Client(transport=httpx.MockTransport(lambda req: pytest.fail("no fetch"))), SID)
