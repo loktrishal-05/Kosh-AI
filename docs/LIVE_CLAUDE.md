@@ -56,6 +56,28 @@ Field accuracy as read by the model: supplier name, GSTIN, invoice number, date,
 
 These images are cleaner than phone photos of paper. Real shop bills: [bill test kit](BILL_TEST_KIT.md).
 
+## Public sample invoices on Lyzr (10 Dec 2026, Lyzr Studio agent, Claude Sonnet 5.5)
+
+Ten invoice images published as format samples by billing-software and tax-help sites ([SleekBill](https://sleekbill.in/gst-invoice-format/) 8, [EZTax](https://eztax.in/gst/how-a-perfect-gst-tax-invoice-should-look) 1, [IndiaFilings](https://www.indiafilings.com/learn/gst-invoice) 1), read through the gateway's Lyzr adapter with no fallback. They are real software layouts made by other people (A4, A5, A6, a 58 mm thermal receipt, one with annotation bubbles over it), but their figures are demo data, so **this is not a shop-photo measurement**. The images and `truth.csv` stay in the gitignored `bills/web_samples/`; the truth sheet was typed from the images before the run. Eight of the ten mix several GST rates on one bill (0, 3, 5, 12 and 18%), which a single-rate draft cannot hold, so the correct result for them is "needs review".
+
+| Measure | Result |
+|---|---|
+| **Silent errors** (accepted with a wrong field) | **0 of 10** |
+| Accepted and correct | 1 of 10 (the one valid single-rate bill) |
+| Needs review | 9 of 10 |
+| Request errors | 0 |
+
+Field accuracy as read by the model: supplier name, GSTIN, invoice number, date and printed total 100%; taxable value 50%; rate 60%.
+
+Why each bill went to review:
+
+- **4 mixed-rate bills, model read only the first line** (for example taxable 400.00 at 12% on a 968.00 bill). The printed-total check flagged every one `TOTAL_MISMATCH` before a draft could be staged. This is the main finding: the model makes the mistake a hurried clerk would, and the code catches it.
+- **4 mixed-rate bills, model left the rate empty** and the app asked a person for the taxable value and rate.
+- **1 single-rate bill with a malformed GSTIN.** The IndiaFilings sample prints a 14-character GSTIN; the model copied it exactly and the checksum check flagged `GSTIN_INVALID`.
+- The other single-rate bill (IGST 18%, 1,00,000.00 + 18,000.00) was read fully correctly and accepted.
+
+    python scripts/bill_accuracy.py --dir bills/web_samples --provider lyzr --pause 1 --source "public sample GST invoices from the web (SleekBill, EZTax, IndiaFilings), not shop photos"
+
 ## Bill-photo baseline (2 Dec 2026, Groq `qwen/qwen3.8-27b`, synthetic photos)
 
 `scripts/bill_accuracy.py` on 40 rendered bill images from `scripts/make_sample_bills.py` (seed 2026: 10 printed, 10 thermal, 10 handwritten, 10 hard). Each photo goes through the production path: `extract_bill`, then `bill_to_draft`. The bills are synthetic and cleaner than phone photos of paper, so treat this as a baseline, not a real-world accuracy claim. Real pilot bills: see [the bill test kit](BILL_TEST_KIT.md).
