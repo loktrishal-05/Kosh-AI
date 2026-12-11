@@ -16,7 +16,7 @@ const en = {
   footer: "Answers come only from the figures on this screen. Not tax advice. Kosh AI never files.",
   topics: { owner: "GST status · generated demo data", books: "Books results", client: "Client record · generated demo data", matrix: "Visible Matrix clients · generated demo data" },
   labels: {
-    tax_payable: "Tax payable", due_date: "GST due date", days_left: "Days left to file", missing_bills: "Missing supplier bills", mismatched_bills: "Mismatched bills",
+    tax_payable: "Tax payable", due_date: "GST due date", days_left: "Days left to file", days_overdue: "Days since the GST due date", missing_bills: "Missing supplier bills", mismatched_bills: "Mismatched bills",
     cash_coverage: "Cash ledger coverage", client_name: "Client name", gstin: "GSTIN number", net_gst_payable: "Net GST payable", exceptions: "Open exceptions",
     ready_to_file: "Ready to file", exact: "Exact matches", fuzzy: "Invoice typos", mismatch: "Tax mismatches", missing_2b: "Invoices missing in 2B",
     eligible_itc: "Eligible ITC", deferred_itc: "Deferred ITC", visible_clients: "Visible clients", ready_clients: "Clients ready to file",
@@ -44,7 +44,7 @@ export const ASSISTANT: Record<Lang, Copy> = {
     footer: "जवाब सिर्फ़ इस स्क्रीन के आँकड़ों पर आधारित हैं। ये टैक्स की सलाह नहीं हैं। Kosh AI कभी रिटर्न नहीं भरता।",
     topics: { owner: "GST की स्थिति · बनाया गया डेमो डेटा", books: "बही के नतीजे", client: "ग्राहक का रिकॉर्ड · बनाया गया डेमो डेटा", matrix: "दिख रहे ग्राहक · बनाया गया डेमो डेटा" },
     labels: {
-      tax_payable: "देय टैक्स", due_date: "GST की आख़िरी तारीख़", days_left: "रिटर्न भरने के लिए बचे दिन", missing_bills: "गायब सप्लायर बिल", mismatched_bills: "मेल न खाने वाले बिल",
+      tax_payable: "देय टैक्स", due_date: "GST की आख़िरी तारीख़", days_left: "रिटर्न भरने के लिए बचे दिन", days_overdue: "GST की आख़िरी तारीख़ से बीते दिन", missing_bills: "गायब सप्लायर बिल", mismatched_bills: "मेल न खाने वाले बिल",
       cash_coverage: "नकद खाते से चुकाया जा सकने वाला हिस्सा", client_name: "ग्राहक का नाम", gstin: "GSTIN नंबर", net_gst_payable: "शुद्ध देय GST", exceptions: "खुली समस्याएँ",
       ready_to_file: "रिटर्न भरने के लिए तैयार", exact: "पूरी तरह मेल खाते बिल", fuzzy: "बिल नंबर में टाइपो", mismatch: "मेल न खाने वाला टैक्स", missing_2b: "2B में गायब बिल",
       eligible_itc: "योग्य ITC", deferred_itc: "रुका हुआ ITC", visible_clients: "दिख रहे ग्राहक", ready_clients: "रिटर्न भरने के लिए तैयार ग्राहक",
@@ -68,7 +68,7 @@ export const ASSISTANT: Record<Lang, Copy> = {
     footer: "ಉತ್ತರಗಳು ಈ ಪರದೆಯ ಅಂಕಿಅಂಶಗಳನ್ನು ಮಾತ್ರ ಆಧರಿಸಿವೆ. ಇದು ತೆರಿಗೆ ಸಲಹೆಯಲ್ಲ. Kosh AI ಎಂದಿಗೂ ರಿಟರ್ನ್ ಸಲ್ಲಿಸುವುದಿಲ್ಲ.",
     topics: { owner: "GST ಸ್ಥಿತಿ · ಸೃಷ್ಟಿಸಿದ ಡೆಮೊ ದತ್ತಾಂಶ", books: "ಲೆಕ್ಕಪುಸ್ತಕದ ಫಲಿತಾಂಶ", client: "ಗ್ರಾಹಕರ ದಾಖಲೆ · ಸೃಷ್ಟಿಸಿದ ಡೆಮೊ ದತ್ತಾಂಶ", matrix: "ಕಾಣಿಸುವ ಗ್ರಾಹಕರು · ಸೃಷ್ಟಿಸಿದ ಡೆಮೊ ದತ್ತಾಂಶ" },
     labels: {
-      tax_payable: "ಪಾವತಿಸಬೇಕಾದ ತೆರಿಗೆ", due_date: "GST ಕೊನೆಯ ದಿನಾಂಕ", days_left: "ರಿಟರ್ನ್ ಸಲ್ಲಿಸಲು ಉಳಿದ ದಿನಗಳು", missing_bills: "ಕಾಣದ ಪೂರೈಕೆದಾರರ ಬಿಲ್‌ಗಳು", mismatched_bills: "ಹೊಂದಿಕೆಯಾಗದ ಬಿಲ್‌ಗಳು",
+      tax_payable: "ಪಾವತಿಸಬೇಕಾದ ತೆರಿಗೆ", due_date: "GST ಕೊನೆಯ ದಿನಾಂಕ", days_left: "ರಿಟರ್ನ್ ಸಲ್ಲಿಸಲು ಉಳಿದ ದಿನಗಳು", days_overdue: "GST ಕೊನೆಯ ದಿನಾಂಕದಿಂದ ಕಳೆದ ದಿನಗಳು", missing_bills: "ಕಾಣದ ಪೂರೈಕೆದಾರರ ಬಿಲ್‌ಗಳು", mismatched_bills: "ಹೊಂದಿಕೆಯಾಗದ ಬಿಲ್‌ಗಳು",
       cash_coverage: "ನಗದು ಖಾತೆಯಿಂದ ಪಾವತಿಸಬಹುದಾದ ಭಾಗ", client_name: "ಗ್ರಾಹಕರ ಹೆಸರು", gstin: "GSTIN ಸಂಖ್ಯೆ", net_gst_payable: "ನಿವ್ವಳ GST ಬಾಕಿ", exceptions: "ಬಗೆಹರಿಯದ ಸಮಸ್ಯೆಗಳು",
       ready_to_file: "ರಿಟರ್ನ್ ಸಲ್ಲಿಸಲು ಸಿದ್ಧ", exact: "ಸರಿಯಾಗಿ ಹೊಂದಿದ ಬಿಲ್‌ಗಳು", fuzzy: "ಬಿಲ್ ಸಂಖ್ಯೆಯಲ್ಲಿ ಟೈಪಿಂಗ್ ತಪ್ಪು", mismatch: "ತೆರಿಗೆ ಮೊತ್ತ ಹೊಂದಿಕೆಯಾಗದ ಬಿಲ್‌ಗಳು", missing_2b: "2B ನಲ್ಲಿ ಕಾಣದ ಬಿಲ್‌ಗಳು",
       eligible_itc: "ಅರ್ಹ ITC", deferred_itc: "ಮುಂದೂಡಿದ ITC", visible_clients: "ಕಾಣಿಸುವ ಗ್ರಾಹಕರು", ready_clients: "ರಿಟರ್ನ್ ಸಲ್ಲಿಸಲು ಸಿದ್ಧವಿರುವ ಗ್ರಾಹಕರು",

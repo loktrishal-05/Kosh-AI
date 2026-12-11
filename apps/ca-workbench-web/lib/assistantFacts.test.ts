@@ -21,7 +21,9 @@ test("owner facts use the same countdown and mismatch definitions as the cards",
     mismatched_bills: client.invoices.filter(invoice => ["FUZZY", "MISMATCH"].includes(invoice.status)).length,
     cash_coverage: client.cashRatioPct, client_name: client.businessName, gstin: client.gstin,
   });
-  assert.equal(values(ownerFacts(client, new Date(2026, 10, 22))).days_left, 0);
+  const late = values(ownerFacts(client, new Date(2026, 10, 22)));
+  assert.equal(late.days_overdue, 2);
+  assert.equal(late.days_left, undefined);
 });
 
 test("client facts identify the generated demo and include verified ITC only when present", () => {

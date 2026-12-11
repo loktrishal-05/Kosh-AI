@@ -27,11 +27,11 @@ function identity(client: Client) {
 
 export function ownerFacts(client: Client | null | undefined, today: Date): AssistantFacts | null {
   if (!client) return null;
-  const { days, mismatched } = ownerFigures(client, today);
+  const { days, late, mismatched } = ownerFigures(client, today);
   return { topic: topics.owner, items: [
     money("tax_payable", client.netGstPayablePaise),
     fact("due_date", client.deadline, "date"),
-    count("days_left", days),
+    late ? count("days_overdue", late) : count("days_left", days),  // never report "0 days left" for a missed date
     count("missing_bills", client.pendingVendor2b),
     count("mismatched_bills", mismatched),
     fact("cash_coverage", client.cashRatioPct, "percent"),
