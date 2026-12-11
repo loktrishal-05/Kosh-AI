@@ -6,19 +6,20 @@ Kosh AI reads supplier bill photos, checks the invoice fields and GST calculatio
 
 ## What to submit
 
-- [Live workbench](https://taxsetu-workbench.vercel.app) and [source repository](https://github.com/loktrishal-05/Kosh-AI)
-- `Kosh-AI-Tech4Bharat.pptx` from the submission package. Its final slide links to the captioned demo and application screenshots. The [web deck](../apps/ca-workbench-web/public/deck/slides.html), [demo script](DEMO_SCRIPT.md), [downloadable video](assets/offline-demo.mp4), and [AI evaluation](LIVE_CLAUDE.md) provide supporting material.
+- [Live app](https://kosh-ai-app.vercel.app) (one-click demo sign-in; the older taxsetu-workbench.vercel.app address still works) and [source repository](https://github.com/loktrishal-05/Kosh-AI)
+- **Deck:** "Kosh AI - Tech4Bharat deck (light)" as `.pptx` and PDF, 16 slides in the app's light theme. Its cover and closing slides carry clickable **Video Explanation**, live-app, source and screenshot buttons. [Drive folder](https://drive.google.com/drive/folders/17mkFXdVpMKH2FFvFz7usmJUT_GprdBE3) (anyone with the link can view)
+- **Video Explanation:** 69 seconds, light theme, eight scenes including the live WhatsApp run, narrated in an ElevenLabs Indian English voice with burned-in and soft captions. [Watch on Drive](https://drive.google.com/file/d/1jFVJILZfeErWSD826XTOSwktGoW7U7vf/view?usp=sharing) · [local copy](assets/video-explanation.mp4)
+- Supporting material: [demo script](DEMO_SCRIPT.md), [AI evaluation](LIVE_CLAUDE.md), [WhatsApp run](WHATSAPP.md#live-phone-run-10-dec-2026), [language review](I18N_REVIEW.md)
 - The release commit verified by CI and the production smoke check
 
-## Evidence before the pilot
+## Evidence (10 December 2026)
 
-- The 2 December run sent 40 generated bill images to Groq `qwen/qwen3.8-27b`. After re-scoring with the updated checks, 25 produced correct drafts without review, 15 needed review, and zero wrong drafts passed the checks. [Run details](LIVE_CLAUDE.md#bill-photo-baseline-2-dec-2026-groq-qwenqwen38-27b-synthetic-photos)
-- On 6 December, [CI for `c95ed2e` on `main`](https://github.com/loktrishal-05/Kosh-AI/actions/runs/47639170441) recorded 1,096 Python passes, six skips and 180 workbench passes. Type checking and the production build passed. The public production smoke test passed all 46 checks. An earlier hosted photo check after PR #23 returned a balanced draft and flagged a misread GSTIN on a generated bill.
-- A separate production browser rehearsal passed all nine scenarios on 6 December, covering sign-in, navigation, GSTR-2B sample reconciliation, Ask Kosh, language switching, mobile layout, audit verification and API checks. All 24 workbench routes fit the 411-pixel mobile viewport without horizontal page overflow. The reconciliation sample produced 33 exact matches, one near match, two differences, four bills missing from GSTR-2B and three entries only in GSTR-2B.
-- The captioned video uses saved application captures with generated data. It covers bill review, GSTR-2B reconciliation, owner approval and the simulated filing gate.
-- The 5 December deck captures show local [sample reconciliation](../apps/ca-workbench-web/public/deck/reconciliation-sample.png) and the 360-pixel owner approval card rendered from a generated extraction fixture in [English](../apps/ca-workbench-web/public/deck/owner-approve-en.png), [Hindi](../apps/ca-workbench-web/public/deck/owner-approve-hi.png) and [Kannada](../apps/ca-workbench-web/public/deck/owner-approve-kn.png).
-- Tests cover WhatsApp photo intake, Tally batch staging and operator-reviewed supplier template sends with a fake Graph API and Postgres. The shared demo prepares reminder drafts. A private rehearsal can send to a preconfigured test recipient after setup. A Meta test-phone walkthrough and template delivery remain pending. [WhatsApp rehearsal](WHATSAPP.md)
-- Pilot timings, real-bill accuracy and native-speaker feedback are pending. Add observed counts and timings after the pilot. Include the test date, provider, model and numbers attempted, scored and failed alongside the real-bill accuracy rates. [Pilot plan](PILOT_PLAN.md) · [Bill test kit](BILL_TEST_KIT.md)
+- **AI in production:** bill reading and Ask Kosh (English, Hindi, Kannada) run on a Lyzr Studio agent (Claude Sonnet 5.5) on the hosted deployment, with Groq and rules as fallbacks.
+- **Bill reading:** 40/40 generated bills accepted and correct; 10 public sample invoices with zero silent errors (the printed-total check caught all four first-line misreads); the live WhatsApp photo matched every figure. [Details](LIVE_CLAUDE.md)
+- **WhatsApp:** on the Meta test number a bill photo came back as the checked card and Approve staged exactly one batch ([phone screenshots](assets/whatsapp-bill-card.png), [approve](assets/whatsapp-approve.png)). The webhook now points at the hosted gateway; the first hosted photo is pending.
+- **Quality:** 1,111 Python tests and 180 workbench tests pass on `main`; all 46 production smoke checks pass.
+- **Languages:** 16 Hindi and Kannada meaning errors fixed, and the 55 owner-screen lines in each language back-translated with their meaning intact. Native-speaker review is planned for the final.
+- **Still for the final:** pilot timings with real shops and a CA firm, consented shop bills, native-speaker review, and Meta-approved supplier templates. [Pilot plan](PILOT_PLAN.md) · [Bill test kit](BILL_TEST_KIT.md)
 
 ## Submit as team lead
 
