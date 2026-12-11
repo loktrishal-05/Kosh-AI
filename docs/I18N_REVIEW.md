@@ -114,17 +114,13 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | navProof | Proof | प्रमाण | ಪುರಾವೆ | | |
 | signIn | Sign in | साइन इन | ಸೈನ್ ಇನ್ | | |
 | demo | Try the live demo | लाइव डेमो देखें | ಲೈವ್ ಡೆಮೊ ನೋಡಿ | | |
-| kicker | KOSH AI  ·  GST, TDS AND E-WAY BILLS FOR SMALL BUSINESS | KOSH AI  ·  छोटे व्यापार के लिए GST, TDS और ई-वे बिल | KOSH AI  ·  ಸಣ್ಣ ವ್ಯಾಪಾರಕ್ಕಾಗಿ GST, TDS ಮತ್ತು ಇ-ವೇ ಬಿಲ್ | | |
 | h1a | The work arrives done. | काम पूरा होकर आता है। | ಕೆಲಸ ಮುಗಿದು ಬರುತ್ತದೆ. | | |
 | h1b | A human files. | फाइल इंसान करता है। | ಸಲ್ಲಿಸುವುದು ಮನುಷ್ಯ. | | |
 | lede | Kosh AI reads the bills, does the arithmetic, chases the suppliers and explains it all in the owner's language. Then it stops, and a person stamps it. | Kosh AI बिल पढ़ता है, हिसाब करता है, सप्लायर को याद दिलाता है और सब कुछ मालिक की भाषा में समझाता है। फिर रुक जाता है, और एक इंसान मोहर लगाता है। | Kosh AI ಬಿಲ್‌ಗಳನ್ನು ಓದುತ್ತದೆ, ಲೆಕ್ಕ ಮಾಡುತ್ತದೆ, ಪೂರೈಕೆದಾರರಿಗೆ ನೆನಪಿಸುತ್ತದೆ ಮತ್ತು ಎಲ್ಲವನ್ನೂ ಮಾಲೀಕರ ಭಾಷೆಯಲ್ಲಿ ವಿವರಿಸುತ್ತದೆ. ನಂತರ ನಿಲ್ಲುತ್ತದೆ, ಮತ್ತು ಒಬ್ಬ ವ್ಯಕ್ತಿ ಮುದ್ರೆ ಹಾಕುತ್ತಾರೆ. | | |
-| loading | Loading the film | फिल्म लोड हो रही है | ಫಿಲ್ಮ್ ಲೋಡ್ ಆಗುತ್ತಿದೆ | | |
-| scroll | Scroll | नीचे जाएँ | ಕೆಳಗೆ ಹೋಗಿ | | |
 | beats.0 | Bills pile up in a bag, a chat, a shoebox. | बिल थैले, चैट और जूतों के डिब्बे में जमा होते रहते हैं। | ಬಿಲ್‌ಗಳು ಚೀಲ, ಚಾಟ್ ಮತ್ತು ಶೂ ಡಬ್ಬದಲ್ಲಿ ಕೂಡುತ್ತಲೇ ಇರುತ್ತವೆ. | | |
 | beats.1 | Kosh AI threads each one to the ledger and checks the arithmetic. | Kosh AI हर बिल को खाते से जोड़ता है और हिसाब जाँचता है। | Kosh AI ಪ್ರತಿ ಬಿಲ್ ಅನ್ನು ಖಾತೆಗೆ ಜೋಡಿಸಿ ಲೆಕ್ಕ ಪರಿಶೀಲಿಸುತ್ತದೆ. | | |
 | beats.2 | One person reads it, and stamps it. Nothing files itself. | एक व्यक्ति पढ़ता है और मोहर लगाता है। कुछ भी अपने आप फाइल नहीं होता। | ಒಬ್ಬ ವ್ಯಕ್ತಿ ಓದಿ ಮುದ್ರೆ ಹಾಕುತ್ತಾರೆ. ಯಾವುದೂ ತಾನಾಗಿ ಸಲ್ಲಿಕೆಯಾಗುವುದಿಲ್ಲ. | | |
 | statement | A shop owner should never need to understand GSTR-2B, Rule 37 or Section 194C to stay compliant. | दुकानदार को GSTR-2B, नियम 37 या धारा 194C समझे बिना भी नियमों का पालन कर पाना चाहिए। | ಅಂಗಡಿ ಮಾಲೀಕರು GSTR-2B, ನಿಯಮ 37 ಅಥವಾ ಸೆಕ್ಷನ್ 194C ಅರ್ಥಮಾಡಿಕೊಳ್ಳದೆಯೂ ನಿಯಮ ಪಾಲಿಸುವಂತಿರಬೇಕು. | | |
-| riseKicker | THE ACCOUNTANT'S VIEW | अकाउंटेंट का नज़ारा | ಲೆಕ್ಕಿಗರ ನೋಟ | | |
 | riseTitle | Eighty clients. One queue. | अस्सी ग्राहक। एक कतार। | ಎಂಬತ್ತು ಗ್ರಾಹಕರು. ಒಂದು ಸಾಲು. | | |
 | riseBody | The CA sees every client ranked by deadline and exceptions, and opens only what needs a human. | CA हर ग्राहक को आख़िरी तारीख़ और गड़बड़ियों के क्रम में देखता है और सिर्फ़ वही खोलता है जहाँ इंसान चाहिए। | CA ಪ್ರತಿ ಗ್ರಾಹಕರನ್ನು ಕೊನೆಯ ದಿನಾಂಕ ಮತ್ತು ದೋಷಗಳ ಕ್ರಮದಲ್ಲಿ ನೋಡುತ್ತಾರೆ, ಮನುಷ್ಯ ಬೇಕಾದದ್ದನ್ನು ಮಾತ್ರ ತೆರೆಯುತ್ತಾರೆ. | | |
 | sandbox | Sandbox data. This console cannot file returns. | सैंडबॉक्स डेटा। यह कंसोल रिटर्न फाइल नहीं कर सकता। | ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್ ಡೇಟಾ. ಈ ಕನ್ಸೋಲ್ ರಿಟರ್ನ್ ಸಲ್ಲಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. | | |
@@ -133,7 +129,6 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | kpi.2 | With exceptions | गड़बड़ी वाले | ದೋಷಗಳಿರುವವು | | |
 | kpi.3 | Total exceptions | कुल गड़बड़ियाँ | ಒಟ್ಟು ದೋಷಗಳು | | |
 | due | Due | अंतिम तिथि | ಕೊನೆಯ ದಿನಾಂಕ | | |
-| agentsKicker | FROM BILL TO APPROVAL | बिल से मंज़ूरी तक | ಬಿಲ್‌ನಿಂದ ಅನುಮೋದನೆಯವರೆಗೆ | | |
 | agentsTitle | What the agents do | एजेंट क्या करते हैं | ಏಜೆಂಟ್‌ಗಳು ಏನು ಮಾಡುತ್ತವೆ | | |
 | agents.0.title | Read the bill | बिल पढ़ना | ಬಿಲ್ ಓದುವುದು | | |
 | agents.0.body | Extract bill details from a photo or PDF, validate the GSTIN and flag uncertain readings for review. | फोटो या PDF से बिल की जानकारी निकालते हैं, GSTIN जाँचते हैं और अस्पष्ट जानकारी समीक्षा के लिए चिह्नित करते हैं। | ಫೋಟೋ ಅಥವಾ PDF ನಿಂದ ಬಿಲ್ ವಿವರಗಳನ್ನು ಪಡೆಯುತ್ತವೆ, GSTIN ಪರಿಶೀಲಿಸುತ್ತವೆ ಮತ್ತು ಸ್ಪಷ್ಟವಿಲ್ಲದ ಮಾಹಿತಿಯನ್ನು ಪರಿಶೀಲನೆಗೆ ಗುರುತಿಸುತ್ತವೆ. | | |
@@ -145,7 +140,6 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | agents.3.body | Give the owner a grounded summary in English, Hindi or Kannada, using only numbers the engine produced. | इंजन के दिए आँकड़ों से ही अंग्रेज़ी, हिंदी या कन्नड़ में मालिक को सारांश समझाते हैं। | ಎಂಜಿನ್ ನೀಡಿದ ಅಂಕಿಗಳನ್ನೇ ಬಳಸಿ ಇಂಗ್ಲಿಷ್, ಹಿಂದಿ ಅಥವಾ ಕನ್ನಡದಲ್ಲಿ ಮಾಲೀಕರಿಗೆ ಸಾರಾಂಶ ನೀಡುತ್ತವೆ. | | |
 | agents.4.title | Stop for a human | इंसान की मंज़ूरी के लिए रुकना | ಮನುಷ್ಯರ ಅನುಮತಿಗಾಗಿ ನಿಲ್ಲುವುದು | | |
 | agents.4.body | Prepare the draft for review. Filing needs a person's approval and a single-use OTP bound to that exact draft. | ड्राफ्ट समीक्षा के लिए तैयार करते हैं। फाइल करने के लिए इंसान की मंज़ूरी और उसी ड्राफ्ट से जुड़ा एक बार का OTP चाहिए। | ಪರಿಶೀಲನೆಗಾಗಿ ಕರಡು ಸಿದ್ಧಪಡಿಸುತ್ತವೆ. ಸಲ್ಲಿಸಲು ಮನುಷ್ಯರ ಅನುಮತಿ ಮತ್ತು ಅದೇ ಕರಡಿಗೆ ಸಂಬಂಧಿಸಿದ ಒಮ್ಮೆ ಬಳಸುವ OTP ಬೇಕು. | | |
-| flowKicker | HOW IT WORKS | कैसे काम करता है | ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ | | |
 | flowTitle | Eight steps. You touch two. | आठ कदम। आप सिर्फ़ दो करते हैं। | ಎಂಟು ಹಂತಗಳು. ನೀವು ಎರಡನ್ನು ಮಾಡುತ್ತೀರಿ. | | |
 | steps.0 | Bills arrive | बिल आते हैं | ಬಿಲ್‌ಗಳು ಬರುತ್ತವೆ | | |
 | steps.1 | Read the bill | बिल पढ़ना | ಬಿಲ್ ಓದುವುದು | | |
@@ -155,16 +149,18 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | steps.5 | Explain simply | सरल भाषा में समझाना | ಸರಳವಾಗಿ ವಿವರಿಸುವುದು | | |
 | steps.6 | Human approves | इंसान मंज़ूर करता है | ಮನುಷ್ಯ ಒಪ್ಪುತ್ತಾರೆ | | |
 | steps.7 | Save, never file | सहेजता है, फाइल कभी नहीं करता | ಉಳಿಸುತ್ತದೆ, ಎಂದಿಗೂ ಸಲ್ಲಿಸುವುದಿಲ್ಲ | | |
-| proofKicker | PROOF, NOT PROMISES | वादे नहीं, प्रमाण | ಭರವಸೆಯಲ್ಲ, ಪುರಾವೆ | | |
 | proofTitle | What we can actually show | जो हम सच में दिखा सकते हैं | ನಾವು ನಿಜವಾಗಿ ತೋರಿಸಬಹುದಾದದ್ದು | | |
 | proof.0 | automated Python tests | स्वचालित Python टेस्ट | ಸ್ವಯಂಚಾಲಿತ Python ಪರೀಕ್ಷೆಗಳು | | |
 | proof.1 | languages on the owner view | ओनर व्यू की भाषाएँ | ಓನರ್ ವ್ಯೂ ಭಾಷೆಗಳು | | |
 | proof.2 | kB first load on the owner view | kB पहला लोड, ओनर व्यू | kB ಮೊದಲ ಲೋಡ್, ಓನರ್ ವ್ಯೂ | | |
 | proof.3 | supplier nudges per invoice, at most | प्रति बिल अधिकतम सप्लायर रिमाइंडर | ಪ್ರತಿ ಬಿಲ್‌ಗೆ ಗರಿಷ್ಠ ಪೂರೈಕೆದಾರ ನೆನಪೋಲೆಗಳು | | |
-| proofNote | Test suite counts (5 Dec 2026): 1,098 Python and 180 workbench. Size: Next.js build output for /owner. Nudge cap: enforced in the tool and the engine. Not pilot results. | टेस्ट की संख्या (5 दिसंबर 2026): 1,098 Python और 180 वर्कबेंच। आकार: /owner का Next.js बिल्ड आउटपुट। रिमाइंडर सीमा: टूल और इंजन दोनों में लागू। यह पायलट के नतीजे नहीं हैं। | ಪರೀಕ್ಷೆಗಳ ಸಂಖ್ಯೆ (5 ಡಿಸೆಂಬರ್ 2026): 1,098 Python ಮತ್ತು 180 ವರ್ಕ್‌ಬೆಂಚ್. ಗಾತ್ರ: /owner ನ Next.js ಬಿಲ್ಡ್ ಔಟ್‌ಪುಟ್. ಮಿತಿ: ಟೂಲ್ ಮತ್ತು ಎಂಜಿನ್ ಎರಡರಲ್ಲೂ ಜಾರಿಯಲ್ಲಿದೆ. ಇವು ಪೈಲಟ್ ಫಲಿತಾಂಶಗಳಲ್ಲ. | | |
+| proofNote | Test counts (10 Dec 2026): 1,116 Python and 177 workbench. Size: Next.js build output for /owner. Nudge cap: enforced in the tool and the engine. Not pilot results. | टेस्ट की संख्या (10 दिसंबर 2026): 1,116 Python और 177 वर्कबेंच। आकार: /owner का Next.js बिल्ड आउटपुट। रिमाइंडर सीमा: टूल और इंजन दोनों में लागू। यह पायलट के नतीजे नहीं हैं। | ಪರೀಕ್ಷೆಗಳ ಸಂಖ್ಯೆ (10 ಡಿಸೆಂಬರ್ 2026): 1,116 Python ಮತ್ತು 177 ವರ್ಕ್‌ಬೆಂಚ್. ಗಾತ್ರ: /owner ನ Next.js ಬಿಲ್ಡ್ ಔಟ್‌ಪುಟ್. ಮಿತಿ: ಟೂಲ್ ಮತ್ತು ಎಂಜಿನ್ ಎರಡರಲ್ಲೂ ಜಾರಿಯಲ್ಲಿದೆ. ಇವು ಪೈಲಟ್ ಫಲಿತಾಂಶಗಳಲ್ಲ. | | |
 | closeTitle | Compliance that arrives done. | काम पूरा होकर आता है। | ಕೆಲಸ ಮುಗಿದು ಬರುತ್ತದೆ. | | |
 | closeBody | Open the live demo with one click. No account needed. | एक क्लिक में लाइव डेमो खोलें। खाता नहीं चाहिए। | ಒಂದೇ ಕ್ಲಿಕ್‌ನಲ್ಲಿ ಲೈವ್ ಡೆಮೊ ತೆರೆಯಿರಿ. ಖಾತೆ ಬೇಕಿಲ್ಲ. | | |
 | code | Read the code | कोड पढ़ें | ಕೋಡ್ ಓದಿ | | |
+| menu | Menu | मेन्यू | ಮೆನು | | |
+| pause | Pause film | फिल्म रोकें | ಚಿತ್ರ ನಿಲ್ಲಿಸಿ | | |
+| play | Play film | फिल्म चलाएँ | ಚಿತ್ರ ಪ್ಲೇ ಮಾಡಿ | | |
 | foot | Sandbox build. Nothing is filed or sent automatically. Not tax or legal advice. | सैंडबॉक्स बिल्ड। कुछ भी अपने आप फाइल या भेजा नहीं जाता। यह कर या कानूनी सलाह नहीं है। | ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್ ಬಿಲ್ಡ್. ಯಾವುದೂ ತಾನಾಗಿ ಸಲ್ಲಿಕೆ ಅಥವಾ ರವಾನೆಯಾಗುವುದಿಲ್ಲ. ಇದು ತೆರಿಗೆ ಅಥವಾ ಕಾನೂನು ಸಲಹೆಯಲ್ಲ. | | |
 | LAND\_LANGS.label | EN | हिं | ಕನ್ನಡ | | |
 
@@ -220,6 +216,9 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | emailHint | Review and send the draft in your email app. Submitting this form does not create an account. | ईमेल ऐप में मसौदा जाँचकर भेजें। इस फ़ॉर्म से खाता नहीं बनता। | ಇಮೇಲ್ ಆ್ಯಪ್‌ನಲ್ಲಿ ಕರಡು ಪರಿಶೀಲಿಸಿ ಕಳುಹಿಸಿ. ಈ ಫಾರ್ಮ್ ಖಾತೆ ಸೃಷ್ಟಿಸುವುದಿಲ್ಲ. | | |
 | openDraft | Request access by email | ईमेल से प्रवेश माँगें | ಇಮೇಲ್ ಮೂಲಕ ಪ್ರವೇಶ ಕೇಳಿ | | |
 | unwired | Access requests are not wired up yet. No request has been sent. Please check back later. | प्रवेश अनुरोध अभी चालू नहीं हैं। कोई अनुरोध नहीं भेजा गया। बाद में फिर देखें। | ಪ್ರವೇಶ ವಿನಂತಿ ಇನ್ನೂ ಸಿದ್ಧವಾಗಿಲ್ಲ. ಯಾವುದೇ ವಿನಂತಿ ಕಳುಹಿಸಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ನೋಡಿ. | | |
+| unwiredBody | Accounts are created by your Kosh AI administrator, so there is nothing to fill in here. To look around first, open the demo workspace; it has generated data and needs no account. | खाते आपके Kosh AI एडमिन बनाते हैं, इसलिए यहाँ कुछ भरना नहीं है। पहले देखना हो तो डेमो वर्कस्पेस खोलें; उसमें बनाया हुआ डेटा है और खाता नहीं चाहिए। | ಖಾತೆಗಳನ್ನು ನಿಮ್ಮ Kosh AI ನಿರ್ವಾಹಕರು ರಚಿಸುತ್ತಾರೆ, ಆದ್ದರಿಂದ ಇಲ್ಲಿ ಏನನ್ನೂ ತುಂಬಬೇಕಿಲ್ಲ. ಮೊದಲು ನೋಡಲು ಡೆಮೊ ವರ್ಕ್‌ಸ್ಪೇಸ್ ತೆರೆಯಿರಿ; ಅದರಲ್ಲಿ ರಚಿಸಿದ ಡೇಟಾ ಇದೆ ಮತ್ತು ಖಾತೆ ಬೇಕಿಲ್ಲ. | | |
+| tryDemo | Open the demo workspace | डेमो वर्कस्पेस खोलें | ಡೆಮೊ ವರ್ಕ್‌ಸ್ಪೇಸ್ ತೆರೆಯಿರಿ | | |
+| requestOnGitHub | Ask the team on GitHub | GitHub पर टीम से पूछें | GitHub ನಲ್ಲಿ ತಂಡವನ್ನು ಕೇಳಿ | | |
 | draftReady | An email draft was requested. If it did not open, check your email app. Review and send it yourself; nothing has been sent by Kosh AI. | ईमेल मसौदा खोलने का अनुरोध किया। न खुले तो ईमेल ऐप जाँचें। खुद जाँचकर भेजें; Kosh AI ने कुछ नहीं भेजा। | ಇಮೇಲ್ ಕರಡು ತೆರೆಯಲು ಕೇಳಲಾಗಿದೆ. ತೆರೆಯದಿದ್ದರೆ ಇಮೇಲ್ ಆ್ಯಪ್ ನೋಡಿ. ನೀವೇ ಪರಿಶೀಲಿಸಿ ಕಳುಹಿಸಿ; Kosh AI ಏನನ್ನೂ ಕಳುಹಿಸಿಲ್ಲ. | | |
 | draftFailed | Could not open your email app. Please check that a mail app is set up and try again. | ईमेल ऐप नहीं खुला। ऐप की सेटिंग जाँचकर फिर कोशिश करें। | ಇಮೇಲ್ ಆ್ಯಪ್ ತೆರೆಯಲಿಲ್ಲ. ಆ್ಯಪ್ ಸಿದ್ಧವಿದೆಯೇ ನೋಡಿ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. | | |
 | required | Please complete this field. | यह जानकारी भरें। | ಈ ವಿವರ ತುಂಬಿ. | | |
@@ -384,6 +383,7 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | labels.tax\_payable | Tax payable | देय टैक्स | ಪಾವತಿಸಬೇಕಾದ ತೆರಿಗೆ | | |
 | labels.due\_date | GST due date | GST की आख़िरी तारीख़ | GST ಕೊನೆಯ ದಿನಾಂಕ | | |
 | labels.days\_left | Days left to file | रिटर्न भरने के लिए बचे दिन | ರಿಟರ್ನ್ ಸಲ್ಲಿಸಲು ಉಳಿದ ದಿನಗಳು | | |
+| labels.days\_overdue | Days since the GST due date | GST की आख़िरी तारीख़ से बीते दिन | GST ಕೊನೆಯ ದಿನಾಂಕದಿಂದ ಕಳೆದ ದಿನಗಳು | | |
 | labels.missing\_bills | Missing supplier bills | गायब सप्लायर बिल | ಕಾಣದ ಪೂರೈಕೆದಾರರ ಬಿಲ್‌ಗಳು | | |
 | labels.mismatched\_bills | Mismatched bills | मेल न खाने वाले बिल | ಹೊಂದಿಕೆಯಾಗದ ಬಿಲ್‌ಗಳು | | |
 | labels.cash\_coverage | Cash ledger coverage | नकद खाते से चुकाया जा सकने वाला हिस्सा | ನಗದು ಖಾತೆಯಿಂದ ಪಾವತಿಸಬಹುದಾದ ಭಾಗ | | |
