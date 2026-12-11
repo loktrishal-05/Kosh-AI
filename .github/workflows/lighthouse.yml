@@ -40,7 +40,7 @@ jobs:
             jq -r '.[] | select(.isRepresentativeRun) | "| \(.url | sub("^https?://[^/]+"; "")) | \(.summary.performance * 100 | round) / 100 |"' \
               "$RUNNER_TEMP/lighthouse/manifest.json"
           } | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: lighthouse-mobile
           path: ${{ runner.temp }}/lighthouse
